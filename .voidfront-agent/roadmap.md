@@ -1,5 +1,34 @@
 # Continuing roadmap
 
+## 2026-11-27 — three walkers need a way to yield
+
+Start from `12dd38e` or later with content `6125bbe737311d56`.
+The two `2026-11-27-three-walker-plain-p*.vfr` recordings in
+`.voidfront-agent/replays` permute six friendly slots in order
+1,2,0,4,3,5. Three walkers remain on Move through tick 780. Replaying
+the corresponding `hold2` input shows that a two-tick Hold at 380 and
+the original Move at 382 let all six finish at 408 and 418 on the two
+spawns. The finished walkers stay in their slots.
+
+Examine the relative sweeps at 380–385. In the unassisted knot, the
+current direction candidates plus waiting have 441 simultaneous
+combinations. Only all-wait is legal. A tested small off-axis waypoint
+for the third walker followed by its original destination frees the
+group. A different one-unit reassignment makes the fifth walker travel
+over 900 fixed-point units around its neighbor. Use the executed routes
+in `artifacts/request-review-2026-11-27/next.json` and
+`artifacts/request-sim-2026-11-27/final-trio-waypoints.csv` to design
+a bounded, automatic yield. Prove it on both original recordings without
+extra player input. Preserve exact goals, speed, relative sweeps, settled
+holders, firing eligibility, all prior formation arrivals and timely
+service for genuine search requests.
+
+The 200/500 opposing crossings still have zero exact arrivals after
+4,000 ticks. Enclosed destinations spent 3,958 searches over 500 ticks.
+Any reuse of failed searches needs to wake promptly when a gate moves.
+In the current control all 100 movers arrive by tick 279 after gates
+start moving at 250. Keep these two failure modes distinct when testing.
+
 ## 2026-11-26 — a seven-tick move waits for a search slot
 
 Use the ordinary seed-42 Scale128 recordings

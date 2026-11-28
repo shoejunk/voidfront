@@ -1,5 +1,170 @@
 # Verification ledger
 
+## 2026-11-27 — serving actual blocked movers
+
+Simulation `12dd38e`, content `6125bbe737311d56`. Client `232945a`.
+The pinned engine reported `4.7.2.stable.official.ed1daf0bf`. The
+toolchain script verified the editor, template and godot-cpp revision.
+
+| Seed-42 recorded input | Previous arrival | Final arrival |
+| --- | ---: | ---: |
+| Move for walker 258 at 1,000 in a 500-unit match | 4,820 | 1,007 |
+| Same setup with a queued alignment | 1,006 | 1,006 |
+| Local player selects walker 8 and right-clicks at 1,031 | 4,882 | 1,038 |
+
+The 499 other units retain their positions through each measured Move.
+For walker 258 the first changed hash is at 1,002. The queued control
+keeps every previous hash. The independent reviewer checked speed,
+terrain and relative sweeps over 1,007,500 entity-tick samples including
+staging. Debug and Release in both official build layouts matched at
+24 native prefixes. The second route went through actual selection,
+right-click and Hold handlers in an externally driven Godot project
+scene. Its 13 bridge-recorded commands match the old inputs, and both
+native builds matched the 1,038 resulting tick hashes. The previous
+bridge returned no Scale128 replay. See
+`artifacts/request-runtime-2026-11-27/{stock-1031,final-1031,final-official-routes}`.
+
+On a tick with waiting movers the simulation chooses up to eight
+eligible searches by blocked-step age, then stable ID. A mover at a
+stationary gap can request the first available search. Nearby moving
+units can receive a short grace period before a new maneuver. The
+first candidate sent four previously completing formations into
+deadlocks. Preserving that brief opportunity for moving neighbors
+restored all four.
+
+| Measured scenario | Result |
+| --- | --- |
+| 166 simultaneous movers, 500-unit field | Last exact arrival at 27, down from 3,820. Maximum wait for service 20 ticks. |
+| 100 movers with patrolling neighbors across 250 start phases | All 25,000 reached their slots. Longest wait 14 ticks, including up to two ticks of grace. |
+| Continuously repeated orders for 166 isolated groups | 3,992 searches over 500 ticks. Each mover completed 12–13 inward trips. |
+| Stop, Hold, retarget, then resume during contention | 66 canceled movers held through 63. All 34 retargets kept their new goal. All 166 arrived by 77. |
+| 66 permanently enclosed goals and 34 reachable goals | 34 arrived by 19. Enclosed movers used 3,958 unsuccessful searches. Opening the gates at 250 let all 100 reach their original goals by 279. |
+
+Every instrumented tick stayed within eight expensive searches. The
+2,888 solo, 1,152 one-neighbor, 1,214 two-holder and 5,064 timed-release
+rows matched their prior trajectory summaries byte for byte. All 1,440
+formation arrival counts were preserved. Of the 1,221 formations that
+finished, 173 arrived sooner and two took 14 or 27 ticks longer. On the
+unchanged opposing-stream ledger, 0/200 and 0/500 arrived in 4,000
+ticks. Concurrent headless development-host runs measured whole-step
+p95 of 2.57–2.65 ms and 3.41–3.43 ms respectively. The two 500-unit
+runs had p99 of 3.82–3.98 ms. Details and the negative controls are in
+`artifacts/request-review-2026-11-27/review.md`.
+
+All four Debug/Release CTest runs (client and standalone builds)
+passed 12/12. A mid-build correction to the test setup removed an
+incorrect Stop assertion on a redundant initial Move. Both layouts
+rebuilt the corrected test. Final destination assertions still require
+Stop. Both configurations rejected 15 malformed recordings and
+preserved their files in seven alias trials. The 2,000-tick traces
+matched across builds and ten repeats. The static routing oracle
+passed 51 cases ten times per build, and the existing 18-fixture
+crowd ledger passed. The sandboxed compiler reported C1902 and denied
+creation of a test hard link. Both checks passed locally.
+
+Fourteen paid mining openings reproduced 208,721 tick positions in
+Debug and Release with 64 payment/extraction prefix checks. All
+command frames, logged events and terminal outcomes match the previous
+openings. Three garrison runs changed a total of 20 intermediate state
+hashes. The four longer guarded matches again ended at 84,412 or
+97,118 on both spawns, with 44 purchase, retreat and mining prefixes.
+See `artifacts/request-runtime-2026-11-27/openings` and
+`artifacts/request-long-2026-11-27`.
+
+### Worker bars, command recording and scaled input
+
+The packaged seven-command passage finishes at tick 932. At 662 all
+three full-health bars are individually visible. Both native readers
+match the graphical trace and the ten audited prefixes. Independent
+review measured the two held workers' bars at their original centers
+in all 43 sampled consecutive frames. The moving bar changes vertical
+position once. Its bright hull still merges briefly with the neighboring
+rigs. The retained SC2 mineral-line reference shows small workers against
+textured paving and darker machinery. In the Voidfront contact image
+the terrain grid and square fog edges are conspicuous at gameplay zoom.
+See the exported `artifacts/request-runtime-2026-11-27/passage.mp4`,
+`artifacts/request-ui-2026-11-27/held-bars.png` and the reference at
+`artifacts/tangent-runtime-2026-11-25/sc2-mineral-line.png`.
+
+Bridge review reproduced loss of two applied commands on a rejected
+network start. The fix preserves the applied recording across invalid
+input, same-port setup and an occupied UDP port. A pending oversized
+order leaves the previous prefix available until it advances. Both
+native readers reproduced a recording of exactly 64 MiB and another
+with 100,000 commands. Same-tick human and AI orders, failed resets,
+map transitions and new-match state were also exercised. An updated
+bridge contract failed twice against the first DLL and passed all
+3,600 assertions against the final one. See
+`artifacts/request-ui-2026-11-27/bridge-review/review.md`.
+
+The existing large-map harness submitted a canvas position as a
+window position. At 720p it lost the Move. At 1080p it reported
+success with (23146,14484) as its target. Through the normal
+transformed input helper both Moves now reach (27776,16512) exactly.
+The final 500-unit 720p and 200-unit 1080p exported captures each
+passed eleven full native replays, per-unit sweep checks and twelve
+corruptions over 220 ticks. Re-run the audit with
+`python tools/verify_scale_capture.py REPORT --out NEW_FOLDER --require-bridge-recording`.
+This checks actual bridge bytes against the input observations, including
+roster, tick, target and content identity. Older input-only reports
+remain readable. The scripted dispatch does not measure human response.
+
+### Packaged matches and compatibility
+
+The final frozen game is `artifacts/request-windows-2026-11-27/Voidfront.exe`.
+All five runtime/distribution files matched the normal export; their
+hashes are in `artifacts/request-runtime-2026-11-27/final-package.json`.
+Final PCK is `e336271f29df502d24a7e74b125667b9523d4668e9889d79e8c8afc30fd6ad46`.
+Final bridge is `34114e2a3815ebac3bd8c387140c193a97d416c49f6b1e095eb7cb76f6d6c505`.
+The sandboxed export reported a safe-save error. The local export
+completed with Godot's safe-save setting enabled.
+
+The scripted offline player won at 4,512 (`5a9f9a681876181e`).
+The ordinary-clock economic AI won at 3,227 (`718f4ad6fa4c2710`).
+Both games restarted and each matched eleven full native playbacks.
+The result auditors rejected 13 and 11 corruptions respectively. A
+separate worker delivered ten salvage at 1,563 after the original
+Gather. Its 1,563 client ticks and 22 native prefixes matched.
+
+All 22 separate-process native fault cases and six rendered client
+network cases passed. The four mixed-revision handshakes and four
+cross-version replay loads refused mismatched content. At emulated
+80 ms RTT, generated native command p95 was 102.24/101.22 ms.
+For three synthetic inputs per rendered client, execution p95 was
+143.39/141.85 ms, first display 165.47/160.62 ms and local feedback
+11.03/10.96 ms. These short loopback cases shared the development
+machine with other verification. Two packaged clients also completed
+a 32-tick round and a 64-tick rematch with a TCP disconnect at 63.
+All eight archived replay checks passed.
+
+The scripted contested game between two rendered Windows processes
+finished at tick 7,183. Both confirmed player 0's victory and hash
+`a9ea06b614096710`, then returned to offline play. The 44-command
+recordings passed 22 complete native playbacks, 118 prefix checks,
+82 phase comparisons and 32 cargo-view checks. The auditor rejected
+39 corruptions and verified ten further offline-return playbacks and
+prefixes. See `artifacts/request-contested-audit-2026-11-27/summary.json`.
+
+After the matches and native audit exited, each 1080p Scale128 run
+warmed up for 60 frames and measured 300. The game reported focus for
+all 300 samples. These are ordinary opening scenes on the Ryzen 7
+3700X / RTX 2070 SUPER development machine.
+
+| Package and population | Frame interval p95 | Frame interval p99 |
+| --- | ---: | ---: |
+| Current, 200 | 19.408 ms | 20.656 ms |
+| Current, 500 | 67.124 ms | 75.694 ms |
+| Previous, 500, same session | 65.102 ms | 67.106 ms |
+| Current, 500, repeated | 65.337 ms | 69.231 ms |
+
+Peak working sets in the first two runs were 237,092,864 and
+273,137,664 bytes. The 16.67 ms p99 target remains unmet. In the
+three 500-unit captures the HUD draw p95 values were 5.339, 5.239
+and 5.040 ms respectively. These observations do not isolate a cause
+for the higher whole-frame p99. The integrity checker recomputed
+the reported metrics and rejected ten mutations per capture.
+See `artifacts/request-runtime-2026-11-27/{frame-audit,frame500-comparison}.json`.
+
 ## 2026-11-26 — passing stationary workers on Glass Reach
 
 ### Native reproduction and controls at `2f9d5be`

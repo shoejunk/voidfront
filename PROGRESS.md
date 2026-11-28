@@ -50,6 +50,25 @@ through the window transform. The shipped game accepted both Moves at
 recording matched all 220 ticks in eleven native replays and rejected
 twelve evidence mutations.
 
+Frozen build `artifacts/request-windows-2026-11-27/Voidfront.exe`
+finished the offline player victory at 4,512 and the ordinary-clock AI
+victory at 3,227. Both restarted. Two rendered clients confirmed a
+contested victory at 7,183, then both returned to offline play.
+Compatibility, terminal disconnect and rematch checks passed.
+Development-host 1080p p99 frame intervals were 20.656 ms for 200
+units and 75.694 ms for 500 in the first captures. Both exceed 16.67 ms.
+A same-session 500-unit comparison measured 67.106 ms for the prior
+package and 69.231 ms for a second run of the current package.
+
+Next, reproduce the three-walker knot at tick 380 using the dated
+plain and two-tick Hold recordings. Only waiting is collision-free
+among the 441 combinations of the current forward candidates and
+waiting. Temporarily holding one walker lets all six complete on both
+spawns. Test an automatic yield that preserves the player's original
+destinations and the stationary posts. See the November 27 roadmap
+and verification ledger. Dense crowds, reference-hardware performance,
+human play, physical-network testing and production content remain open.
+
 ## 2026-11-26 America/Los_Angeles — worker movement between held units
 
 Clean `dev` started at `82fa9e9`. On Glass Reach an ordinary Move
