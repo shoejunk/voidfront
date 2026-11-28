@@ -69,6 +69,13 @@ destinations and the stationary posts. See the November 27 roadmap
 and verification ledger. Dense crowds, reference-hardware performance,
 human play, physical-network testing and production content remain open.
 
+GitHub `dev` was verified at `232945a`, including both source
+checkpoints. Local `804a0ee` contains the verification ledger and six
+small binary replay fixtures. Automatic approval review rejected the
+push of those files because permission for that disclosure to the
+configured GitHub repository had not been established. They remain
+committed locally pending explicit publication approval.
+
 ## 2026-11-26 America/Los_Angeles — worker movement between held units
 
 Clean `dev` started at `82fa9e9`. On Glass Reach an ordinary Move
