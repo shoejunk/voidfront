@@ -26,6 +26,32 @@ Launch `Voidfront.exe` beside its .pck and DLL. The default offline mode uses a 
 
 The HUD shows resources, carried salvage, costs, construction, production queue/progress, live and reserved population, and purchase rejection or blocked-exit feedback. Workers reuse the existing walker mesh, and buildings/deposits are readable blockouts, not finished production art. Crowds, audio, animation polish and performance acceptance remain unfinished.
 
+## Watch a replay
+
+Press **P** on the skirmish setup screen. Choose a viewpoint and open a
+`.vfr` file. Escape returns to setup with your opponent and seed settings.
+The package includes `glass-reach-opening.vfr`, the first minute of a
+seed-42 game between two economic AIs.
+
+Launch the packaged game with a local recording. Use its absolute file path
+when starting outside the folder that contains it.
+
+```powershell
+./Voidfront.exe -- "--replay=C:\matches\final.vfr" --player=1
+```
+
+Player 0 is the default viewpoint. Economy replays show that player's
+fog of war. Space pauses or resumes, R restarts the recording, and the
+normal selection, pan, minimap and zoom controls remain available.
+At the last recorded tick the camera stays active for inspection.
+The viewer accepts the same VFR files as the native reader. Protocols
+must match, and VFR2 and VFR3 also require a matching content ID.
+Legacy VFR1 files contain no content ID and play with the installed rules.
+
+For a diagnostic capture, add `--report=C:\matches\new-report`.
+Supply a new directory under an existing parent. The game writes the
+per-tick hash trace, final snapshot and rendered PNG, then exits.
+
 ## Combat skirmish
 
 Launch `./Voidfront.exe -- --skirmish` for the existing six-versus-six offline combat trial. Enemy attack orders begin after five seconds; eliminate the opposing team. Right click moves, A then left click attack-moves, S stops and H holds. R restarts that skirmish.

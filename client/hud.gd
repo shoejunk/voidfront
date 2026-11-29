@@ -29,9 +29,10 @@ func _ready() -> void:
 	clear_view_hint.text = "Hold Space  /  clear view"
 	clear_view_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	clear_view_hint.size = Vector2(210, 28)
-	status = _label(Vector2(32, 59), 13, Color("8eaaa8"))
+	status = _label(Vector2(32, 59), 17 if game.replay_playback else 13,
+		Color("bdd2cf") if game.replay_playback else Color("8eaaa8"))
 	status.text = "THE GLASS REACH   /   CAIRN COMPACT"
-	connection = _label(Vector2(32, 82), 13, Color("d6c49c"))
+	connection = _label(Vector2(32, 82), 16 if game.replay_playback else 13, Color("d6c49c"))
 	connection.size.x = 888
 	connection.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	selection = _label(Vector2(36, 785), 22, Color("eaf1e9"))
@@ -114,7 +115,7 @@ func _process(_delta: float) -> void:
 	var workers := 0
 	var detail := ""
 	var actions := ""
-	selection.position.y = view.y - (144 if game.economy else 112)
+	selection.position.y = view.y - (59 if game.replay_playback else (144 if game.economy else 112))
 	tip.position.y = view.y - (120 if game.economy else 88)
 	if not game.economy:
 		selection.text = "%02d  /  CAIRN STRIDERS" % game.selected.size()
@@ -247,9 +248,19 @@ func _process(_delta: float) -> void:
 			tip.text = tip.text.replace("R  restart", "Shift+Esc  leave shared match" if game.lobby else "R  available after session")
 	elif game.economy:
 		tip.text = tip.text.replace("R  restart", "R  restart    M  setup")
+	if game.replay_playback:
+		_show_replay_status()
+	else:
+		title.text = "V O I D F R O N T"
 	if not game.option_error.is_empty():
-		result.text = "INVALID LAUNCH OPTIONS\nR  /  start offline skirmish"
-		connection.text = game.option_error
+		if game.replay_playback:
+			result.text = "REPLAY STOPPED"
+			detail = game.option_error
+			actions = "R  /  replay from the start"
+			connection.text = ""
+		else:
+			result.text = "INVALID LAUNCH OPTIONS\nR  /  start offline skirmish"
+			connection.text = game.option_error
 	command_card.refresh(game, selection.text, workers)
 	setup.visible = game.setup_open
 	if game.setup_open:
@@ -260,7 +271,8 @@ func _process(_delta: float) -> void:
 		else:
 			setup.text = "V O I D F R O N T   /   SKIRMISH"
 			detail = "The Glass Reach   •   64 × 48   •   Cairn Compact, northwest\nOpponent   %s   [Tab]\nMatch seed   %d   [Left / Right]" % ["Economic AI" if game.setup_ai else "Passive", game.setup_seed]
-			actions = "Enter  /  play offline     H  /  host 1v1     J  /  join loopback 1v1"
+			actions = "Enter  /  play offline     H  /  host 1v1     J  /  join loopback 1v1\nP  /  watch a replay"
+			if not game.replay_notice.is_empty(): actions += "\n" + game.replay_notice
 			if not game.lobby_notice.is_empty(): actions += "\n" + game.lobby_notice
 		result.text = ""
 	title.visible = not game.setup_open
@@ -275,12 +287,43 @@ func _process(_delta: float) -> void:
 	message_actions.text = actions
 	message_actions.visible = not actions.is_empty()
 	message_panel.custom_minimum_size.x = minf(view.x - 32, 840)
-	selection.visible = not command_card.visible and not message_center.visible
-	tip.visible = selection.visible
+	selection.visible = not command_card.visible and not message_center.visible and (
+		not game.replay_playback or not game.selected.is_empty() or not game.selected_entity.is_empty())
+	tip.visible = selection.visible and not game.replay_playback
 	queue_redraw()
 	if game.presentation_profiler: game.presentation_profiler.record("hud_process", Time.get_ticks_usec() - profile_start)
 
+func _show_replay_status() -> void:
+	var tick: int = game.current.tick
+	var end_tick: int = game.replay_ticks
+	var ended := tick == end_tick
+	var state := "Finished" if ended else ("Paused" if game.replay_paused else "Playing")
+	if not game.option_error.is_empty():
+		state = "Stopped"
+	title.text = "MATCH REPLAY   /   PLAYER %d" % (game.local_player + 1)
+	status.text = "%s    ·    %d:%02d / %d:%02d    ·    Tick %d / %d" % [
+		state, tick / 1200, tick / 20 % 60, end_tick / 1200, end_tick / 20 % 60, tick, end_tick]
+	if game.current.winner in [0, 1]:
+		status.text += "    ·    Player %d won" % (game.current.winner + 1)
+	elif game.current.winner == 2:
+		status.text += "    ·    Draw"
+	var controls := "Arrows  pan    Wheel  zoom"
+	if not game.replay_view.trace:
+		controls = "R  restart    " + controls
+	if game.replay_from_setup:
+		controls += "    Esc  setup"
+	if not ended:
+		controls = ("Space  resume    " if game.replay_paused else "Space  pause    ") + controls
+	connection.text = controls
+	if game.economy:
+		connection.text += "\nSalvage %d    Flux %d    Population %d / %d" % [
+			game.current.salvage[game.local_player], game.current.flux[game.local_player],
+			game.current.population_used[game.local_player], game.current.population_cap]
+	result.text = ""
+
 func _status_panel_rect() -> Rect2:
+	if is_instance_valid(game) and game.replay_playback:
+		return Rect2(16, 12, 548, 128 if game.economy else 106)
 	var network_panel: bool = is_instance_valid(game) and (game.network or game.economy or not game.option_error.is_empty())
 	var panel_size := Vector2(920, 128) if network_panel else Vector2(548, 80)
 	if is_instance_valid(game) and game.economy and not game.network and connection.text.is_empty():
@@ -301,8 +344,11 @@ func _draw() -> void:
 	draw_rect(Rect2(panel.position, Vector2(3, panel.size.y)), Color("61c9c6"))
 	var extra_help_height := 32 if is_instance_valid(game) and game.economy else 0
 	if selection.visible:
-		draw_rect(Rect2(16, view.y - 131 - extra_help_height, 965, 114 + extra_help_height), Color(0.025, 0.047, 0.055, 0.96))
-		draw_line(Vector2(16, view.y - 131 - extra_help_height), Vector2(981, view.y - 131 - extra_help_height), Color("4b777b"), 1)
+		var info_panel := Rect2(16, view.y - 131 - extra_help_height, 965, 114 + extra_help_height)
+		if game.replay_playback:
+			info_panel = Rect2(16, view.y - 67, minf(965, selection.get_minimum_size().x + 48), 50)
+		draw_rect(info_panel, Color(0.025, 0.047, 0.055, 0.96))
+		draw_line(info_panel.position, info_panel.position + Vector2(info_panel.size.x, 0), Color("4b777b"), 1)
 	if not is_instance_valid(game) or game.current.is_empty():
 		return
 	_draw_order_paths()

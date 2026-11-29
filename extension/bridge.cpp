@@ -1,5 +1,6 @@
 #include "voidfront_sim.hpp"
 #include "session.hpp"
+#include "replay.hpp"
 #include <godot_cpp/classes/ref_counted.hpp>
 #include <godot_cpp/classes/time.hpp>
 #include <godot_cpp/core/class_db.hpp>
@@ -13,6 +14,7 @@
 #include <deque>
 #include <limits>
 #include <memory>
+#include <optional>
 #include <stdexcept>
 
 using namespace godot;
@@ -20,6 +22,9 @@ using namespace godot;
 class VoidfrontBridge : public RefCounted {
     GDCLASS(VoidfrontBridge, RefCounted)
     vf::Sim simulation{1};
+    std::optional<vf::replay::Replay> playback;
+    size_t playback_index = 0;
+    String playback_error;
     uint32_t human_sequence = 0;
     uint32_t ai_sequence = 0;
     bool ai_enabled = true;
@@ -82,6 +87,7 @@ class VoidfrontBridge : public RefCounted {
         network_options = {}; evidence_complete = true;
     }
     void begin_offline_recording(uint32_t seed, uint32_t units_per_team) {
+        playback.reset(); playback_index = 0; playback_error = String();
         offline_seed = seed; offline_units_per_team = units_per_team;
         offline_frames.clear();
         offline_command_count = applied_command_count = 0;
@@ -184,6 +190,9 @@ protected:
         ClassDB::bind_method(D_METHOD("reset_economy", "seed", "enemy_ai"), &VoidfrontBridge::reset_economy);
         ClassDB::bind_method(D_METHOD("can_build", "x", "z"), &VoidfrontBridge::can_build);
         ClassDB::bind_method(D_METHOD("replay_bytes"), &VoidfrontBridge::replay_bytes);
+        ClassDB::bind_method(D_METHOD("open_replay", "path"), &VoidfrontBridge::open_replay);
+        ClassDB::bind_method(D_METHOD("restart_replay"), &VoidfrontBridge::restart_replay);
+        ClassDB::bind_method(D_METHOD("advance_replay"), &VoidfrontBridge::advance_replay);
         ClassDB::bind_method(D_METHOD("advance"), &VoidfrontBridge::advance);
         ClassDB::bind_method(D_METHOD("snapshot"), &VoidfrontBridge::snapshot);
         ClassDB::bind_method(D_METHOD("issue", "order", "ids", "x", "z"), &VoidfrontBridge::issue);
@@ -216,8 +225,51 @@ public:
             return true;
         } catch (...) { return false; }
     }
+    String open_replay(const String& path) {
+        if (network && network->status() != vf::net::SessionStatus::Complete &&
+                network->status() != vf::net::SessionStatus::Error)
+            return "Cannot open a replay during a shared match.";
+        try {
+            const auto utf8 = path.utf8();
+            auto recording = vf::replay::load_replay(std::filesystem::u8path(utf8.get_data(), utf8.get_data() + utf8.length()));
+            vf::Sim initial(recording.seed, recording.count, recording.map);
+            clear_network();
+            begin_offline_recording(recording.seed, recording.count);
+            simulation = std::move(initial);
+            playback = std::move(recording);
+            human_sequence = 0; ai_sequence = 0; ai_enabled = false;
+            return {};
+        } catch (const std::exception& error) { return String(error.what()); }
+    }
+    bool restart_replay() {
+        if (!playback) return false;
+        simulation = vf::Sim(playback->seed, playback->count, playback->map);
+        playback_index = 0; playback_error = String();
+        return true;
+    }
+    String advance_replay() {
+        if (!playback) return "No replay is open.";
+        if (!playback_error.is_empty() || simulation.tick() >= playback->ticks) return playback_error;
+        try {
+            // A late invalid command must not leave earlier commands from the
+            // same turn pending in the last good snapshot or its full hash.
+            const size_t next = playback_index + 1;
+            if (next < playback->commands.size() && playback->commands[next].tick == simulation.tick()) {
+                auto staged = simulation;
+                size_t cursor = playback_index;
+                vf::replay::submit_turn(*playback, cursor, staged);
+                staged.step();
+                simulation = std::move(staged);
+                playback_index = cursor;
+            } else {
+                vf::replay::submit_turn(*playback, playback_index, simulation);
+                simulation.step();
+            }
+        } catch (const std::exception& error) { playback_error = String(error.what()); }
+        return playback_error;
+    }
     void advance() {
-        if (network) return;
+        if (network || playback) return;
         if (ai_enabled && (simulation.map() == vf::Map::Economy || simulation.tick() >= 100)) {
             for (auto &command : vf::make_ai_commands(simulation, 1, ai_sequence)) {
                 if (simulation.submit(command)) record_offline(command);
@@ -251,7 +303,7 @@ public:
     }
     PackedByteArray replay_bytes() const {
         PackedByteArray result;
-        if (network || simulation.map() == vf::Map::Foundry || simulation.tick() == 0 || !offline_replay_complete) return result;
+        if (playback || network || simulation.map() == vf::Map::Foundry || simulation.tick() == 0 || !offline_replay_complete) return result;
         std::vector<uint8_t> bytes{'V','F','R',3};
         append_u32(bytes, vf::kProtocolVersion); append_u32(bytes, offline_seed);
         append_u32(bytes, offline_units_per_team); append_u32(bytes, simulation.tick());
@@ -265,7 +317,7 @@ public:
         return result;
     }
     bool issue(int64_t order, PackedInt32Array ids, int64_t x, int64_t z) {
-        if (network || (simulation.map() == vf::Map::Economy && simulation.winner() != -1)) return false;
+        if (network || playback || (simulation.map() == vf::Map::Economy && simulation.winner() != -1)) return false;
         if (order < 0 || order > static_cast<int>(vf::Order::TrainWorker) || ids.size() == 0 || ids.size() > 256 ||
             x < 0 || z < 0 || x >= simulation.width() * vf::kScale || z >= simulation.height() * vf::kScale) return false;
         if (human_sequence == UINT32_MAX) return false;
@@ -295,6 +347,7 @@ public:
         result["width"] = state.width(); result["height"] = state.height();
         result["content_id"] = hash_string(vf::kLockstepContentId);
         result["protocol"] = vf::kProtocolVersion;
+        if (playback) result["replay_ticks"] = playback->ticks;
         result["tick"] = state.tick(); result["winner"] = state.winner();
         result["enemy_ai"] = !network && ai_enabled;
         result["replay_complete"] = network ? evidence_complete : offline_replay_complete;
@@ -384,6 +437,7 @@ public:
     }
     bool network_start(int64_t player, int64_t local_port, int64_t remote_port,
             int64_t session_id, int64_t input_delay, int64_t ticks, bool economy = false, int64_t seed = 1) {
+        if (playback) return false;
         if (network && network->status() != vf::net::SessionStatus::Complete && network->status() != vf::net::SessionStatus::Error)
             return false;
         try {

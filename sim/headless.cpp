@@ -1,5 +1,6 @@
 #include "voidfront_sim.hpp"
 #include "lockstep.hpp"
+#include "replay.hpp"
 #include <algorithm>
 #include <array>
 #include <charconv>
@@ -19,13 +20,11 @@
 #endif
 
 namespace {
-constexpr uint32_t max_ticks = 10000000, max_frames = 100000;
-constexpr size_t max_replay_bytes = 64 * 1024 * 1024;
-struct Replay {
-    uint32_t seed = 42, count = 6, ticks = 2000;
-    vf::Map map = vf::Map::Foundry;
-    std::vector<vf::Command> commands;
-};
+using vf::replay::Replay;
+using vf::replay::load_replay;
+using vf::replay::max_ticks;
+using vf::replay::max_frames;
+using vf::replay::max_replay_bytes;
 void write_u32(std::ostream& stream, uint32_t value) {
     std::array<char,4> bytes{};
     for (int i=0; i<4; ++i) bytes[i] = static_cast<char>((value >> (8*i)) & 255);
@@ -37,55 +36,6 @@ uint32_t number(const char* text) {
     const auto value = std::stoull(s);
     if (value > std::numeric_limits<uint32_t>::max()) throw std::invalid_argument("integer exceeds u32");
     return static_cast<uint32_t>(value);
-}
-Replay load_replay(const std::string& path) {
-    std::ifstream stream(path, std::ios::binary | std::ios::ate);
-    if (!stream) throw std::runtime_error("replay open failed");
-    const auto length = stream.tellg();
-    if (length < 24 || length > static_cast<std::streamoff>(max_replay_bytes)) throw std::runtime_error("replay length outside limits");
-    std::vector<uint8_t> bytes(static_cast<size_t>(length));
-    stream.seekg(0); stream.read(reinterpret_cast<char*>(bytes.data()), length);
-    if (!stream) throw std::runtime_error("replay read failed");
-    if (bytes[0]!='V' || bytes[1]!='F' || bytes[2]!='R' || bytes[3]<1 || bytes[3]>3) throw std::runtime_error("incompatible replay container");
-    size_t pos=4;
-    const auto read = [&]() {
-        if (bytes.size()-pos < 4) throw std::runtime_error("truncated replay integer");
-        uint32_t value=0;
-        for(int i=0;i<4;++i) value |= uint32_t(bytes[pos++]) << (8*i);
-        return value;
-    };
-    if (read()!=vf::kProtocolVersion) throw std::runtime_error("incompatible replay protocol");
-    Replay replay;
-    replay.seed=read(); replay.count=read(); replay.ticks=read();
-    const auto frame_count=read();
-    if (bytes[3]>=2) {
-        const uint64_t low=read(), high=read();
-        if ((low | (high << 32))!=vf::kLockstepContentId) throw std::runtime_error("incompatible replay content");
-    }
-    if (bytes[3]==3) {
-        replay.map=static_cast<vf::Map>(read());
-        vf::map_width(replay.map); // Reject an unknown setup before opening outputs.
-    }
-    if (replay.count<1 || replay.count>250 || replay.ticks<1 || replay.ticks>max_ticks || frame_count>max_frames)
-        throw std::runtime_error("replay header outside limits");
-    replay.commands.reserve(frame_count);
-    for(uint32_t i=0;i<frame_count;++i) {
-        const auto size=read();
-        if(size<30 || size>26+256*4 || size>bytes.size()-pos) throw std::runtime_error("invalid or truncated replay frame");
-        vf::Command c;
-        if(!vf::deserialize_command(std::span(bytes).subspan(pos,size),c) || c.tick>=replay.ticks ||
-            c.x>=vf::map_width(replay.map)*vf::kScale || c.z>=vf::map_height(replay.map)*vf::kScale)
-            throw std::runtime_error("invalid canonical replay command");
-        pos+=size;
-        if(!replay.commands.empty()) {
-            const auto& previous=replay.commands.back();
-            if(std::tie(c.tick,c.player,c.sequence)<=std::tie(previous.tick,previous.player,previous.sequence))
-                throw std::runtime_error("replay commands out of canonical order");
-        }
-        replay.commands.push_back(std::move(c));
-    }
-    if(pos!=bytes.size()) throw std::runtime_error("trailing replay data");
-    return replay;
 }
 bool same_path(const std::string& a,const std::string& b) {
     if (a.empty() || b.empty()) return false;
@@ -303,8 +253,7 @@ int main(int argc, char** argv) {
             const bool active = sim.winner() == -1;
             const auto begin = std::chrono::steady_clock::now();
             if (!replay_path.empty()) {
-                while(replay_index<replay.commands.size() && replay.commands[replay_index].tick==tick)
-                    if(!sim.submit(replay.commands[replay_index++])) throw std::runtime_error("replay command rejected at tick " + std::to_string(tick));
+                vf::replay::submit_turn(replay, replay_index, sim);
             } else {
                 for (uint8_t p = 0; p < 2; ++p) for (const auto& c : profile_commands(sim,p,sequence[p],profile,
                         static_cast<uint8_t>(mining_player),guard_count,guard)) {
@@ -416,7 +365,7 @@ int main(int argc, char** argv) {
                     <<",\"pending_idle_tail\":"<<idle[i]<<",\"max_pending_idle\":"<<max_idle[i]
                     <<",\"routing\":{\"next\":["<<u.next_x<<','<<u.next_z
                     <<"],\"route_goal\":["<<u.route_goal.x<<','<<u.route_goal.z
-                    <<"],\"blocked_ticks\":"<<u.blocked_ticks;
+                    <<"],\"blocked_ticks\":"<<u.blocked_ticks<<",\"move_wait\":"<<static_cast<unsigned>(u.move_wait);
                 const auto route_points=[&](const char* name,const std::vector<vf::nav::Point>& points) {
                     metrics<<",\""<<name<<"\":[";
                     for(size_t n=0;n<points.size();++n) {

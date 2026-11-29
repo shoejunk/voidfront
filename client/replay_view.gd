@@ -1,0 +1,79 @@
+extends RefCounted
+
+var trace: FileAccess
+var report_directory := ""
+var recording_digest := ""
+var effects: Dictionary[Node3D, Tween] = {}
+
+func open(game, path: String, report: String) -> String:
+	if not game.replay_from_setup:
+		var error: String = game.bridge.open_replay(ProjectSettings.globalize_path(path))
+		if not error.is_empty(): return error
+	var initial: Dictionary = game.bridge.snapshot()
+	game.replay_ticks = initial.replay_ticks
+	game.economy = initial.map_id == 2
+	game.scale128 = initial.map_id == 1
+	if report.is_empty(): return ""
+	if DisplayServer.get_name() == "headless":
+		return "Rendered replay reports require a display."
+	recording_digest = FileAccess.get_sha256(ProjectSettings.globalize_path(path))
+	if recording_digest.is_empty(): return "Cannot fingerprint the replay file."
+	# Create a fresh directory so an audit can never truncate a recording or
+	# silently reuse output from a previous playback.
+	report_directory = ProjectSettings.globalize_path(report)
+	if DirAccess.make_dir_absolute(report_directory) != OK:
+		return "Replay report needs a new directory inside an existing parent."
+	trace = FileAccess.open(report_directory.path_join("ticks.trace"), FileAccess.WRITE)
+	if not trace: return "Cannot create the replay trace."
+	return ""
+
+func track_effect(beam: Node3D, lifetime: Tween) -> void:
+	effects[beam] = lifetime
+	beam.tree_exiting.connect(_forget_effect.bind(beam), CONNECT_ONE_SHOT)
+
+func _forget_effect(beam: Node3D) -> void:
+	effects.erase(beam)
+
+func clear_effects() -> void:
+	for beam in effects:
+		effects[beam].kill()
+		beam.queue_free()
+	effects.clear()
+
+func pause_animations(game, paused: bool) -> void:
+	for actor in game.actors.values():
+		if actor.animation: actor.animation.speed_scale = 0.0 if paused else 1.0
+	for lifetime: Tween in effects.values():
+		if paused: lifetime.pause()
+		else: lifetime.play()
+
+func finish(game) -> void:
+	if game.current.tick != game.replay_ticks: return
+	game.replay_paused = true
+	pause_animations(game, true)
+	if not trace: return
+	trace.flush()
+	trace.close()
+	await RenderingServer.frame_post_draw
+	var folder := report_directory
+	var image: Image = game.get_viewport().get_texture().get_image()
+	if image.save_png(folder.path_join("final.png")) != OK:
+		push_error("Could not write the final replay frame.")
+		game.get_tree().quit(2)
+		return
+	var report := FileAccess.open(folder.path_join("final.json"), FileAccess.WRITE)
+	if not report:
+		push_error("Could not write the final replay snapshot.")
+		game.get_tree().quit(2)
+		return
+	var presented := []
+	for unit in game.current.units:
+		var actor: Dictionary = game.actors[unit.id]
+		var at: Vector3 = actor.root.position
+		presented.append([unit.id, roundi(at.x * 256), roundi(at.z * 256), actor.root.visible])
+	report.store_string(JSON.stringify({"player": game.local_player, "snapshot": game.current, "recording_sha256": recording_digest,
+		"frame_sha256": FileAccess.get_sha256(folder.path_join("final.png")),
+		"presented": presented, "camera": [game.camera_target.x, game.camera_target.z],
+		"renderer": RenderingServer.get_video_adapter_name()}, "  "))
+	report.close()
+	game.get_tree().quit()

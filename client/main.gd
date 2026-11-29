@@ -9,6 +9,11 @@ const FLUX_DEPOSIT = preload("res://assets/flux_deposit.glb")
 const COMMAND_ANCHOR = preload("res://assets/command_anchor.glb")
 const HUD = preload("res://hud.gd")
 const Action = preload("res://command_card.gd").Action
+var replay_playback := false
+var replay_from_setup := false
+var replay_paused := false
+var replay_ticks := 0
+var replay_view: RefCounted
 var bridge: RefCounted
 var camera: Camera3D
 var hud: Control
@@ -141,6 +146,8 @@ var camera_edge_fixture: RefCounted
 var setup_open := false
 var setup_ai := true
 var setup_seed := 1
+var replay_picker: FileDialog
+var replay_notice := ""
 const NetworkLobby = preload("res://network_lobby.gd")
 var lobby: NetworkLobby
 var lobby_host := false
@@ -161,12 +168,18 @@ func _ready() -> void:
 	var ticks_specified := false
 	var worker_route_smoke := false
 	var held_route_smoke := false
+	var replay_path := ""
 	var profile_options := false
 	var controlled_profile := false
 	var profile_tick_specified := false
 	var profile_camera_specified := false
-	for argument in OS.get_cmdline_user_args():
-		if argument == "--smoke": smoke = true
+	var launch_args := PackedStringArray() if replay_from_setup else OS.get_cmdline_user_args()
+	for argument in launch_args:
+		if argument.begins_with("--replay="):
+			if replay_playback: option_error = "Supply one replay file."
+			replay_playback = true
+			replay_path = argument.trim_prefix("--replay=")
+		elif argument == "--smoke": smoke = true
 		elif argument == "--worker-route-smoke": worker_route_smoke = true
 		elif argument == "--held-route-smoke": held_route_smoke = true
 		elif argument == "--skirmish": skirmish = true
@@ -263,6 +276,11 @@ func _ready() -> void:
 		elif argument.begins_with("--session="): session_id = _integer_option(argument, 1, 2147483647)
 		elif argument.begins_with("--delay="): input_delay = _integer_option(argument, 1, 16)
 		else: option_error = "Unknown option: " + argument
+	if replay_playback and not replay_from_setup:
+		for argument in launch_args:
+			if not (argument.begins_with("--replay=") or argument.begins_with("--player=") or argument.begins_with("--report=")):
+				option_error = "A replay owns its match settings. Use --player=0 or 1 to choose a viewpoint."
+		if replay_path.is_empty(): option_error = "Supply a path after --replay=."
 	var legacy_mode := skirmish or smoke or movement_smoke or crowd_smoke or controls_smoke or scale128 or profile_presentation or (network and not network_economy)
 	if network_economy and (smoke or network_smoke or movement_smoke or crowd_smoke or controls_smoke or scale128 or profile_presentation or economy_smoke or production_smoke or match_smoke or exploration_smoke): option_error = "Network economy requires its own two-process match."
 	if network_economy_smoke and not ticks_specified: finish_tick = 12000
@@ -286,7 +304,7 @@ func _ready() -> void:
 	if production_smoke and (economy_smoke or finish_tick < 300 or finish_tick > 6000): option_error = "Production smoke requires its own 300..6000 tick fixture."
 	if economy_smoke and not ticks_specified: finish_tick = 1600
 	if economy_smoke and (finish_tick < 300 or finish_tick > 2400): option_error = "Economy smoke requires 300..2400 ticks."
-	if economy and not option_error.is_empty():
+	if (economy or replay_playback) and not option_error.is_empty():
 		push_error(option_error)
 		get_tree().quit(2)
 		return
@@ -314,13 +332,20 @@ func _ready() -> void:
 		push_error(option_error)
 		get_tree().quit(2)
 		return
-	bridge = ClassDB.instantiate("VoidfrontBridge")
+	if not replay_from_setup: bridge = ClassDB.instantiate("VoidfrontBridge")
 	if bridge == null:
 		push_error("Required C++ simulation extension failed to load")
 		get_tree().quit(2)
 		return
-	if economy: bridge.reset_economy(setup_seed, setup_ai and not (economy_smoke or production_smoke or queue_smoke or camera_edge_smoke or network))
-	if scale128:
+	if replay_playback:
+		replay_view = preload("res://replay_view.gd").new()
+		option_error = replay_view.open(self, replay_path, report_path)
+		if not option_error.is_empty():
+			push_error(option_error)
+			get_tree().quit(2)
+			return
+	elif economy: bridge.reset_economy(setup_seed, setup_ai and not (economy_smoke or production_smoke or queue_smoke or camera_edge_smoke or network))
+	if scale128 and not replay_playback:
 		if not option_error.is_empty() or not bridge.reset_scale(1, scale_count, not scale_smoke):
 			push_error(option_error if not option_error.is_empty() else "Scale setup rejected")
 			get_tree().quit(2)
@@ -337,9 +362,12 @@ func _ready() -> void:
 	hud.game = self
 	canvas.add_child(hud)
 	get_window().focus_exited.connect(_leave_clear_view)
-	_reset()
+	if replay_playback:
+		_refresh_match()
+		_focus_replay_spawn()
+	else: _reset()
 	# Only bare interactive launches show the skirmish setup; every fixture starts directly.
-	setup_open = economy and not (economy_smoke or production_smoke or match_smoke or exploration_smoke or camera_edge_smoke or queue_smoke or network)
+	setup_open = not replay_playback and economy and not (economy_smoke or production_smoke or match_smoke or exploration_smoke or camera_edge_smoke or queue_smoke or network)
 	if worker_route_smoke:
 		add_child(preload("res://worker_route_test.gd").new())
 	elif held_route_smoke:
@@ -599,7 +627,25 @@ func _setup_world() -> void:
 			if child is GeometryInstance3D and child != order_mark:
 				child.material_overlay = fog_material
 
+func _focus_replay_spawn() -> void:
+	if economy:
+		_home_camera()
+		return
+	for unit in current.units:
+		if unit.player == local_player:
+			camera_target = Vector3(unit.x / SCALE, 0, unit.z / SCALE)
+			_update_camera()
+			return
+
 func _reset() -> void:
+	if replay_playback:
+		if bridge.restart_replay():
+			replay_view.clear_effects()
+			option_error = ""
+			replay_paused = false
+			_refresh_match()
+			_focus_replay_spawn()
+		return
 	# A peer must never reset the authoritative shared match unilaterally.
 	if network and not current.is_empty():
 		if option_error.is_empty() and str(network_state.get("state", "")) not in ["complete", "error"]:
@@ -953,7 +999,7 @@ func _process(delta: float) -> void:
 	_poll_lobby()
 	if hud and not hud.visible and not commands_available(): _leave_clear_view()
 	if current.is_empty() or completed or setup_open: return
-	if not option_error.is_empty(): return
+	if not option_error.is_empty() and not replay_playback: return
 	var profile_start := Time.get_ticks_usec() if presentation_profiler else 0
 	if presentation_profiler and presentation_profiler.is_controlled():
 		presentation_profiler.controlled_frame(delta, profile_start)
@@ -980,6 +1026,28 @@ func _process(delta: float) -> void:
 			_close_lobby("Shared match failed. Reopen the lobby from skirmish setup.")
 		if network_smoke and network_state.get("ready", false) and str(network_state.get("state", "")) in ["running", "stalled"]:
 			_network_smoke_tick()
+	elif replay_playback:
+		if not replay_paused and current.tick < replay_ticks:
+			accumulator += delta
+			var steps := 0
+			while accumulator >= STEP and steps < 8 and current.tick < replay_ticks:
+				previous = current
+				var error: String = bridge.advance_replay()
+				if not error.is_empty():
+					option_error = error
+					replay_paused = true
+					accumulator = STEP
+					replay_view.pause_animations(self, true)
+					push_error(error)
+					if replay_view.trace: get_tree().quit(2)
+					return
+				current = bridge.snapshot()
+				if replay_view.trace: replay_view.trace.store_line("%d %s" % [current.tick, current.hash])
+				accumulator -= STEP
+				steps += 1
+			if current.tick == replay_ticks:
+				accumulator = STEP
+				replay_view.finish.call_deferred(self)
 	else:
 		# This bounded fixture advances eight canonical ticks per rendered frame.
 		# It is reachability/replay evidence, never real-time responsiveness evidence.
@@ -1008,7 +1076,7 @@ func _process(delta: float) -> void:
 			if queue_smoke and queue_fixture: queue_fixture.tick()
 	var present_start := Time.get_ticks_usec() if presentation_profiler else 0
 	if economy: _update_fog()
-	_present(clampf(accumulator / STEP, 0, 1), delta)
+	_present(clampf(accumulator / STEP, 0, 1), 0.0 if replay_playback and (replay_paused or current.tick == replay_ticks) else delta)
 	if selected.is_empty() or current.winner != -1: target_order = -1
 	if presentation_profiler: presentation_profiler.record("present", Time.get_ticks_usec() - present_start)
 	# The first positive interpolation includes the new authoritative state.
@@ -1129,6 +1197,8 @@ func _present(alpha: float, delta: float) -> void:
 		var to := Vector3(unit.x / SCALE, 0, unit.z / SCALE)
 		entry.root.position = from.lerp(to, alpha)
 		entry.ring.visible = unit.id in selected and unit.hp > 0
+		# Selection remains live while paused. Preserve the displayed pose and clip.
+		if replay_paused: continue
 		if int(unit.get("kind", 0)) == 1:
 			_present_worker_cargo(entry.root.get_node("SalvageCargo"), unit)
 		if unit.hp <= 0:
@@ -1177,6 +1247,7 @@ func _beam(from: Vector3, to: Vector3, player: int) -> void:
 	var beam := _box(Vector3(0.035, 0.035, vector.length()), (from + to) / 2 + offset, _material(Color("aaffec") if player == 0 else Color("ffbf7b"), 0, true))
 	beam.look_at(to + offset, Vector3.UP)
 	var tween := create_tween()
+	if replay_playback: replay_view.track_effect(beam, tween)
 	tween.tween_interval(0.075)
 	tween.tween_callback(beam.queue_free)
 
@@ -1245,7 +1316,7 @@ func _input(event: InputEvent) -> void:
 			camera_dragging = false
 
 func commands_available() -> bool:
-	if current.is_empty() or setup_open or not option_error.is_empty() or current.winner != -1: return false
+	if replay_playback or current.is_empty() or setup_open or not option_error.is_empty() or current.winner != -1: return false
 	if presentation_profiler and presentation_profiler.is_controlled(): return false
 	return not network or (network_state.get("ready", false) and str(network_state.get("state", "")) in ["running", "stalled"])
 
@@ -1292,18 +1363,30 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if not lobby.active and _lobby_input(event.physical_keycode): return
 	if event is InputEventKey and event.pressed and event.physical_keycode == KEY_R:
-		if setup_open and lobby: return
+		if (setup_open and lobby) or (replay_playback and (event.echo or replay_view.trace)): return
 		_reset()
 		return
-	if not option_error.is_empty(): return
+	if replay_from_setup and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE:
+		var setup_scene = load(scene_file_path).instantiate()
+		setup_scene.setup_ai = setup_ai
+		setup_scene.setup_seed = setup_seed
+		get_tree().change_scene_to_node(setup_scene)
+		return
+	if not option_error.is_empty() and not replay_playback: return
 	if setup_open:
 		_setup_input(event)
 		return
-	if economy and not network and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_M:
+	if economy and not network and not replay_playback and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_M:
 		setup_open = true
 		return
 	if _camera_input(event): return
-	if not commands_available(): return
+	if replay_playback:
+		if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_SPACE:
+			if current.tick < replay_ticks and option_error.is_empty():
+				replay_paused = not replay_paused
+				replay_view.pause_animations(self, replay_paused)
+			return
+	elif not commands_available(): return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode >= KEY_0 and event.physical_keycode <= KEY_9:
 			_control_group(event.physical_keycode - KEY_0, event.ctrl_pressed, event.shift_pressed)
@@ -1321,7 +1404,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_S: _activate_command(Action.STOP)
 			KEY_H: _activate_command(Action.HOLD)
 	if event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+		if event.button_index == MOUSE_BUTTON_RIGHT and event.pressed and not replay_playback:
 			if target_order not in [Action.BUILD, Action.MOVE, Action.GATHER]:
 				var destination := _world_at(event.position)
 				var entity := _economy_entity_at(event.position) if economy else {}
@@ -1374,9 +1457,43 @@ func _setup_input(event: InputEvent) -> void:
 			if not lobby: _open_lobby(true)
 		KEY_J:
 			if not lobby: _open_lobby(false)
+		KEY_P:
+			if not lobby: _pick_replay()
 		KEY_TAB, KEY_O: setup_ai = not setup_ai
 		KEY_RIGHT, KEY_EQUAL, KEY_KP_ADD: setup_seed = mini(setup_seed + 1, 999999)
 		KEY_LEFT, KEY_MINUS, KEY_KP_SUBTRACT: setup_seed = maxi(setup_seed - 1, 1)
+
+func _pick_replay() -> void:
+	replay_notice = ""
+	if not replay_picker:
+		replay_picker = FileDialog.new()
+		replay_picker.mode_overrides_title = false
+		replay_picker.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+		replay_picker.title = "Watch a replay"
+		replay_picker.access = FileDialog.ACCESS_FILESYSTEM
+		replay_picker.add_filter("*.vfr", "Voidfront replay")
+		replay_picker.add_option("Viewpoint", PackedStringArray(["Player 1", "Player 2"]), 0)
+		replay_picker.exclusive = true
+		replay_picker.transient = true
+		add_child(replay_picker)
+		var archive := ProjectSettings.globalize_path("user://network-replays")
+		replay_picker.current_dir = archive if DirAccess.dir_exists_absolute(archive) else OS.get_executable_path().get_base_dir()
+		replay_picker.file_selected.connect(_watch_replay)
+	replay_picker.popup_centered_ratio(0.75)
+
+func _watch_replay(path: String) -> void:
+	# Prepare the viewer before leaving setup so a rejected file preserves the match settings.
+	var playback_bridge: RefCounted = ClassDB.instantiate("VoidfrontBridge")
+	replay_notice = playback_bridge.open_replay(path)
+	if not replay_notice.is_empty(): return
+	var viewer = load(scene_file_path).instantiate()
+	viewer.bridge = playback_bridge
+	viewer.replay_playback = true
+	viewer.replay_from_setup = true
+	viewer.local_player = replay_picker.get_selected_options()["Viewpoint"]
+	viewer.setup_ai = setup_ai
+	viewer.setup_seed = setup_seed
+	get_tree().change_scene_to_node(viewer)
 
 func _lobby_input(key: Key) -> bool:
 	match key:
@@ -1463,6 +1580,7 @@ func _select(from: Vector2, to: Vector2, additive: bool) -> void:
 		print("VOIDFRONT_SELECTION from=", from, " to=", to, " ids=", selected)
 
 func _issue(order: int, at: Vector3) -> void:
+	if replay_playback: return
 	var command_actors: Array[int] = selected.duplicate()
 	var structure_order := order in [Action.WORKER, Action.STRIDER, Action.LANCER, Action.CANCEL_UNIT, Action.PLATING]
 	if structure_order:
