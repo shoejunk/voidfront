@@ -1,5 +1,27 @@
 # Continuing roadmap
 
+## 2026-11-28 — two walkers repeatedly exchange detours
+
+Use the `2026-11-28-pair-orbit-p0.vfr` and `p1` recordings in
+`.voidfront-agent/replays`, on content `a7bbbc8c11f6ed71`. Two friendly
+walkers start 128 fixed units apart and are ordered into swapped slots
+192 apart. Neither arrives in 2,000 ticks. Their positions repeat every
+26 ticks through the last 1,000. In the paired `pair-hold1` controls,
+holding the first walker at 380 and reissuing its Move at 381 gets both
+to their original slots at 400. The orbit also occurs on the previous
+simulation.
+
+Trace the detour choice at 1,005–1,013 on player zero. After waiting
+at (2229,2438), walker 1 replaces a blocked vertical leg with one back
+toward (2366,2443). The reverse happens at the other corner. Each short
+trip resets the consecutive-wait counter. Try a bounded recovery for
+this repeated pair interaction. Exercise the unmodified orders, swept
+clearance, real progress after a blocker departs and all prior arrivals.
+Observe late travel on unfinished cases as well as arrival counts.
+The November 28 matrix has 1,390 complete formations at 760 and 1,394
+at 4,000. Supporting samples are in
+`artifacts/yield-review-2026-11-28/clearance`.
+
 ## 2026-11-27 — three walkers need a way to yield
 
 Start from `12dd38e` or later with content `6125bbe737311d56`.

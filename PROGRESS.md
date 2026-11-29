@@ -1,5 +1,60 @@
 # Voidfront progress
 
+## 2026-11-28 America/Los_Angeles — recovering a stalled formation
+
+This run began on clean local `dev` at `06f8d3d`, with two earlier
+handoff commits awaiting publication approval. On both spawns, the
+recorded six-walker orders originally left three walkers short at tick
+780. The two-tick Hold controls finished at 408 and 418.
+
+The initial pair maneuver recovered both recorded knots but dropped
+permutation 314520 from six arrivals to four. Keeping the ordinary
+move settings while another nearby walker was passing restored those
+two arrivals. Longer runs then caught eight newly repeating formations.
+Two units could move the same distance in the same direction and keep
+blocking one another. Requiring the maneuver to change their relative
+positions lets all eight finish by tick 2,642. The final simulation
+lets two friendly walkers on Move step clear of one another after
+20 ticks without movement. The first changed
+step is at 277. All six reach their assigned slots by 318 on both
+spawns. The independent sweep retained each previously arrived walker
+and raised complete formations from 1,221 to 1,390 of 1,440 at tick
+760. At tick 4,000 the count is 1,394.
+
+The playback entry point reads the original two-player command stream
+through the shared native reader. The client HUD shows the viewpoint,
+tick, duration and playback state. Inspecting a unit leaves its orders
+unchanged. A 64-tick player-two Foundry recording matched the native
+hashes on initial playback and after a restart, with camera, selection,
+pause and resume exercised through Godot input events.
+
+`3174e90` contains the solver and native regressions. `4568cda`
+adds playback to the Windows client. Press P at skirmish setup, choose
+a viewpoint and a VFR, then use Space to pause and Esc to return.
+The Windows package is `artifacts/yield-windows-2026-11-28`, including
+a one-minute Glass Reach opening. The final build played both 780-tick
+formation recordings and all 1,200 ticks of the bundled example in
+agreement with the Debug and Release native readers. The offline player
+won at 4,512 and the economic AI won at 3,227. Both games restarted.
+Two Windows clients also finished a contested match at 7,227. A second
+pair completed two full economic matches at 7,141 and 7,089 using the
+same connection through the lobby rematch. All final hashes matched
+the native readers. At 1080p on the development PC, p99 frame times
+reached 21.481 ms at 200 units and 69.229 ms at 500. See the November
+28 entry in TESTING for measurements, rejected candidates and artifacts.
+
+The next isolated failure is a two-walker slot swap with a 26-tick
+cycle on both spawns. A one-tick Hold followed by the original Move
+gets both walkers home at 400. The four `2026-11-28-pair-*` recordings
+and detailed roadmap entry preserve this case. The 200/500-unit
+crossings still have zero exact arrivals through 4,000. Reference
+hardware, human play, physical-network soak and production content
+remain open.
+
+The remote `dev` was checked at `232945a`. Publication of the local
+commits, including the verification ledgers and replay fixtures, awaits
+explicit approval after the previous automatic review rejected the push.
+
 ## 2026-11-27 America/Los_Angeles — servicing blocked movement requests
 
 Clean `dev` started at `9243fce`. In the recorded 500-unit match,

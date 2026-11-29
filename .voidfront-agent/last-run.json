@@ -1,75 +1,152 @@
 {
-  "run": "2026-11-27-blocked-movement-requests",
+  "run": "2026-11-28-formation-yield-and-replay-viewer",
+  "checkpoint_utc": "2026-11-29T05:46:38.658974+00:00",
   "branch": "dev",
-  "checkpoint_utc": "2026-11-28T05:32:17.338340+00:00",
-  "baseline_commit": "9243fce02bb02b0acb6506b75f33f4bc8b9f91ca",
-  "simulation_commit": "12dd38e14d5d05353c3867d6d15c076f3c5a87ec",
-  "source_commit": "232945ab155d7529b20ebcf5d59d0fe2a032ec4f",
-  "content_id": "6125bbe737311d56",
-  "remote_backup": true,
+  "baseline_commit": "06f8d3db88882d23971d7720a113941b520a10ec",
+  "simulation_commit": "3174e90f8b22d7cfad5d431d41a3c9a236a6b3c1",
+  "source_commit": "4568cdad762289a1235f78c503eb59c43f8f78ec",
+  "content_id": "a7bbbc8c11f6ed71",
   "remote_checkpoint": "232945ab155d7529b20ebcf5d59d0fe2a032ec4f",
   "pending_sync": true,
-  "pending_publication": "Source is published at 232945a. Automatic approval review rejected publishing the final ledger and six binary replay fixtures to the configured GitHub repository. Local handoff 804a0ee retains them. Explicit approval for this disclosure is pending.",
-  "state": "Original 500-unit Move arrived in seven ticks. All previous six-walker formation counts survived. Worker health bars stay separate at contact and large-map client recordings replay exactly.",
-  "package": "C:/dev/voidfront/artifacts/request-windows-2026-11-27/Voidfront.exe",
-  "package_pck_sha256": "e336271f29df502d24a7e74b125667b9523d4668e9889d79e8c8afc30fd6ad46",
-  "package_bridge_sha256": "34114e2a3815ebac3bd8c387140c193a97d416c49f6b1e095eb7cb76f6d6c505",
-  "verification_directory": "C:/dev/voidfront/artifacts/request-runtime-2026-11-27",
-  "reviews": [
-    "C:/dev/voidfront/artifacts/request-review-2026-11-27/review.md",
-    "C:/dev/voidfront/artifacts/request-ui-2026-11-27/review.md",
-    "C:/dev/voidfront/artifacts/request-ui-2026-11-27/bridge-review/review.md"
-  ],
-  "official_route_checks": "C:/dev/voidfront/artifacts/request-runtime-2026-11-27/final-official-routes/summary.json",
-  "local_player_route": "C:/dev/voidfront/artifacts/request-runtime-2026-11-27/final-1031/audit.json",
-  "ordinary_scale_move_ticks": {
-    "before": 3820,
-    "after": 7,
-    "queued_control": 6
+  "pending_publication": "Explicit approval to publish local verification ledgers and binary VFR fixtures to the configured GitHub repository is pending.",
+  "package": "C:/dev/voidfront/artifacts/yield-windows-2026-11-28/Voidfront.exe",
+  "distribution": {
+    "files": {
+      "Voidfront.exe": "d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562",
+      "Voidfront.pck": "bb4c25b468ae3df0e7a9f2bcd974daa03f03563241f44d34689367802649f650",
+      "voidfront_bridge.dll": "1fff06d28f7c9058d94d595b5e592a22826c778e9b718354462ed1394f8b510e",
+      "GODOT_CPP_LICENSE.md": "26a5b210d90760156ce886267ce9df235787dcc6cebfd7ecd95ef5b6fdcc95bf",
+      "PLAY.md": "19c1395e976f721d2cb01d351bfd7ec72cc90acc1529b97285d19673a5907434",
+      "glass-reach-opening.vfr": "b4fa0fa5a434b01767d431d1d18f3a80ad7441e39a6cbeaf9b25aa796d6e610d"
+    },
+    "directory": "C:/dev/voidfront/artifacts/yield-windows-2026-11-28"
   },
-  "mixed_phase_sweep": "C:/dev/voidfront/artifacts/request-review-2026-11-27/mixed-phase-summary.json",
-  "movement_regressions": "C:/dev/voidfront/artifacts/request-review-2026-11-27/final-placements.json",
-  "scale_crossings": "C:/dev/voidfront/artifacts/request-review-2026-11-27/final-scale.json",
-  "full_six_slot_permutations": [
-    1221,
+  "play": "At skirmish setup press P, select a viewpoint, and open glass-reach-opening.vfr. Space pauses and Escape returns to setup.",
+  "original_arrival_ticks": [
+    318,
+    318
+  ],
+  "full_six_slot_permutations_at_760": [
+    1390,
     1440
   ],
-  "two_holder_arrivals": [
-    1214,
-    1214
+  "full_six_slot_permutations_at_4000": [
+    1394,
+    1440
   ],
-  "openings": "C:/dev/voidfront/artifacts/request-runtime-2026-11-27/openings/summary.json",
-  "guarded_long_matches": "C:/dev/voidfront/artifacts/request-long-2026-11-27/final-witnesses.json",
-  "offline_terminal_ticks": {
-    "player_victory": 4512,
-    "player_defeat": 3227
+  "opposing_crossing_arrivals_at_4000": {
+    "200": 0,
+    "500": 0
   },
-  "network_fault_suite": "C:/dev/voidfront/artifacts/request-network-2026-11-27/summary.json",
-  "rendered_network_report": "C:/dev/voidfront/artifacts/request-client-network-2026-11-27/summary.json",
-  "contested_audit": "C:/dev/voidfront/artifacts/request-contested-audit-2026-11-27/summary.json",
-  "active_network_match_ticks": 7183,
-  "terminal_recovery": "C:/dev/voidfront/artifacts/request-rematch-2026-11-27/summary.json",
-  "passage_movie": "C:/dev/voidfront/artifacts/request-runtime-2026-11-27/passage.mp4",
-  "passage_report": "C:/dev/voidfront/artifacts/request-runtime-2026-11-27/passage-audit/summary.json",
-  "worker_delivery": "C:/dev/voidfront/artifacts/request-runtime-2026-11-27/delivery-audit/summary.json",
-  "development_host_frame_metrics": {
-    "200": {
-      "frame_p95_ms": 19.408,
-      "frame_p99_ms": 20.656,
-      "peak_resident_bytes": 237092864,
-      "samples": 300,
-      "focused_frames": 300
+  "path_review": "C:/dev/voidfront/artifacts/yield-review-2026-11-28/review.md",
+  "guard_regressions": "C:/dev/voidfront/artifacts/yield-sim-2026-11-28/guard-position-equality.json",
+  "replay_review": "C:/dev/voidfront/artifacts/yield-client-2026-11-28/review.md",
+  "replay_verification": "C:/dev/voidfront/artifacts/yield-client-2026-11-28/summary.json",
+  "playback_film": "C:/dev/voidfront/artifacts/yield-client-2026-11-28/formation-yield.mp4",
+  "viewer_500_unit_turn_times": {
+    "commands": 270,
+    "live": {
+      "eight": {
+        "n": 90,
+        "p50_us": 1025,
+        "p95_us": 1144,
+        "p99_us": 1351
+      },
+      "empty": {
+        "n": 360,
+        "p50_us": 966,
+        "p95_us": 1075,
+        "p99_us": 1291
+      },
+      "one": {
+        "n": 90,
+        "p50_us": 970,
+        "p95_us": 1075,
+        "p99_us": 1157
+      }
     },
-    "500": {
-      "frame_p95_ms": 67.124,
-      "frame_p99_ms": 75.694,
-      "peak_resident_bytes": 273137664,
-      "samples": 300,
-      "focused_frames": 300
+    "replay": {
+      "eight": {
+        "n": 90,
+        "p50_us": 1079,
+        "p95_us": 1227,
+        "p99_us": 1412
+      },
+      "empty": {
+        "n": 360,
+        "p50_us": 989,
+        "p95_us": 1112,
+        "p99_us": 1324
+      },
+      "one": {
+        "n": 90,
+        "p50_us": 996,
+        "p95_us": 1122,
+        "p99_us": 1262
+      }
+    },
+    "ticks_per_run": 180,
+    "units": 500
+  },
+  "offline_matches": {
+    "victory": {
+      "winner": 0,
+      "tick": 4512,
+      "hash": "626b249259694a35",
+      "native_playbacks": 11,
+      "rejected_corruptions": 13
+    },
+    "defeat": {
+      "winner": 1,
+      "tick": 3227,
+      "hash": "718f4ad6fa4c2710",
+      "native_playbacks": 11,
+      "rejected_corruptions": 11
     }
   },
-  "profile_integrity": "C:/dev/voidfront/artifacts/request-runtime-2026-11-27/frame-audit.json",
-  "same_session_frame_comparison": "C:/dev/voidfront/artifacts/request-runtime-2026-11-27/frame500-comparison.json",
-  "next": "Replay the 2026-11-27-three-walker-plain and hold2 recordings on both spawns. At 380\u2013385 three movers have no legal forward combination. Two ticks of Hold then the original Move finish at 408/418. Develop a bounded automatic yield with preserved held positions, sweeps and all 1,440 formation counts.",
-  "open_gates": "Opposing streams, 1080p frame pacing, physical network and reference device, human play and balance, production factions and art, shipping review."
+  "network_fault_suite": "C:/dev/voidfront/artifacts/yield-network-2026-11-28/summary.json",
+  "rendered_network_suite": "C:/dev/voidfront/artifacts/yield-client-network-2026-11-28/summary.json",
+  "contested_match": {
+    "tick": 7227,
+    "winner": 0,
+    "hash": "4b60e451be629dca",
+    "native_runs": 22,
+    "prefixes": 122,
+    "offline_return_runs": 10,
+    "audit": "C:/dev/voidfront/artifacts/yield-contested-audit-2026-11-28/summary.json"
+  },
+  "paired_rematch": [
+    {
+      "final_tick": 7141,
+      "winner": 0,
+      "final_hash": "bacd1dad98389f45"
+    },
+    {
+      "final_tick": 7089,
+      "winner": 0,
+      "final_hash": "6ed886afa964460c"
+    }
+  ],
+  "paired_rematch_audit": "C:/dev/voidfront/artifacts/yield-rematch-audit-2026-11-28/summary.json",
+  "exported_payload_menu": "C:/dev/voidfront/artifacts/yield-runtime-2026-11-28/menu-pack-runner/menu.json",
+  "frame_audit": "C:/dev/voidfront/artifacts/yield-review-2026-11-28/frame-audit.json",
+  "terminal_recovery": "C:/dev/voidfront/artifacts/yield-terminal-2026-11-28/summary.json",
+  "development_host_frame_metrics": {
+    "200": {
+      "samples": 300,
+      "focused_frames": 300,
+      "p95_ms": 19.38,
+      "p99_ms": 21.481,
+      "report": "C:/dev/voidfront/artifacts/yield-frame200-2026-11-28.json"
+    },
+    "500": {
+      "samples": 300,
+      "focused_frames": 300,
+      "p95_ms": 66.096,
+      "p99_ms": 69.229,
+      "report": "C:/dev/voidfront/artifacts/yield-frame500-2026-11-28.json"
+    }
+  },
+  "next": "Fix the pre-existing 26-tick detour cycle in both dated pair-orbit recordings. The one-tick Hold at 380 permits exact arrivals at 400. Preserve settled goals, late travel and prior individual arrivals.",
+  "open_gates": "Opposing streams, large-scale frame pacing, player recognition of overlapping rigs, reference hardware, human play and balance, physical network soak, production art/content and shipping review."
 }
