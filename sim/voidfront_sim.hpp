@@ -76,6 +76,8 @@ struct Unit {
     nav::Point route_goal{};
     std::vector<nav::Point> detour;
     uint16_t blocked_ticks = 0;
+    // Consecutive ticks an unfinished Move has made no physical progress.
+    uint8_t move_wait = 0;
     std::vector<QueuedLeg> queue;
 };
 class Sim {

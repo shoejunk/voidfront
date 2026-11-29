@@ -90,6 +90,27 @@ bool holds_position(const Unit& unit) {
 
 constexpr int detour_lookahead=4*kScale, detour_margin=kScale;
 constexpr size_t group_search_budget=8;
+constexpr uint8_t yield_after=kTicksPerSecond;
+
+void append_yield_steps(nav::Point here,nav::Point peer_start,nav::Point peer_end,
+                        std::vector<nav::Point>& steps) {
+    // Give a waiting neighbor room for its normal step. On each separating
+    // axis, move only the distance needed to keep both footprints tangent.
+    // This offset is bounded by the neighbor's own one-tick displacement.
+    const auto shift=[](int position,int before,int after) {
+        constexpr int gap=2*unit_radius;
+        if (position-before>=gap) return std::max(0,after+gap-position);
+        if (before-position>=gap) return std::min(0,after-gap-position);
+        return 0;
+    };
+    const auto dx=shift(here.x,peer_start.x,peer_end.x);
+    const auto dz=shift(here.z,peer_start.z,peer_end.z);
+    // Translating both units by the same amount leaves the contact unchanged
+    // and lets opposite priorities push the pair back and forth.
+    const nav::Point travel{peer_end.x-peer_start.x,peer_end.z-peer_start.z};
+    if (dx && nav::Point{dx,0}!=travel) steps.push_back({here.x+dx,here.z});
+    if (dz && nav::Point{0,dz}!=travel) steps.push_back({here.x,here.z+dz});
+}
 
 std::vector<nav::Rect> stationary_group(const SpatialIndex& spatial,
         const std::vector<Unit>& units,const std::vector<nav::Point>& tick_start,
@@ -299,7 +320,7 @@ void Sim::advance_queue(Unit& u) {
     u.queue.erase(u.queue.begin());
     u.order=leg.order; u.target_id=0; u.target_structure_id=0;
     u.path.clear(); u.next_x=u.x; u.next_z=u.z;
-    u.detour.clear(); u.blocked_ticks=0; u.route_goal={-1,-1};
+    u.detour.clear(); u.blocked_ticks=0; u.move_wait=0; u.route_goal={-1,-1};
     u.goal_x=leg.x; u.goal_z=leg.z;
 }
 
@@ -355,7 +376,7 @@ void Sim::apply(const Command& c) {
         u.target_id = 0;
         u.target_structure_id = 0;
         u.path.clear(); u.next_x = u.x; u.next_z = u.z;
-        u.detour.clear(); u.blocked_ticks=0;
+        u.detour.clear(); u.blocked_ticks=0; u.move_wait=0;
         u.route_goal = {-1,-1};
         if (c.order == Order::Stop || c.order == Order::Hold) {
             u.goal_x = u.x; u.goal_z = u.z;
@@ -635,6 +656,20 @@ void Sim::step() {
         return u.hp>0 && u.order==Order::Move && !u.moving &&
             (u.x!=u.goal_x || u.z!=u.goal_z) && !u.path.empty();
     };
+    const auto settled_traffic=[&](const Unit& root) {
+        // A moving neighbor just beyond contact can open this lane while the
+        // two blocked units wait. Include the next adjacent footprint and
+        // one tick's approach by each unit.
+        constexpr int reach=4*unit_radius+2*movement_speed;
+        spatial.query({root.x-reach,root.z-reach,root.x+reach,root.z+reach},nearby);
+        for (const auto id:nearby) {
+            const auto& other=units_[id-1];
+            if (std::max(std::abs(root.x-other.x),std::abs(root.z-other.z))<=reach &&
+                (other.moving || (eligible(id-1) && other.move_wait<yield_after))) return false;
+        }
+        return true;
+    };
+    std::optional<bool> settled;
     std::function<bool(uint32_t)> plan;
     plan=[&](uint32_t index) {
         if (!eligible(index) || planned[index] || members.size()>=32 || attempts>=2048) return false;
@@ -642,11 +677,21 @@ void Sim::step() {
         const nav::Point here{u.x,u.z};
         std::vector<nav::Point> steps;
         step_candidates(here,{u.next_x,u.next_z},steps);
+        const auto forward_count=steps.size();
+        if (members.size()==1 && u.move_wait>=yield_after) {
+            const auto root=members.front();
+            const auto& peer=units_[root];
+            if (peer.player==u.player && peer.move_wait>=yield_after) {
+                if (!settled.has_value()) settled=settled_traffic(peer);
+                if (*settled) append_yield_steps(here,tick_start[root],proposed[root],steps);
+            }
+        }
         std::vector<uint32_t> neighbors;
         constexpr int reach=2*unit_radius+2*movement_speed;
         spatial.query({u.x-reach,u.z-reach,u.x+reach,u.z+reach},neighbors);
         const auto checkpoint=members.size();
-        for (const auto step:steps) {
+        for (size_t i=0;i<steps.size();++i) {
+            const auto step=steps[i];
             if (attempts>=2048) break;
             ++attempts;
             if (step==here || !navigation_.clear(here,step)) continue;
@@ -660,7 +705,9 @@ void Sim::step() {
                 if (relative_clear(index,step,other,end)) continue;
                 // A tentative ancestor closes a dependency cycle. Its endpoint
                 // cannot change beneath this trial; retry another candidate.
-                if (planned[other] || !plan(other)) { clear=false; break; }
+                // A yield may clear one normal step. It cannot push a third
+                // unit into another yield.
+                if (planned[other] || i>=forward_count || !plan(other)) { clear=false; break; }
                 end=proposed[other];
                 if (!relative_clear(index,step,other,end)) { clear=false; break; }
             }
@@ -677,6 +724,7 @@ void Sim::step() {
         const auto index=static_cast<uint32_t>((n+tick_)%units_.size());
         if (!eligible(index)) continue;
         ++starts;
+        settled.reset();
         if (!plan(index)) continue;
         // Validate the complete transaction again. Recursive trials can add a
         // participant after an earlier sibling was planned; no partial subset
@@ -709,8 +757,11 @@ void Sim::step() {
         members.clear();
     }
     for (size_t i = 0; i < units_.size(); ++i) {
+        auto& u=units_[i];
         units_[i].hp = std::max(0, units_[i].hp - damage[i]);
         if (units_[i].hp == 0) units_[i].moving = false;
+        if (!eligible(static_cast<uint32_t>(i))) u.move_wait=0;
+        else if (u.move_wait<yield_after) ++u.move_wait;
     }
     bool destroyed=false;
     for (size_t i=0;i<structures_.size();++i) {
@@ -782,7 +833,7 @@ uint64_t Sim::state_hash() const {
         add(u.target_id); add(u.target_structure_id); add(u.cooldown); add(u.moving); add(u.goal_x); add(u.goal_z); add(u.next_x); add(u.next_z);
         add(u.route_goal.x); add(u.route_goal.z); add(u.path.size());
         for (const auto& point : u.path) { add(point.x); add(point.z); }
-        add(u.blocked_ticks); add(u.detour.size());
+        add(u.blocked_ticks | (uint32_t(u.move_wait)<<16)); add(u.detour.size());
         for (const auto& point : u.detour) { add(point.x); add(point.z); }
         if (!u.queue.empty()) { add(u.queue.size()); for (const auto& leg : u.queue) { add(static_cast<uint8_t>(leg.order)); add(leg.x); add(leg.z); } }
     }

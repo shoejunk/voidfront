@@ -331,10 +331,18 @@ void passing_units_at_rank_slots() {
     // An immediate group search can block a neighbor which is still filing
     // into its rank. These four ordinary Move sequences regressed when the
     // search schedule for quiet gaps was applied unchanged in moving traffic.
-    struct Case { uint32_t side; std::array<int,6> slots; };
-    const std::array<Case,4> cases{{
+    struct Case { uint32_t side; std::array<int,6> slots; uint32_t deadline=760; };
+    const std::array<Case,8> cases{{
         {0,{0,3,4,5,2,1}}, {0,{4,5,1,0,3,2}},
-        {1,{4,0,1,5,3,2}}, {1,{4,3,5,1,0,2}}
+        {1,{4,0,1,5,3,2}}, {1,{4,3,5,1,0,2}},
+        // Three walkers used to wait forever. The old recordings needed a
+        // manual Hold at tick 380. Both plain Move streams must finish first.
+        {0,{1,2,0,4,3,5},380}, {1,{1,2,0,4,3,5},380},
+        // A premature yield while neighbors were passing stranded two walkers.
+        {0,{3,1,4,5,2,0},380},
+        // Identical 32-unit displacements made two unfinished walkers
+        // repeat an 84-tick cycle throughout a 4,000-tick replay.
+        {0,{2,0,3,5,4,1},760}
     }};
     for (const auto& c:cases) {
         vf::Sim sim(1,6);
@@ -348,15 +356,21 @@ void passing_units_at_rank_slots() {
             order(sim,7+i,first+i,orient(2304),2432+128*c.slots[i]);
         }
         unsigned arrived=0;
-        while (arrived<6 && sim.tick()<760) {
+        std::array<bool,6> settled{};
+        while (arrived<6 && sim.tick()<c.deadline) {
             step(sim,"rank_slots",nullptr);
             arrived=0;
             for (uint32_t i=0;i<6;++i) {
                 const auto& u=sim.units()[first+i-1];
-                if (u.order==vf::Order::Stop && u.x==orient(2304) && u.z==2432+128*c.slots[i]) ++arrived;
+                check(u.goal_x==orient(2304) && u.goal_z==2432+128*c.slots[i] && u.queue.empty(),
+                      "rank recovery replaced or queued a goal");
+                const bool at_slot=u.order==vf::Order::Stop && u.x==u.goal_x && u.z==u.goal_z;
+                check(!settled[i] || at_slot,"rank recovery displaced a finished walker");
+                settled[i]=at_slot;
+                if (at_slot) ++arrived;
             }
         }
-        check(arrived==6,"group searches stranded units at rank slots in passing traffic");
+        check(arrived==6,"rank movement failed to settle every walker");
     }
 }
 
