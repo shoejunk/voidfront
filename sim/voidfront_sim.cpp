@@ -43,8 +43,8 @@ int64_t distance2(const Unit& a, const Unit& b) {
     return dx * dx + dz * dz;
 }
 bool canonical(const Command& c) {
-    return c.player < 2 && c.sequence > 0 && c.order <= Order::TrainWorker &&
-        (!is_structure_order(c.order) || (c.units.size()==1 && c.x==0 && c.z==0)) &&
+    return c.player < 2 && c.sequence > 0 && c.order <= Order::SetRally &&
+        (!is_structure_order(c.order) || c.order==Order::SetRally || (c.units.size()==1 && c.x==0 && c.z==0)) &&
         !c.units.empty() && c.units.size() <= 256 && c.x >= 0 && c.z >= 0 &&
         c.x < kMaxMapSize * kScale && c.z < kMaxMapSize * kScale &&
         std::is_sorted(c.units.begin(), c.units.end()) &&
@@ -283,8 +283,9 @@ bool Sim::submit(Command command) {
         if (c.player == command.player && ((c.sequence < command.sequence && c.tick > command.tick) ||
             (c.sequence > command.sequence && c.tick < command.tick))) return false;
     if (is_structure_order(command.order)) {
-        const auto id=command.units.front();
-        if (map_!=Map::Economy || id>structures_.size() || structures_[id-1].player!=command.player) return false;
+        if (map_!=Map::Economy) return false;
+        for (const auto id:command.units)
+            if (id>structures_.size() || structures_[id-1].player!=command.player) return false;
     } else for (const auto id : command.units)
         if (id > units_.size() || units_[id - 1].player != command.player) return false;
     pending_.push_back(std::move(command));
@@ -772,6 +773,7 @@ void Sim::step() {
             // Destruction forfeits every paid item, including blocked exits.
             // Tombstones retain stable IDs; no resource refund is generated.
             b.production_queue=0; b.queue_lancers=0; b.production_ticks=0; b.spawn_blocked=false;
+            b.rally={-1,-1};
             destroyed=true;
         }
     }
@@ -840,7 +842,8 @@ uint64_t Sim::state_hash() const {
     for (int p=0;p<2;++p) { add(salvage_[p]); add(flux_[p]); add(research_ticks_[p]); add(researched_[p]); add(static_cast<uint8_t>(results_[p])); add(result_sequences_[p]); }
     add(structures_.size());
     for (const auto& b:structures_) { add(b.id); add(b.player); add(static_cast<uint8_t>(b.kind)); add(b.x); add(b.z); add(b.hp); add(b.build_ticks);
-        add(b.production_queue); add(b.queue_lancers); add(b.production_ticks); add(b.spawn_blocked); }
+        add(b.production_queue); add(b.queue_lancers); add(b.production_ticks); add(b.spawn_blocked);
+        add(b.rally.x); add(b.rally.z); }
     add(deposits_.size());
     for (const auto& d:deposits_) { add(d.id); add(d.x); add(d.z); add(d.remaining); add(d.kind); add(d.depletion_seen_by); }
     for (const auto& player : vision_) for (auto cell : player) add(cell);

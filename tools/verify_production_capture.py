@@ -32,11 +32,12 @@ def replay_commands(raw, report):
         require(size == 26+4*ids_count, 'invalid command size')
         ids = list(struct.unpack_from('<'+'I'*ids_count, frame, 26))
         require(ids and ids == sorted(set(ids)), 'invalid canonical ids')
-        require(player == 0 and 0 <= tick < ticks and (order in range(9) or (protocol >= 13 and order == 13)), 'invalid command')
+        allowed = order in range(9) or (protocol >= 13 and order == 13) or (protocol >= 14 and order == 14)
+        require(player == 0 and 0 <= tick < ticks and allowed, 'invalid command')
         if commands:
             require(seq > commands[-1]['sequence'] and tick >= commands[-1]['tick'], 'noncanonical command order')
         state = report['snapshots'][tick]
-        actors = state['structures'] if order in (7, 8, 13) else state['units']
+        actors = state['structures'] if order in (7, 8, 13, 14) else state['units']
         require(all(any(a['id'] == uid and a['player'] == player for a in actors) for uid in ids), 'invalid actor ownership')
         if order in (7, 8, 13):
             require(len(ids) == 1 and x == z == 0, 'production operand encoding')
@@ -121,6 +122,12 @@ def audit(report, commands):
             old = next((s for s in prior['structures'] if s['id'] == site['id']), None)
             if old:
                 require(all(site[k] == old[k] for k in ('id', 'kind', 'player', 'x', 'z')), 'structure identity changed')
+            if initial['protocol'] >= 14:
+                rally = (old['rally_x'], old['rally_z']) if old else (-1, -1)
+                for c in tick_commands:
+                    if c['order'] == 14 and site['id'] in c['units']:
+                        rally = (c['x'], c['z'])  # Both clicks in this fixture are on open ground.
+                require((site['rally_x'], site['rally_z']) == rally, 'rally state differs from player input')
             before = old['build_ticks'] if old else 0
             require(0 <= site['build_ticks'] <= 100 and 0 <= site['build_ticks']-before <= 1, 'construction progression')
             construction_ticks += site['build_ticks']-before
@@ -162,8 +169,12 @@ def audit(report, commands):
                     require(births < len(added), 'missing produced unit')
                     new = added[births]
                     require(new['kind'] == (1 if site['kind'] == 0 else 0) and new['cargo'] == 0, 'incorrect unit produced')
-                    dx, dz = abs(new['x']-site['x']), abs(new['z']-site['z'])
-                    require(new['player'] == site['player'] and max(dx, dz) == 352 and min(dx, dz) in (0, 352), 'spawn source/owner mismatch')
+                    # A rallied unit can take its first normal movement step on its birth tick.
+                    max_step = 32 if site.get('rally_x', -1) >= 0 else 0
+                    exits = [(site['x'] + dx, site['z'] + dz) for dx in (-352, 0, 352) for dz in (-352, 0, 352) if dx or dz]
+                    require(new['player'] == site['player'] and any(
+                        (new['x']-x)**2 + (new['z']-z)**2 <= max_step**2 and segment_clear((x,z), (new['x'],new['z']), bounds, obstacles)
+                        for x,z in exits), 'spawn source/owner mismatch')
                     births += 1
                 else:
                     require(site['production_queue'] == q and site['production_ticks'] == next_progress, 'production progression')

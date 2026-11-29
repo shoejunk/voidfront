@@ -31,7 +31,8 @@ def commands_from_replay(raw, report):
         tick, seq, player, order, x, z, count = struct.unpack_from('<IIBBIII', frame, 4)
         require(count in range(1, 257) and size == 26 + 4*count, 'command ids size')
         ids = list(struct.unpack_from('<'+'I'*count, frame, 26))
-        require(ids == sorted(set(ids)) and ids[0] > 0 and player in (0, 1) and order in range(14 if protocol >= 13 else 13), 'command canonical fields')
+        max_order = 14 if protocol >= 14 else (13 if protocol == 13 else 12)
+        require(ids == sorted(set(ids)) and ids[0] > 0 and player in (0, 1) and order <= max_order, 'command canonical fields')
         require(0 <= tick < ticks and 0 <= x < initial['width']*256 and 0 <= z < initial['height']*256, 'command bounds')
         require(seq > sequences[player], 'player sequence')
         sequences[player] = seq
@@ -39,9 +40,9 @@ def commands_from_replay(raw, report):
             prior = commands[-1]
             require((tick, player, seq) > (prior['tick'], prior['player'], prior['sequence']), 'canonical replay ordering')
         state = report['snapshots'][tick]
-        structure_order = order in (7, 8, 9, 10, 13)
+        structure_order = order in (7, 8, 9, 10, 13, 14)
         actors = state['structures'] if structure_order else state['units']
-        if structure_order:
+        if structure_order and order != 14:
             require(count == 1 and x == z == 0, 'production/research canonical fields')
         require(all(any(a['id'] == uid and a['player'] == player for a in actors) for uid in ids), 'actor ownership')
         commands.append(dict(tick=tick, sequence=seq, player=player, order=order, x=x, z=z, units=ids))

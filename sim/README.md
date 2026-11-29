@@ -21,6 +21,13 @@ production progress and blocked-spawn flags. Production executes before combat:
 a unit completed on the lethal tick has already spawned and survives independently.
 Dead structures retain IDs and remove their navigation footprints immediately.
 
+Protocol 14 adds `SetRally=14` on the economy map. Its operands are one or
+more owned producer IDs and a fixed-point ground destination. Each living
+producer stores its rally independently, including during construction.
+New recruits receive a Move on the tick they spawn. If a friendly unit
+occupies or is moving to that slot, the recruit takes a nearby formation
+slot. Changing a rally affects subsequent spawns.
+
 Economy combat uses enemy-unit priority, then nearest enemy structure footprint
 distance with stable ID ties. Striders acquire buildings within six world units
 of the footprint and fire within three; only AttackMove pursues them. Unit and

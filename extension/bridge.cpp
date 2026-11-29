@@ -109,12 +109,12 @@ class VoidfrontBridge : public RefCounted {
     static bool command_from_input(vf::Command& command, const vf::Sim& state, uint8_t player,
             int64_t order, const PackedInt32Array& ids, int64_t x, int64_t z) {
         const bool economy = state.map() == vf::Map::Economy;
-        if (order < 0 || order > static_cast<int>(economy ? vf::Order::TrainWorker : vf::Order::Hold) || ids.size() == 0 || ids.size() > 256 ||
+        if (order < 0 || order > static_cast<int>(economy ? vf::Order::SetRally : vf::Order::Hold) || ids.size() == 0 || ids.size() > 256 ||
             x < 0 || z < 0 || x >= state.width() * vf::kScale || z >= state.height() * vf::kScale) return false;
         command.player = player; command.order = static_cast<vf::Order>(order);
         command.x = static_cast<int32_t>(x); command.z = static_cast<int32_t>(z);
         const bool structure_order = vf::is_structure_order(command.order);
-        if (structure_order && (ids.size() != 1 || x != 0 || z != 0)) return false;
+        if (structure_order && command.order != vf::Order::SetRally && (ids.size() != 1 || x != 0 || z != 0)) return false;
         for (int64_t i = 0; i < ids.size(); ++i) {
             const int32_t id = ids[i];
             if (structure_order) {
@@ -318,7 +318,7 @@ public:
     }
     bool issue(int64_t order, PackedInt32Array ids, int64_t x, int64_t z) {
         if (network || playback || (simulation.map() == vf::Map::Economy && simulation.winner() != -1)) return false;
-        if (order < 0 || order > static_cast<int>(vf::Order::TrainWorker) || ids.size() == 0 || ids.size() > 256 ||
+        if (order < 0 || order > static_cast<int>(vf::Order::SetRally) || ids.size() == 0 || ids.size() > 256 ||
             x < 0 || z < 0 || x >= simulation.width() * vf::kScale || z >= simulation.height() * vf::kScale) return false;
         if (human_sequence == UINT32_MAX) return false;
         vf::Command command{};
@@ -424,6 +424,7 @@ public:
             row["production_queue"] = structure.production_queue; row["queue_lancers"] = structure.queue_lancers;
             row["production_ticks"] = structure.production_ticks;
             row["spawn_blocked"] = structure.spawn_blocked;
+            row["rally_x"] = structure.rally.x; row["rally_z"] = structure.rally.z;
             structures.push_back(row);
         }
         result["structures"] = structures;

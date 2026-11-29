@@ -325,7 +325,8 @@ int main(int argc, char** argv) {
                     <<",\"x\":"<<s.x<<",\"z\":"<<s.z<<",\"hp\":"<<s.hp<<",\"build_ticks\":"<<s.build_ticks
                     <<",\"production_queue\":"<<s.production_queue<<",\"production_ticks\":"<<s.production_ticks
                     <<",\"queue_lancers\":"<<s.queue_lancers
-                    <<",\"spawn_blocked\":"<<(s.spawn_blocked?"true":"false")<<'}';
+                    <<",\"spawn_blocked\":"<<(s.spawn_blocked?"true":"false")
+                    <<",\"rally_x\":"<<s.rally.x<<",\"rally_z\":"<<s.rally.z<<'}';
             }
             metrics<<"],\"deposits\":["; economy_comma=false;
             for (const auto& d:sim.deposits()) {

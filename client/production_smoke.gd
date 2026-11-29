@@ -49,7 +49,7 @@ func click_command(action: int) -> void:
 	game._smoke_mouse(MOUSE_BUTTON_LEFT, center, false)
 	await frames()
 
-func mouse(button: MouseButton, point: Vector3) -> void:
+func mouse(button: MouseButton, point: Vector3, shift := false) -> void:
 	var screen: Vector2 = game.camera.unproject_position(point)
 	var view: Vector2 = game.get_viewport().get_visible_rect().size
 	if not Rect2(Vector2(100, 150), view - Vector2(200, 340)).has_point(screen):
@@ -59,8 +59,8 @@ func mouse(button: MouseButton, point: Vector3) -> void:
 		game._smoke_mouse(MOUSE_BUTTON_LEFT, nav_point, false)
 		await frames()
 		screen = game.camera.unproject_position(point)
-	game._smoke_mouse(button, screen, true)
-	game._smoke_mouse(button, screen, false)
+	game._smoke_mouse(button, screen, true, shift)
+	game._smoke_mouse(button, screen, false, shift)
 	await frames()
 
 func until(predicate: Callable, limit: int) -> bool:
@@ -144,6 +144,31 @@ func run() -> void:
 	check(game.current.salvage[0] == balance - game.current.foundry_cost, "Foundry charges displayed salvage cost")
 	await mouse(MOUSE_BUTTON_LEFT, site + Vector3(0, 0.5, 0))
 	check(game.selected.is_empty() and game.selected_entity.get("kind", -1) == 1, "Foundry selects without pretending it is a worker")
+	var anchor_point := Vector3(anchor.x / 256.0, 0.5, anchor.z / 256.0)
+	await mouse(MOUSE_BUTTON_LEFT, anchor_point, true)
+	check(game.selected_structures.size() == 2, "Shift-click selects the Foundry and anchor together")
+	label = "shared_rally"
+	await mouse(MOUSE_BUTTON_RIGHT, Vector3(11.25, 0, 16.25))
+	await advance_ticks(2)
+	var shared: Dictionary = game.current.structures[0]
+	var foundry: Dictionary = own_foundries()[0]
+	check(shared.rally_x >= 0 and shared.rally_x == foundry.rally_x and shared.rally_z == foundry.rally_z,
+		"The group right-click sets the same rally for both producers")
+	await capture("shared-rally")
+	await mouse(MOUSE_BUTTON_LEFT, site + Vector3(0, 0.5, 0), true)
+	check(game.selected_structures == [anchor.id], "Shift-click removes only the Foundry")
+	label = "anchor_minimap_rally"
+	var minimap: Rect2 = game.hud.minimap_rect()
+	var map_point := minimap.position + Vector2(7.5, 16.5) / Vector2(game.map_size) * minimap.size
+	game._smoke_mouse(MOUSE_BUTTON_RIGHT, map_point, true)
+	game._smoke_mouse(MOUSE_BUTTON_RIGHT, map_point, false)
+	await advance_ticks(3)
+	check(game.current.structures[0].rally_x != shared.rally_x and own_foundries()[0].rally_x == shared.rally_x,
+		"Minimap retarget changes only the selected anchor")
+	await mouse(MOUSE_BUTTON_LEFT, site + Vector3(0, 0.5, 0), true)
+	await capture("distinct-rallies")
+	await mouse(MOUSE_BUTTON_LEFT, site + Vector3(0, 0.5, 0))
+	check(game.selected_structures == [foundry.id], "Reselecting the Foundry restores its rally")
 	label = "train_first"
 	await click_command(CardAction.STRIDER)
 	await advance_ticks(2)
@@ -178,6 +203,10 @@ func run() -> void:
 	check(game.economy_notice.begins_with("Not enough salvage"), "Purchase rejection is visible in HUD")
 	await capture("purchase-rejected")
 	check(await until(func(): return striders().size() >= 2, game.finish_tick - 50), "Paid queue produces two live Striders")
+	check(await until(func():
+		for u in striders():
+			if u.order != CardAction.STOP or Vector2(u.x - shared.rally_x, u.z - shared.rally_z).length() > 512: return false
+		return striders().size() == 2, game.finish_tick - 30), "Both recruits reached the selected Foundry's rally area")
 	check(game.current.population_reserved[0] == 0 and game.current.population_used[0] == 6, "Spawning transfers reserved population to four workers and two Striders")
 	await capture("produced")
 	if not striders().is_empty():

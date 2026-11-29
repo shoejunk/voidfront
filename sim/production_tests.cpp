@@ -107,6 +107,45 @@ void anchor_workers() {
     steps(s,400);
     check(s.salvage(0)>bank-kWorkerCost,"trained worker did not deliver salvage");
 }
+void rally_points() {
+    auto s=factory();
+    const nav::Point shared{8*kScale+37,4*kScale+93},updated{3*kScale,8*kScale};
+    Command rally{s.tick(),3,0,Order::SetRally,{1,3},shared.x,shared.z};
+    TickFrame frame;
+    check(deserialize_frame(serialize_frame({rally.tick,0,{rally}}),frame),"group rally frame round trip");
+    auto invalid=rally; invalid.units={1,2};
+    check(!s.submit(invalid),"foreign second producer accepted");
+    invalid.units={1,4};
+    check(!s.submit(invalid),"missing second producer accepted");
+    check(s.submit(frame.commands.front()),"group rally rejected"); s.step();
+    check(s.structures()[0].rally==shared && s.structures()[2].rally==shared &&
+        s.structures()[1].rally.x<0 && s.command_result(0)==CommandResult::Accepted,"group rally ownership");
+    auto altered=s;
+    const_cast<Structure&>(altered.structures()[0]).rally.z++;
+    check(altered.state_hash()!=s.state_hash(),"rally missing from hash");
+    issue(s,4,Order::TrainWorker,1);
+    issue(s,5,Order::TrainStrider,3);
+    rally.tick=s.tick(); rally.sequence=6; rally.units={3}; rally.x=updated.x; rally.z=updated.z;
+    check(s.submit(rally),"queued producer rally update rejected");
+    steps(s,kProductionTicks);
+    check(s.units().size()==8 && s.units()[6].kind==UnitKind::Worker && s.units()[7].kind==UnitKind::Strider,
+        "rally changed production");
+    check(s.units()[6].goal_x==shared.x && s.units()[6].goal_z==shared.z &&
+        s.units()[7].goal_x==updated.x && s.units()[7].goal_z==updated.z,"new units missed producer rally");
+    steps(s,400);
+    check(s.units()[6].x==shared.x && s.units()[6].z==shared.z && s.units()[7].x==updated.x &&
+        s.units()[7].z==updated.z,"worker or Strider did not reach its rally");
+    issue(s,7,Order::TrainStrider,3); steps(s,400);
+    const auto& follower=s.units().back();
+    check(follower.id==9 && follower.order==Order::Stop &&
+        std::abs(follower.x-updated.x)<=2*kScale && std::abs(follower.z-updated.z)<=2*kScale &&
+        (follower.x!=updated.x || follower.z!=updated.z),"later recruit failed to assemble beside occupied rally");
+    Lockstep pair(42,3,Map::Economy);
+    Command guest{0,1,1,Order::SetRally,{2},50*kScale,40*kScale};
+    check(pair.receive({0,1,{guest}})==ReceiveResult::Accepted && pair.receive({0,0,{}})==ReceiveResult::Accepted &&
+        pair.advance()==AdvanceResult::Advanced && pair.sim().structures()[1].rally==nav::Point{guest.x,guest.z},
+        "guest rally did not use structure ownership");
+}
 void population_and_lifetime() {
     auto s=factory();
     // Two factories share the same player's reservation budget.
@@ -172,6 +211,6 @@ void arrival_replay() {
 }
 }
 int main() {
-    try { canonical_and_results(); paid_queue_and_cancel(); anchor_workers(); population_and_lifetime(); blocked_spawn_and_hash(); arrival_replay(); std::cout<<"production tests passed\n"; }
+    try { canonical_and_results(); paid_queue_and_cancel(); anchor_workers(); rally_points(); population_and_lifetime(); blocked_spawn_and_hash(); arrival_replay(); std::cout<<"production tests passed\n"; }
     catch (const std::exception& e) { std::cerr<<e.what()<<'\n'; return 1; }
 }

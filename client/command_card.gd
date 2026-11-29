@@ -3,7 +3,7 @@ extends PanelContainer
 signal command_pressed(action: int)
 
 # Order 11 and 12 are the queued movement variants sent by Shift-click.
-enum Action { STOP, MOVE, ATTACK, HOLD, GATHER, RETURN_CARGO, BUILD, STRIDER, CANCEL_UNIT, PLATING, LANCER, WORKER = 13, SELECT_WORKERS, CANCEL_TARGET }
+enum Action { STOP, MOVE, ATTACK, HOLD, GATHER, RETURN_CARGO, BUILD, STRIDER, CANCEL_UNIT, PLATING, LANCER, WORKER = 13, RALLY, SELECT_WORKERS, CANCEL_TARGET }
 
 const LABELS := {
 	Action.MOVE: "Move", Action.ATTACK: "Attack-move  [A]",
@@ -84,7 +84,7 @@ func _style(fill: Color, edge: Color) -> StyleBoxFlat:
 func refresh(game, title: String, workers: int) -> void:
 	var entity: Dictionary = game.selected_entity
 	var structure: bool = entity.get("category", "") == "structure" and entity.get("player", -1) == game.local_player
-	visible = game.commands_available() and (structure or not game.selected.is_empty())
+	visible = game.commands_available() and (not game.selected_structures.is_empty() or not game.selected.is_empty())
 	if not visible: return
 	heading.text = title
 	var actions: Array = []
@@ -97,13 +97,15 @@ func refresh(game, title: String, workers: int) -> void:
 			Action.ATTACK: hint = "Click an attack destination. Hold Shift to queue it."
 			Action.GATHER: hint = "Click a visible salvage or flux deposit."
 			Action.BUILD: hint = "Click a clear site near your anchor, or an unfinished Foundry to resume."
-	elif structure:
-		if entity.kind == 0:
-			actions = [Action.WORKER, Action.SELECT_WORKERS, Action.CANCEL_UNIT]
-			if hint.is_empty(): hint = "Workers deliver salvage and flux here."
-		else:
-			actions = [Action.STRIDER, Action.LANCER, Action.PLATING, Action.CANCEL_UNIT]
-		_update_production(game.current, game.local_player, entity)
+	elif not game.selected_structures.is_empty():
+		hint = "Right-click the ground or minimap to set a rally point."
+		if not game.economy_notice.is_empty(): hint += "  " + game.economy_notice
+		if structure:
+			if entity.kind == 0:
+				actions = [Action.WORKER, Action.SELECT_WORKERS, Action.CANCEL_UNIT]
+			else:
+				actions = [Action.STRIDER, Action.LANCER, Action.PLATING, Action.CANCEL_UNIT]
+			_update_production(game.current, game.local_player, entity)
 	else:
 		actions = [Action.MOVE, Action.STOP, Action.HOLD]
 		if game.selected.size() > workers: actions.append(Action.ATTACK)

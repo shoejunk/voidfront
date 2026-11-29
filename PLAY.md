@@ -4,6 +4,7 @@ Launch `Voidfront.exe` beside its .pck and DLL. The default offline mode uses a 
 
 - A skirmish setup screen opens first: Tab toggles the Economic AI or a passive opponent, Left/Right change the match seed, Enter starts. R restarts with the chosen settings; M returns to setup (offline only).
 - Left click selects a worker, anchor, deposit or Foundry. Drag selects units. F1 selects your living workers; F2 selects your living army, so army orders leave miners working.
+- Select a Command Anchor or Foundry and right-click the ground or minimap to set its rally point. New units move there when they spawn. Shift-click adds or removes producers. A selection box containing only friendly structures also selects them together. Selected producers show a gold flag and a dashed line to their destination.
 - Select a friendly unit or structure to open its command card in the lower left. Click Gather and then a deposit, or Build Foundry and then a site near your anchor. Select a completed Foundry to train units, research Hardened Plating or cancel the last queued unit for a refund. Hover over a dimmed button to see what it needs. Cancel or Esc leaves targeting mode.
 - Select workers and right click a salvage deposit. They mine, carry up to 10 salvage each, return it to your anchor, and repeat until the deposit is depleted.
 - Choose **Return to anchor** on the worker card or right click your anchor to withdraw selected workers. They deliver any salvage or flux they carry and stop at the anchor.

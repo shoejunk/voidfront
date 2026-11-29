@@ -130,7 +130,13 @@ var match_fixture: RefCounted
 var build_pending: bool:
 	get: return target_order == Action.BUILD
 var economy_actors: Dictionary = {}
-var selected_entity: Dictionary = {}
+var selected_structures: Array[int] = []
+var inspected_entity: Dictionary = {}
+var selected_entity: Dictionary:
+	get:
+		if selected_structures.size() == 1:
+			return current.structures[selected_structures[0] - 1].merged({"category": "structure"})
+		return inspected_entity
 var economy_notice := ""
 var build_preview: MeshInstance3D
 var economy_result_sequence := -1
@@ -679,7 +685,8 @@ func _refresh_match() -> void:
 	actors.clear()
 	for entry in economy_actors.values(): entry.root.queue_free()
 	economy_actors.clear()
-	selected_entity.clear()
+	selected_structures.clear()
+	inspected_entity.clear()
 	target_order = -1
 	if build_preview: build_preview.visible = false
 	economy_notice = ""
@@ -873,12 +880,10 @@ func _present_economy() -> void:
 			var upper := camera.unproject_position(worker + Vector3(-0.65, 1.0, -0.65))
 			var lower := camera.unproject_position(worker + Vector3(0.65, 0, 0.65))
 			worker_bounds.append(Rect2(upper, lower - upper))
-	if selected_entity.get("category", "") == "structure":
-		for structure in current.structures:
-			if structure.id == selected_entity.id and structure.hp <= 0:
-				selected_entity.clear()
-				break
-	if not selected_entity.is_empty() and not _entity_visible(selected_entity): selected_entity.clear()
+	for index in range(selected_structures.size() - 1, -1, -1):
+		if current.structures[selected_structures[index] - 1].hp <= 0:
+			selected_structures.remove_at(index)
+	if not inspected_entity.is_empty() and not _entity_visible(inspected_entity): inspected_entity.clear()
 	if target_order in [Action.BUILD, Action.GATHER] and _selected_workers() == 0:
 		target_order = -1
 	var sequence: int = current.get("result_sequences", [-1, -1])[local_player]
@@ -942,11 +947,13 @@ func _present_economy() -> void:
 				economy_actors[key] = {"root": root, "body": body, "label": label, "ring": ring}
 			var entry: Dictionary = economy_actors[key]
 			entry.root.visible = int(entity.get("hp", 1)) > 0 and _entity_visible(entity)
-			if not entry.root.visible: continue
-			entry.ring.visible = selected_entity.get("id", -1) == entity.id and selected_entity.get("category", "") == ("deposit" if deposit else "structure")
-			if entry.ring.visible:
-				selected_entity = entity.duplicate()
-				selected_entity["category"] = "deposit" if deposit else "structure"
+			var entity_type := "deposit" if deposit else "structure"
+			var inspected: bool = inspected_entity.get("id", -1) == entity.id and inspected_entity.get("category", "") == entity_type
+			if not entry.root.visible:
+				if inspected: inspected_entity.clear()
+				continue
+			entry.ring.visible = inspected or (not deposit and entity.id in selected_structures)
+			if inspected: inspected_entity = entity.merged({"category": entity_type})
 			if deposit:
 				entry.label.text = "%s  %d" % ["FLUX" if int(entity.get("kind", 0)) == 1 else "SALVAGE", entity.remaining]
 				_place_deposit_label(entry.label, worker_bounds)
@@ -1344,7 +1351,8 @@ func _activate_command(action: int) -> void:
 
 func _select_role(workers: bool) -> void:
 	target_order = -1
-	selected_entity.clear()
+	inspected_entity.clear()
+	selected_structures.clear()
 	selected.clear()
 	for unit in current.units:
 		if unit.player == local_player and unit.hp > 0 and (int(unit.get("kind", 0)) == 1) == workers: selected.append(unit.id)
@@ -1405,6 +1413,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_H: _activate_command(Action.HOLD)
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_RIGHT and event.pressed and not replay_playback:
+			if not selected_structures.is_empty():
+				_issue(Action.RALLY, _world_at(event.position))
+				return
 			if target_order not in [Action.BUILD, Action.MOVE, Action.GATHER]:
 				var destination := _world_at(event.position)
 				var entity := _economy_entity_at(event.position) if economy else {}
@@ -1548,29 +1559,54 @@ func _control_group(number: int, store_group: bool, additive: bool) -> void:
 	control_groups[number] = members.duplicate()
 	if additive: members.append_array(selected)
 	selected = _live_own_ids(members)
-	selected_entity.clear()
+	inspected_entity.clear()
+	selected_structures.clear()
 	target_order = -1
 
 func _select(from: Vector2, to: Vector2, additive: bool) -> void:
-	selected_entity.clear()
-	if not additive: selected.clear()
+	inspected_entity.clear()
+	if not additive:
+		selected.clear()
+		selected_structures.clear()
 	var bounds := Rect2(from, to - from).abs()
+	var box_select := from.distance_to(to) > 7
+	var hit_unit := false
 	var nearest := -1
 	var distance := 32.0
 	for unit in current.units:
 		if unit.player != local_player or unit.hp <= 0: continue
 		var at: Vector2 = camera.unproject_position(actors[unit.id].root.position + Vector3(0, 0.5, 0))
-		if from.distance_to(to) > 7:
-			if bounds.has_point(at) and unit.id not in selected: selected.append(unit.id)
+		if box_select:
+			if bounds.has_point(at):
+				hit_unit = true
+				if unit.id not in selected: selected.append(unit.id)
 		elif at.distance_to(to) < distance:
 			distance = at.distance_to(to)
 			nearest = unit.id
 	if nearest != -1:
+		hit_unit = true
 		if additive and nearest in selected: selected.erase(nearest)
 		else: selected.append(nearest)
-	elif economy and from.distance_to(to) <= 7:
-		selected_entity = _economy_entity_at(to)
-		if not selected_entity.is_empty(): selected.clear()
+	if hit_unit:
+		selected_structures.clear()
+	elif economy and box_select:
+		for site in current.structures:
+			if site.player != local_player or site.hp <= 0: continue
+			var at := camera.unproject_position(Vector3(site.x / SCALE, 0.5, site.z / SCALE))
+			if bounds.has_point(at) and site.id not in selected_structures:
+				selected.clear()
+				selected_structures.append(site.id)
+	elif economy:
+		var entity := _economy_entity_at(to)
+		if not entity.is_empty():
+			selected.clear()
+			if entity.category == "structure" and entity.player == local_player:
+				if additive and entity.id in selected_structures: selected_structures.erase(entity.id)
+				else: selected_structures.append(entity.id)
+			else:
+				selected_structures.clear()
+				inspected_entity = entity
+	if not selected_structures.is_empty(): target_order = -1
 	if movement_smoke and from.distance_to(to) <= 7:
 		movement_selected = selected.size() == 1 and selected[0] == 1
 	if smoke:
@@ -1583,7 +1619,10 @@ func _issue(order: int, at: Vector3) -> void:
 	if replay_playback: return
 	var command_actors: Array[int] = selected.duplicate()
 	var structure_order := order in [Action.WORKER, Action.STRIDER, Action.LANCER, Action.CANCEL_UNIT, Action.PLATING]
-	if structure_order:
+	if order == Action.RALLY:
+		command_actors = selected_structures.duplicate()
+		command_actors.sort()
+	elif structure_order:
 		if selected_entity.get("category", "") != "structure" or selected_entity.get("player", -1) != local_player:
 			economy_notice = "Select your command anchor or Foundry to use production commands."
 			return
@@ -1598,7 +1637,7 @@ func _issue(order: int, at: Vector3) -> void:
 		sequence = bridge.network_issue(order, PackedInt32Array(command_actors), int(at.x * SCALE), int(at.z * SCALE), event_usec)
 		accepted = sequence >= 0
 		if accepted and network_smoke:
-			network_inputs.append({"sequence": sequence, "input_usec": event_usec, "order": order, "units": selected.duplicate(), "x": int(at.x * SCALE), "z": int(at.z * SCALE), "event_tick": current.tick})
+			network_inputs.append({"sequence": sequence, "input_usec": event_usec, "order": order, "units": command_actors, "x": int(at.x * SCALE), "z": int(at.z * SCALE), "event_tick": current.tick})
 		elif not accepted: network_notice = "Order rejected: " + str(bridge.network_status().get("error", "session unavailable"))
 	else:
 		accepted = bridge.issue(order, PackedInt32Array(command_actors), int(at.x * SCALE), int(at.z * SCALE))
@@ -1894,12 +1933,13 @@ func _smoke_tick() -> void:
 		if unit.player == 0 and Vector2(unit.x, unit.z).distance_to(initial_positions[unit.id]) > SCALE: smoke_moves += 1
 		if unit.hp < max_hp: smoke_damage = true
 
-func _smoke_mouse(button: MouseButton, at: Vector2, pressed: bool) -> void:
+func _smoke_mouse(button: MouseButton, at: Vector2, pressed: bool, shift := false) -> void:
 	var event := InputEventMouseButton.new()
 	event.button_index = button
 	# parse_input_event takes window coordinates, then Godot applies stretch to the event.
 	event.position = get_viewport().get_final_transform() * at
 	event.pressed = pressed
+	event.shift_pressed = shift
 	Input.parse_input_event(event)
 
 func _capture_battle() -> void:
@@ -1985,10 +2025,13 @@ func _home_camera() -> void:
 			_update_camera()
 			return
 
-func _minimap_camera(point: Vector2) -> void:
+func _minimap_world(point: Vector2) -> Vector3:
 	var rect: Rect2 = hud.minimap_rect()
 	var position_on_map := (point - rect.position) / rect.size * Vector2(map_size)
-	camera_target = Vector3(position_on_map.x, 0, position_on_map.y)
+	return Vector3(position_on_map.x, 0, position_on_map.y)
+
+func _minimap_camera(point: Vector2) -> void:
+	camera_target = _minimap_world(point)
 	_update_camera()
 
 func _camera_input(event: InputEvent) -> bool:
@@ -2015,6 +2058,8 @@ func _camera_input(event: InputEvent) -> bool:
 			if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 				minimap_dragging = true
 				_minimap_camera(event.position)
+			elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed and commands_available() and not selected_structures.is_empty():
+				_issue(Action.RALLY, _minimap_world(event.position))
 			return true
 	if event is InputEventMouseMotion:
 		if minimap_dragging:

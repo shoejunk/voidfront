@@ -209,7 +209,9 @@ func _process(_delta: float) -> void:
 						load_text += "  →  %s (%d, %d)" % [resource, tile.x, tile.y]
 					break
 			selection.text += "   ·   " + load_text
-		if not game.selected_entity.is_empty():
+		if game.selected_structures.size() > 1:
+			selection.text = "%d PRODUCTION STRUCTURES" % game.selected_structures.size()
+		elif not game.selected_entity.is_empty():
 			var entity: Dictionary = game.selected_entity
 			if entity.category == "deposit": selection.text = "%s DEPOSIT   /   %d REMAINING" % ["FLUX (CONTESTED)" if int(entity.get("kind", 0)) == 1 else "SALVAGE", entity.remaining]
 			else:
@@ -288,7 +290,7 @@ func _process(_delta: float) -> void:
 	message_actions.visible = not actions.is_empty()
 	message_panel.custom_minimum_size.x = minf(view.x - 32, 840)
 	selection.visible = not command_card.visible and not message_center.visible and (
-		not game.replay_playback or not game.selected.is_empty() or not game.selected_entity.is_empty())
+		not game.replay_playback or not game.selected.is_empty() or not game.selected_entity.is_empty() or not game.selected_structures.is_empty())
 	tip.visible = selection.visible and not game.replay_playback
 	queue_redraw()
 	if game.presentation_profiler: game.presentation_profiler.record("hud_process", Time.get_ticks_usec() - profile_start)
@@ -339,6 +341,7 @@ func _draw() -> void:
 	if is_instance_valid(game) and game.setup_open:
 		draw_rect(Rect2(Vector2.ZERO, view), Color(0.01, 0.02, 0.025, 0.72))
 		return
+	if is_instance_valid(game): _draw_rally_points()
 	var panel := _status_panel_rect()
 	draw_rect(panel, Color(0.025, 0.047, 0.055, 0.94))
 	draw_rect(Rect2(panel.position, Vector2(3, panel.size.y)), Color("61c9c6"))
@@ -366,6 +369,10 @@ func _draw() -> void:
 			if structure.hp <= 0 or not game._entity_visible(structure): continue
 			var at := map_rect.position + Vector2(structure.x, structure.z) / 256.0 * map_scale
 			draw_rect(Rect2(at - Vector2(4, 4), Vector2(8, 8)), Color("62d7d1") if structure.player == 0 else Color("ef9259"))
+			if structure.id in game.selected_structures and structure.rally_x >= 0:
+				var rally := map_rect.position + Vector2(structure.rally_x, structure.rally_z) / 256.0 * map_scale
+				draw_line(at, rally, RALLY_COLOR, 1, true)
+				draw_arc(rally, 3.5, 0, TAU, 12, RALLY_COLOR, 1.5, true)
 		for deposit in game.current.get("deposits", []):
 			if deposit.remaining > 0 and game._entity_visible(deposit):
 				var at := map_rect.position + Vector2(deposit.x, deposit.z) / 256.0 * map_scale
@@ -479,6 +486,22 @@ func _place_health_bar(desired: Rect2, labels: Array[Rect2], view_height: float)
 	if above.position.y < 0: return below
 	if below.end.y > view_height: return above
 	return above if desired.position.y - above.position.y <= below.position.y - desired.position.y else below
+
+const RALLY_COLOR := Color("ffda82")
+
+func _draw_rally_points() -> void:
+	for id in game.selected_structures:
+		var site: Dictionary = game.current.structures[id - 1]
+		if site.hp <= 0 or site.rally_x < 0: continue
+		var start: Vector2 = game.camera.unproject_position(Vector3(site.x / 256.0, 0.15, site.z / 256.0))
+		var flag: Vector2 = game.camera.unproject_position(Vector3(site.rally_x / 256.0, 0.05, site.rally_z / 256.0))
+		var top := flag - Vector2(0, 21)
+		draw_dashed_line(start, flag, RALLY_COLOR, 1.5, 7.0, true)
+		draw_circle(flag, 4.0, Color("12252c"))
+		draw_arc(flag, 4.0, 0, TAU, 16, RALLY_COLOR, 1.5, true)
+		draw_line(flag, top, Color("12252c"), 4, true)
+		draw_line(flag, top, RALLY_COLOR, 2, true)
+		draw_colored_polygon(PackedVector2Array([top, top + Vector2(13, 4), top + Vector2(0, 9)]), RALLY_COLOR)
 
 func _draw_order_paths() -> void:
 	var font := ThemeDB.fallback_font

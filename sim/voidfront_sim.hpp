@@ -9,15 +9,15 @@ namespace vf {
 inline constexpr int kScale = 256, kTicksPerSecond = 20;
 inline constexpr int kMapWidth = 32, kMapHeight = 24;
 inline constexpr int kMaxMapSize = 128;
-inline constexpr uint32_t kProtocolVersion = 13;
+inline constexpr uint32_t kProtocolVersion = 14;
 enum class Map : uint32_t { Foundry = 0, Scale128 = 1, Economy = 2 };
 int map_width(Map map);
 int map_height(Map map);
 const std::vector<nav::Rect>& map_terrain(Map map);
-enum class Order : uint8_t { Stop, Move, AttackMove, Hold, Gather, ReturnCargo, Build, TrainStrider, CancelProduction, Research, TrainLancer, QueueMove, QueueAttackMove, TrainWorker };
+enum class Order : uint8_t { Stop, Move, AttackMove, Hold, Gather, ReturnCargo, Build, TrainStrider, CancelProduction, Research, TrainLancer, QueueMove, QueueAttackMove, TrainWorker, SetRally };
 constexpr bool is_structure_order(Order order) {
     return order==Order::TrainWorker || order==Order::TrainStrider || order==Order::TrainLancer ||
-        order==Order::CancelProduction || order==Order::Research;
+        order==Order::CancelProduction || order==Order::Research || order==Order::SetRally;
 }
 enum class UnitKind : uint8_t { Strider, Worker, Lancer };
 enum class StructureKind : uint8_t { Anchor, Foundry };
@@ -42,6 +42,7 @@ struct Structure {
     uint32_t queue_lancers=0; // bit i set: queue slot i (0 is the front) builds a Lancer
 
     bool spawn_blocked=false;
+    nav::Point rally{-1,-1};
 };
 // kind 0 is common salvage, kind 1 is contested flux.
 struct Deposit {
@@ -138,6 +139,8 @@ private:
     void apply_economy(const Command& command);
     void apply_queued(const Command& command);
     std::vector<nav::Point> formation_slots(int32_t x,int32_t z,size_t count,bool rotated=false) const;
+    nav::Point rally_destination(nav::Point target,uint8_t player) const;
+    nav::Point rally_arrival_slot(const Structure& producer) const;
     void advance_queue(Unit& unit);
     void economy_step();
     void apply_production(const Command& command);

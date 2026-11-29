@@ -89,7 +89,7 @@ def parse_replay(raw, report):
     require((protocol, seed, count, ticks, content, map_id) ==
             (initial['protocol'], network['seed'], 3, network['recorded_ticks'],
              hash_value(initial['content_id']), 2), 'replay setup mismatch')
-    require(protocol in (12, 13) and 0 < ticks <= 10000000 and n <= 100000, 'unsupported replay bounds/protocol')
+    require(protocol in (12, 13, 14) and 0 < ticks <= 10000000 and n <= 100000, 'unsupported replay bounds/protocol')
     pos, commands, sequences = 36, [], [0, 0]
     for _ in range(n):
         require(pos + 4 <= len(raw), 'truncated frame length')
@@ -102,7 +102,7 @@ def parse_replay(raw, report):
         require(1 <= ids_count <= 256 and size == 26 + 4 * ids_count, 'invalid command size/actor count')
         ids = list(struct.unpack_from('<' + 'I' * ids_count, frame, 26))
         require(ids == sorted(set(ids)) and ids[0] > 0, 'noncanonical actor ids')
-        require(player in (0, 1) and order in range(14 if protocol >= 13 else 13) and tick < ticks, 'invalid command identity')
+        require(player in (0, 1) and order <= protocol and tick < ticks, 'invalid command identity')
         require(x < initial['width'] * 256 and z < initial['height'] * 256, 'command coordinates out of bounds')
         require(sequence == sequences[player] + 1, 'per-player command sequence gap')
         sequences[player] = sequence
@@ -292,7 +292,7 @@ def audit_semantics(reports, commands, states):
     for c in commands:
         p, tick = c['player'], c['tick']
         before, after = states[tick], states[tick + 1]
-        actors = before['structures'] if c['order'] in (7, 8, 9, 10, 13) else before['units']
+        actors = before['structures'] if c['order'] in (7, 8, 9, 10, 13, 14) else before['units']
         require(all(any(u['id'] == uid and u['player'] == p and u['hp'] > 0 for u in actors) for uid in c['units']), 'canonical actor ownership/aliveness')
         if c['order'] not in (6, 7, 8, 9, 10, 13):
             continue

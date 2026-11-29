@@ -1,5 +1,23 @@
 # Verification ledger
 
+## 2026-11-29 — production rally points
+
+The full MSVC Debug and Release builds passed 12/12 CTests each. Native
+production tests cover both producer types, foreign and missing IDs,
+group command serialization, the guest's lockstep order, updated rally
+points during training, arrival and assembly beside an occupied slot.
+
+The Windows production fixture selected a Foundry and Anchor with
+Shift-click, rallied both, then retargeted only the Anchor on the minimap.
+Both Foundry recruits had settled near its flag by tick 2,047.
+`artifacts/rally-playtest-distinct-rallies.png` shows two selected
+structures, each linked to its own flag. A separate Godot input probe
+box-selected both buildings and cleared both selection rings with F1.
+The independent production audit matched all 2,064 ticks against one
+Debug and ten Release replay runs and rejected seven corrupted reports.
+Evidence is in `artifacts/rally-playtest-audit/summary.json` and
+`artifacts/rally-box-check.log`.
+
 ## 2026-11-28 — formation yielding and replay playback
 
 On `dev`, simulation `3174e90` has content ID `a7bbbc8c11f6ed71`.

@@ -1,5 +1,15 @@
 # Voidfront progress
 
+## 2026-11-29 — production rally points
+
+Command Anchors and Foundries accept a shared ground or minimap rally
+order. Shift-click or box-select producers to set their destinations
+together. Selected producers display their flags on the field and their
+destinations on the minimap. Each recruit moves toward its producer's
+current rally when it spawns. The Windows build is
+`artifacts/rally-windows-2026-11-29/Voidfront.exe`. Protocol 14 uses
+content `8650854be8672450`. Use the November 28 build for its recordings.
+
 ## 2026-11-28 America/Los_Angeles — recovering a stalled formation
 
 This run began on clean local `dev` at `06f8d3d`, with two earlier
