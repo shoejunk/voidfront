@@ -3,6 +3,8 @@ extends Node3D
 const STEP := 1.0 / 20.0
 const SCALE := 256.0
 const CAMERA_OFFSET := Vector3(0, 25, 21)
+# The raised perimeter extends roughly one world unit beyond the playable floor.
+const CAMERA_BORDER_MARGIN := 1.0
 const WALKER = preload("res://assets/cairn_walker.glb")
 const SALVAGE_DEPOSIT = preload("res://assets/salvage_deposit.glb")
 const FLUX_DEPOSIT = preload("res://assets/flux_deposit.glb")
@@ -367,6 +369,8 @@ func _ready() -> void:
 	hud = HUD.new()
 	hud.game = self
 	canvas.add_child(hud)
+	get_viewport().size_changed.connect(_frame_camera)
+	_update_camera()
 	get_window().focus_exited.connect(_leave_clear_view)
 	if replay_playback:
 		_refresh_match()
@@ -562,8 +566,6 @@ func _setup_world() -> void:
 	camera.size = 96 if scale_smoke else 27
 	camera.far = 400 if scale128 else 150
 	add_child(camera)
-	get_viewport().size_changed.connect(_frame_camera)
-	_update_camera()
 	var floor_material := _material(Color("29383f"), 0.12)
 	var w := map_size.x
 	var h := map_size.y
@@ -1282,8 +1284,12 @@ func _frame_camera() -> void:
 	var fit_size := minf(map_size.x / ground_per_size.x, map_size.y / ground_per_size.y)
 	camera.size = minf(camera.size, fit_size)
 	var half_span := ground_per_size * camera.size * 0.5
-	camera_target.x = clampf(camera_focus.x, half_span.x, map_size.x - half_span.x)
-	camera_target.z = clampf(camera_focus.z, half_span.y, map_size.y - half_span.y)
+	# Convert HUD clearance in logical pixels to ground distance at this zoom.
+	var ground_per_pixel := 2.0 * half_span / viewport_size
+	var side_margin := CAMERA_BORDER_MARGIN + 16.0 * ground_per_pixel.x
+	var vertical_margin: Vector2 = Vector2.ONE * CAMERA_BORDER_MARGIN + hud.camera_vertical_insets() * ground_per_pixel.y
+	camera_target.x = clampf(camera_focus.x, half_span.x - side_margin, map_size.x - half_span.x + side_margin)
+	camera_target.z = clampf(camera_focus.z, half_span.y - vertical_margin.x, map_size.y - half_span.y + vertical_margin.y)
 	camera.position = camera_target + CAMERA_OFFSET * (4.0 if scale128 else 1.0)
 	camera.look_at(camera_target)
 

@@ -1,5 +1,13 @@
 # Voidfront progress
 
+## 2026-11-29 — camera clearance at map edges
+
+Middle-button dragging, minimap navigation and arrow-key panning can bring
+the raised north border below the status panel and the south border above
+the command card and minimap. The camera keeps the HUD clearance in screen
+pixels as the player zooms. A small side margin exposes the west and east
+borders as well.
+
 ## 2026-11-29 — production rally points
 
 Command Anchors and Foundries accept a shared ground or minimap rally

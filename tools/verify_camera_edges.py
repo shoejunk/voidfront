@@ -32,21 +32,32 @@ def check_footprints(report):
             require(abs(size - 14) < 0.002, f"{label}: failed to zoom in")
         half_x = size * vw / vh / 2
         half_z = size * math.hypot(25, 21) / 25 / 2
+        side = 1 + 16 * 2 * half_x / vw
+        north = 1 + (max(140, row["status_bottom"]) + 16) * 2 * half_z / vh
+        south = 1 + (vh - min(row["card_top"], row["minimap_top"]) + 16) * 2 * half_z / vh
         expected = [(cx-half_x, cz-half_z), (cx+half_x, cz-half_z),
                     (cx+half_x, cz+half_z), (cx-half_x, cz+half_z)]
         for (x, z), (ex, ez) in zip(row["corners"], expected, strict=True):
-            require(-0.002 <= x <= width+0.002 and -0.002 <= z <= height+0.002
+            require(-side-0.002 <= x <= width+side+0.002 and -north-0.002 <= z <= height+south+0.002
                     and math.dist((x, z), (ex, ez)) < 0.003, f"{label}: incorrect ground footprint")
         if label == "opening" or label.endswith(("_home", "_opposing_spawn")):
             fx, fz = (59.5, 35.5) if label.endswith("_opposing_spawn") else (10.0, 12.5)
-            center = (max(half_x, min(fx, width-half_x)), max(half_z, min(fz, height-half_z)))
+            center = (max(half_x-side, min(fx, width-half_x+side)), max(half_z-north, min(fz, height-half_z+south)))
             require(math.dist(center, (cx, cz)) < 0.003, f"{label}: framed the wrong spawn")
     for zoom, size in (("near", 14), ("far", min(36, width * vh/vw, height * 25/math.hypot(25, 21)))):
         for direction, index, boundary in (("nw", 0, (0, 0)), ("ne", 1, (width, 0)),
                                           ("se", 2, (width, height)), ("sw", 3, (0, height))):
             row = rows[f"{zoom}_{direction}"]
-            require(abs(row["size"] - size) < 0.002 and math.dist(row["corners"][index], boundary) < 0.003,
-                    f"{zoom}_{direction}: minimap or zoom did not reach the map limit")
+            require(abs(row["size"] - size) < 0.002, f"{zoom}_{direction}: wrong zoom")
+            x, z = row["corners"][index]
+            # Measure visible space beyond the one-unit raised border.
+            x_padding = (abs(x - boundary[0]) - 1) * vh / size
+            z_padding = (abs(z - boundary[1]) - 1) * vh / (size * math.hypot(25, 21) / 25)
+            hud_depth = (row["status_bottom"] if direction.startswith("n")
+                         else vh - min(row["card_top"], row["minimap_top"]))
+            require((x < 0 if boundary[0] == 0 else x > width) and 15.9 < x_padding < 16.1
+                    and (z < 0 if boundary[1] == 0 else z > height) and hud_depth+15.9 <= z_padding < vh/3,
+                    f"{zoom}_{direction}: edge did not clear the HUD within the pan allowance")
     return rows
 
 
@@ -104,8 +115,9 @@ def audit(report_path, out):
     }
     for index, edge in enumerate(report["edges"] + report["corners"]):
         side = edge["edge"]
-        capture_windows[side + ("-clear" if side in CORNERS else "-selected")] = (
-            edge["arrival_tick"], commands[index*2+1]["tick"])
+        capture_windows[side + "-selected"] = (rows[side + "_orders"]["tick"], commands[index*2+1]["tick"])
+        if side in CORNERS:
+            capture_windows[side + "-clear"] = (edge["arrival_tick"], rows[side + "_orders"]["tick"])
         require(edge["actor"] == 1 and edge["selected_before"] == [] and edge["selected_after"] == [1],
                 f"{side}: worker not reacquired")
         corners = rows[side + "_orders"]["corners"]
@@ -141,7 +153,7 @@ def audit(report_path, out):
             and worker["cargo"] == miner["worker"]["cargo"] == setup["start_deposit_remaining"] - site["remaining"]
             and worker["cargo"] > 0 and site["remaining"] == miner["deposit"]["remaining"], "mining state mismatch")
     names = ({"home", "far-opposing-spawn", "near-opposing-spawn", "opposing-miner"}
-             | {s+"-selected" for s in SIDES} | {s+"-clear" for s in CORNERS})
+             | {s+"-selected" for s in SIDES + CORNERS} | {s+"-clear" for s in CORNERS})
     require([c["label"] for c in report["captures"]][-1] == "opposing-miner"
             and report["captures"][-1]["tick"] == ticks and {c["label"] for c in report["captures"]} == names
             and len(report["captures"]) == len(names), "missing or mistimed screenshots")

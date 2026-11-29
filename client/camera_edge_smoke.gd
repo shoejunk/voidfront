@@ -24,6 +24,48 @@ func navigate(point: Vector2) -> void:
 	var rect: Rect2 = game.hud.minimap_rect()
 	await click(MOUSE_BUTTON_LEFT, rect.position + point / Vector2(game.map_size) * rect.size)
 
+func drag(button: MouseButton, start: Vector2, end: Vector2) -> void:
+	game._smoke_mouse(button, start, true)
+	await frames()
+	var transform: Transform2D = game.get_viewport().get_final_transform()
+	var motion := InputEventMouseMotion.new()
+	motion.position = transform * end
+	motion.relative = motion.position - transform * start
+	Input.parse_input_event(motion)
+	await frames()
+	game._smoke_mouse(button, end, false)
+	await frames()
+
+func check_pan_controls() -> void:
+	var rect: Rect2 = game.hud.minimap_rect()
+	var x: float = game.map_size.x * 0.5
+	await navigate(Vector2(x, 0.1))
+	var north: float = game.camera_target.z
+	await navigate(Vector2(x, game.map_size.y - 0.1))
+	var south: float = game.camera_target.z
+	await drag(MOUSE_BUTTON_LEFT, rect.get_center(), Vector2(rect.get_center().x, rect.position.y + 1))
+	check(is_equal_approx(game.camera_target.z, north), "Minimap dragging reaches the north limit")
+	await navigate(Vector2(x, south - 0.5))
+	await drag(MOUSE_BUTTON_MIDDLE, Vector2(800, 450), Vector2(800, 300))
+	check(is_equal_approx(game.camera_target.z, south), "Middle-button dragging reaches the south limit")
+	for code in [KEY_UP, KEY_DOWN]:
+		var arrow := InputEventKey.new()
+		arrow.physical_keycode = code
+		arrow.pressed = true
+		Input.parse_input_event(arrow)
+		for frame in 30:
+			await game.get_tree().process_frame
+			if code == KEY_UP and game.camera_target.z < south - 0.1: break
+			if code == KEY_DOWN and is_equal_approx(game.camera_target.z, south): break
+		arrow = arrow.duplicate()
+		arrow.pressed = false
+		Input.parse_input_event(arrow)
+		await frames()
+		if code == KEY_UP:
+			check(game.camera_target.z < south, "Arrow key immediately pans back from the drag limit")
+		else:
+			check(is_equal_approx(game.camera_target.z, south), "Arrow key reaches the same south limit")
+
 func wheel(button: MouseButton, count: int) -> void:
 	var screen: Vector2 = game.get_viewport().get_visible_rect().get_center()
 	for step in count:
@@ -36,19 +78,17 @@ func footprint(name: String) -> void:
 	# of the game's camera clamp and minimap footprint drawing code.
 	var rect: Rect2 = game.get_viewport().get_visible_rect()
 	var corners: Array = []
-	var inside := true
 	for screen in [rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)]:
 		var origin: Vector3 = game.camera.project_ray_origin(screen)
 		var direction: Vector3 = game.camera.project_ray_normal(screen)
 		var hit = Plane(Vector3.UP, 0.0).intersects_ray(origin, direction)
-		if hit == null:
-			inside = false
-			continue
+		if hit == null: continue
 		corners.append([hit.x, hit.z])
-		inside = inside and hit.x >= -0.002 and hit.x <= game.map_size.x + 0.002 and hit.z >= -0.002 and hit.z <= game.map_size.y + 0.002
 	footprints.append({"label": name, "tick": game.current.tick, "size": game.camera.size,
-		"target": [game.camera_target.x, game.camera_target.z], "corners": corners})
-	check(inside, name + " keeps the four ground corners inside the map")
+		"target": [game.camera_target.x, game.camera_target.z], "corners": corners,
+		"status_bottom": game.hud._status_panel_rect().end.y, "minimap_top": game.hud.minimap_rect().grow(6).position.y,
+		"card_top": game.hud.command_card.get_global_rect().position.y if game.hud.command_card.visible else rect.end.y})
+	check(corners.size() == 4, name + " projects all viewport corners onto the ground plane")
 
 func corners_at_zoom(name: String) -> void:
 	await key(KEY_HOME)
@@ -99,10 +139,13 @@ func hold_space(pressed: bool) -> void:
 	await frames()
 
 func exercise_edge(edge: String, pan: Vector2, stage: Vector2, goal: Vector2, occluder := "") -> bool:
-	await navigate(pan)
-	footprint(edge + "_orders")
 	var corner := {}
 	if not occluder.is_empty():
+		# At a partial pan the HUD still covers this tile. Exercise clear-view input
+		# here, then finish panning and make the second move with the HUD visible.
+		var half_width: float = game.camera.size * game.get_viewport().get_visible_rect().size.aspect() * 0.5
+		var south_frame: float = game.map_size.y - game.camera.size * game.CAMERA_OFFSET.length() / game.CAMERA_OFFSET.y * 0.5
+		await navigate(Vector2(clampf(pan.x, half_width, game.map_size.x - half_width), south_frame))
 		var stage_screen := screen_at(stage)
 		var panel: Rect2 = game.hud.minimap_rect() if occluder == "minimap" else game.hud.command_card.get_global_rect()
 		check(game.hud.visible and panel.has_point(stage_screen), edge + " target falls under the visible " + occluder)
@@ -115,9 +158,20 @@ func exercise_edge(edge: String, pan: Vector2, stage: Vector2, goal: Vector2, oc
 		await hold_space(true)
 		check(not game.hud.visible and selected == [worker().id] and game.selected == selected, edge + " holding Space clears the HUD and preserves the worker selection")
 		corner = {"occluder": occluder, "blocked_input_count": blocked_count, "clear_selected": game.selected.duplicate()}
+	else:
+		await navigate(pan)
 	if not await move_to(edge + "_stage", stage): return false
 	var arrival_tick: int = game.current.tick
 	var start := worker_position()
+	if not occluder.is_empty():
+		await capture(edge + "-clear")
+		await hold_space(false)
+		check(game.hud.visible and game.selected == corner.clear_selected, edge + " releasing Space restores the HUD with the same selection")
+		corner.hud_restored = game.hud.visible
+		await navigate(pan)
+		var edge_y := screen_at(Vector2(stage.x, game.map_size.y)).y
+		check(edge_y < minf(game.hud.command_card.get_global_rect().position.y, game.hud.minimap_rect().grow(6).position.y), edge + " map boundary clears both visible panels")
+	footprint(edge + "_orders")
 	# With no army on this passive map F2 clears the old selection. A fresh
 	# world click must therefore acquire the worker to issue the second leg.
 	await key(KEY_F2)
@@ -128,7 +182,7 @@ func exercise_edge(edge: String, pan: Vector2, stage: Vector2, goal: Vector2, oc
 	var after: Array = game.selected.duplicate()
 	check(before.is_empty() and after == [worker().id], edge + " click reacquires the worker after clearing selection")
 	if not before.is_empty() or after != [worker().id]: return false
-	await capture(edge + ("-selected" if occluder.is_empty() else "-clear"))
+	await capture(edge + "-selected")
 	var order_screen := screen_at(goal)
 	if not await move_to(edge + "_move", goal): return false
 	var row := {"edge": edge, "actor": worker().id, "stage": pair(stage), "goal": pair(goal),
@@ -137,10 +191,7 @@ func exercise_edge(edge: String, pan: Vector2, stage: Vector2, goal: Vector2, oc
 	if occluder.is_empty():
 		edges.append(row)
 	else:
-		await hold_space(false)
-		check(game.hud.visible and game.selected == after, edge + " releasing Space restores the HUD with the same selection")
 		row.merge(corner)
-		row.hud_restored = game.hud.visible
 		corner_orders.append(row)
 	return true
 
@@ -184,13 +235,12 @@ func run() -> void:
 	await wheel(MOUSE_BUTTON_WHEEL_UP, 1)
 	check(is_equal_approx(game.camera.size, near_size) and near_size < far_size, "Near zoom stops at a distinct limit")
 	await corners_at_zoom("near")
+	await check_pan_controls()
 	await key(KEY_HOME)
 	var unit := worker()
 	var first: Vector2 = game.camera.unproject_position(Vector3(unit.x / 256.0, 0.5, unit.z / 256.0))
 	await click(MOUSE_BUTTON_LEFT, first)
 	check(game.selected == [unit.id], "Initial world click selects the staging worker")
-	# North uses the open area right of the status strip. South uses the gap
-	# between the command card and minimap. The clicks stay on visible terrain.
 	var route := [
 		["west", Vector2(0.1, 24), Vector2(2.25, 23.25), Vector2(2.25, 26.25)],
 		["north", Vector2(34, 0.1), Vector2(39.25, 2.25), Vector2(42.25, 2.25)],

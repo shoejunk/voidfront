@@ -323,12 +323,12 @@ func _show_replay_status() -> void:
 			game.current.population_used[game.local_player], game.current.population_cap]
 	result.text = ""
 
-func _status_panel_rect() -> Rect2:
+func _status_panel_rect(allow_compact := true) -> Rect2:
 	if is_instance_valid(game) and game.replay_playback:
 		return Rect2(16, 12, 548, 128 if game.economy else 106)
 	var network_panel: bool = is_instance_valid(game) and (game.network or game.economy or not game.option_error.is_empty())
 	var panel_size := Vector2(920, 128) if network_panel else Vector2(548, 80)
-	if is_instance_valid(game) and game.economy and not game.network and connection.text.is_empty():
+	if allow_compact and is_instance_valid(game) and game.economy and not game.network and connection.text.is_empty():
 		panel_size = Vector2(380, 80)
 	if is_instance_valid(game) and game.network:
 		panel_size.y += maxi(0, connection.get_line_count() - 2) * 18
@@ -527,3 +527,11 @@ func _draw_order_paths() -> void:
 func minimap_rect() -> Rect2:
 	var view := get_viewport_rect().size
 	return Rect2(view.x - 169, view.y - 174, 153, 153) if game.map_size.x == game.map_size.y else Rect2(view.x - 220, view.y - 174, 204, 153)
+
+func camera_vertical_insets() -> Vector2:
+	# Reserve the normal status strip even while its briefing text is collapsed.
+	var top := _status_panel_rect(false).end.y
+	var bottom := minimap_rect().grow(6).position.y
+	if command_card.visible:
+		bottom = minf(bottom, command_card.get_global_rect().position.y)
+	return Vector2(top, get_viewport_rect().size.y - bottom) + Vector2(16, 16)

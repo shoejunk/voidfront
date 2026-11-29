@@ -1,5 +1,20 @@
 # Verification ledger
 
+## 2026-11-29 — camera overscroll
+
+The packaged camera-edge fixture passed at 1920×1080 and 1024×768.
+At minimum and maximum zoom, all four minimap corners exposed the raised
+border with clearance from the HUD. Minimap dragging, middle-button
+dragging and arrow-key panning reached the same limits as minimap clicks.
+The worker could be selected and ordered in both lower corners with the
+HUD visible. The partial-pan checks also exercised Space over covered ground.
+
+The replay audit verified 23 camera footprints, 14 commands and 12 arrivals
+in each run. Both native builds matched every tick of each recording
+(3,104 at 1080p and 3,088 at 1024×768) and passed 12/12 CTests. Reports and
+screenshots are under `artifacts/camera-pan-1920x1080*` and
+`artifacts/camera-pan-1024x768*`.
+
 ## 2026-11-29 — production rally points
 
 The full MSVC Debug and Release builds passed 12/12 CTests each. Native
