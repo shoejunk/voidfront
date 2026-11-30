@@ -47,6 +47,40 @@ func pause_animations(game, paused: bool) -> void:
 		if paused: lifetime.pause()
 		else: lifetime.play()
 
+func settle_positions(game, delta := 0.0) -> void:
+	# The paused camera and selection should see the exact tick shown on the HUD.
+	game._present(1.0, delta)
+	game.previous = game.current
+	game.accumulator = 0.0
+
+func advance_tick(game) -> bool:
+	var error: String = game.bridge.advance_replay()
+	if not error.is_empty():
+		game.option_error = error
+		game.replay_paused = true
+		settle_positions(game)
+		pause_animations(game, true)
+		push_error(error)
+		if trace: game.get_tree().quit(2)
+		return false
+	game.previous = game.current
+	game.current = game.bridge.snapshot()
+	if trace: trace.store_line("%d %s" % [game.current.tick, game.current.hash])
+	return true
+
+func step(game) -> void:
+	if not advance_tick(game): return
+	# Age existing beams before presenting any new attack on this tick.
+	for lifetime: Tween in effects.values():
+		if lifetime.is_valid(): lifetime.custom_step(game.STEP)
+	settle_positions(game, game.STEP)
+	for actor in game.actors.values():
+		if actor.animation:
+			actor.animation.speed_scale = 1.0
+			actor.animation.advance(game.STEP)
+	pause_animations(game, true)
+	if game.current.tick == game.replay_ticks: finish.call_deferred(game)
+
 func finish(game) -> void:
 	if game.current.tick != game.replay_ticks: return
 	game.replay_paused = true

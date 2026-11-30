@@ -33,7 +33,7 @@ func _ready() -> void:
 		Color("bdd2cf") if game.replay_playback else Color("8eaaa8"))
 	status.text = "THE GLASS REACH   /   CAIRN COMPACT"
 	connection = _label(Vector2(32, 82), 16 if game.replay_playback else 13, Color("d6c49c"))
-	connection.size.x = 888
+	connection.size.x = 516 if game.replay_playback else 888
 	connection.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	selection = _label(Vector2(36, 785), 22, Color("eaf1e9"))
 	tip = RichTextLabel.new()
@@ -229,7 +229,8 @@ func _process(_delta: float) -> void:
 	if not paths.is_empty():
 		var pending := 0
 		for path in paths: pending = maxi(pending, path.points.size() - 1)
-		selection.text += "   /   UP TO %d/%d WAYPOINTS%s" % [pending, game.current.order_queue_limit, " (FULL)" if pending == game.current.order_queue_limit else ""]
+		if pending > 0:
+			selection.text += "   /   UP TO %d/%d WAYPOINTS%s" % [pending, game.current.order_queue_limit, " (FULL)" if pending == game.current.order_queue_limit else ""]
 	if game.network:
 		var state := str(game.network_state.get("state", ""))
 		if state == "complete":
@@ -309,14 +310,15 @@ func _show_replay_status() -> void:
 		status.text += "    ·    Player %d won" % (game.current.winner + 1)
 	elif game.current.winner == 2:
 		status.text += "    ·    Draw"
-	var controls := "Arrows  pan    Wheel  zoom"
-	if not game.replay_view.trace:
-		controls = "R  restart    " + controls
+	var playback := PackedStringArray()
+	if not ended and game.option_error.is_empty():
+		playback.append("Space  resume    N  next tick" if game.replay_paused else "Space  pause")
+	if not game.replay_view.trace: playback.append("R  restart")
+	var navigation := "Arrows  pan    Wheel  zoom"
 	if game.replay_from_setup:
-		controls += "    Esc  setup"
-	if not ended:
-		controls = ("Space  resume    " if game.replay_paused else "Space  pause    ") + controls
-	connection.text = controls
+		navigation += "    Esc  setup"
+	var divider := "\n" if game.replay_paused and not ended else "    "
+	connection.text = ("    ".join(playback) + divider if not playback.is_empty() else "") + navigation
 	if game.economy:
 		connection.text += "\nSalvage %d    Flux %d    Population %d / %d" % [
 			game.current.salvage[game.local_player], game.current.flux[game.local_player],
@@ -325,7 +327,8 @@ func _show_replay_status() -> void:
 
 func _status_panel_rect(allow_compact := true) -> Rect2:
 	if is_instance_valid(game) and game.replay_playback:
-		return Rect2(16, 12, 548, 128 if game.economy else 106)
+		var extra_lines := maxi(0, connection.get_line_count() - 1)
+		return Rect2(16, 12, 548, 106 + extra_lines * (connection.get_line_height() + connection.get_theme_constant("line_spacing")))
 	var network_panel: bool = is_instance_valid(game) and (game.network or game.economy or not game.option_error.is_empty())
 	var panel_size := Vector2(920, 128) if network_panel else Vector2(548, 80)
 	if allow_compact and is_instance_valid(game) and game.economy and not game.network and connection.text.is_empty():
@@ -520,7 +523,8 @@ func _draw_order_paths() -> void:
 			if visible:
 				draw_circle(screen, 9.0, Color("12252c"))
 				draw_arc(screen, 9.0, 0, TAU, 24, color, 1.5, true)
-				draw_string(font, screen + Vector2(-4, 4), str(index), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, color)
+				if path.points.size() == 1: draw_circle(screen, 2.0, color)
+				else: draw_string(font, screen + Vector2(-4, 4), str(index), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, color)
 			previous_screen = screen
 			previous_visible = visible
 

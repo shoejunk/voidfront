@@ -1,5 +1,24 @@
 # Voidfront progress
 
+## 2026-11-29 21:03 America/Los_Angeles — two-walker detour cycle
+
+Clean `dev` at `9341127` includes rally orders and the camera clearance changes.
+The prior recordings use the previous content ID. Regenerate the same pair of
+Move orders on the current rules, reproduce the repeating detour on each spawn,
+and compare with the recorded one-tick Hold control. Check any remedy against
+individual arrivals and late movement in the formation matrix, then exercise
+the commands in the Windows replay viewer.
+
+Pausing the baseline viewer at tick 1 left the displayed walker 31.62
+fixed units from its recorded position. Pausing now snaps to the current
+snapshot. N advances one 50 ms tick and leaves the view paused. Selecting one
+walker shows its outstanding Move or Attack Move destination. In the project
+client, manual stepping matched both native readers through a 1,200-tick
+economy opening and a 480-tick combat replay. The two-walker baseline now
+also reproduces through independent Debug and Release UDP processes. Both
+players gave four Move orders each. All four walkers repeated a 26-tick
+cycle and none arrived by tick 650.
+
 ## 2026-11-29 — camera clearance at map edges
 
 Middle-button dragging, minimap navigation and arrow-key panning can bring

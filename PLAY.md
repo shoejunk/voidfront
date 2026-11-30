@@ -42,8 +42,11 @@ when starting outside the folder that contains it.
 ```
 
 Player 0 is the default viewpoint. Economy replays show that player's
-fog of war. Space pauses or resumes, R restarts the recording, and the
-normal selection, pan, minimap and zoom controls remain available.
+fog of war. Space pauses or resumes. While paused, press N to advance
+one simulation tick (50 ms) and inspect the walkers at their recorded
+positions. Select one unit with a Move or Attack Move order to see
+its destination while paused. R restarts playback. Selection, pan, minimap navigation and
+zoom are available throughout the recording.
 At the last recorded tick the camera stays active for inspection.
 The viewer accepts the same VFR files as the native reader. Protocols
 must match, and VFR2 and VFR3 also require a matching content ID.

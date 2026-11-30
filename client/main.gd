@@ -1040,18 +1040,7 @@ func _process(delta: float) -> void:
 			accumulator += delta
 			var steps := 0
 			while accumulator >= STEP and steps < 8 and current.tick < replay_ticks:
-				previous = current
-				var error: String = bridge.advance_replay()
-				if not error.is_empty():
-					option_error = error
-					replay_paused = true
-					accumulator = STEP
-					replay_view.pause_animations(self, true)
-					push_error(error)
-					if replay_view.trace: get_tree().quit(2)
-					return
-				current = bridge.snapshot()
-				if replay_view.trace: replay_view.trace.store_line("%d %s" % [current.tick, current.hash])
+				if not replay_view.advance_tick(self): return
 				accumulator -= STEP
 				steps += 1
 			if current.tick == replay_ticks:
@@ -1206,8 +1195,8 @@ func _present(alpha: float, delta: float) -> void:
 		var to := Vector3(unit.x / SCALE, 0, unit.z / SCALE)
 		entry.root.position = from.lerp(to, alpha)
 		entry.ring.visible = unit.id in selected and unit.hp > 0
-		# Selection remains live while paused. Preserve the displayed pose and clip.
-		if replay_paused: continue
+		# A paused redraw preserves the pose. A manual tick supplies its own delta.
+		if replay_paused and delta == 0.0: continue
 		if int(unit.get("kind", 0)) == 1:
 			_present_worker_cargo(entry.root.get_node("SalvageCargo"), unit)
 		if unit.hp <= 0:
@@ -1395,11 +1384,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if _camera_input(event): return
 	if replay_playback:
-		if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_SPACE:
-			if current.tick < replay_ticks and option_error.is_empty():
-				replay_paused = not replay_paused
-				replay_view.pause_animations(self, replay_paused)
-			return
+		if event is InputEventKey and event.pressed and not event.echo and current.tick < replay_ticks and option_error.is_empty():
+			match event.physical_keycode:
+				KEY_SPACE:
+					replay_paused = not replay_paused
+					if replay_paused: replay_view.settle_positions(self)
+					replay_view.pause_animations(self, replay_paused)
+					return
+				KEY_N:
+					if replay_paused: replay_view.step(self)
+					return
 	elif not commands_available(): return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode >= KEY_0 and event.physical_keycode <= KEY_9:
@@ -1694,10 +1688,13 @@ func _order_paths() -> Array[Dictionary]:
 	# Display the goals accepted by the simulation, including per-unit formation
 	# slots. Lines join destinations; they do not describe navigation around terrain.
 	var paths: Array[Dictionary] = []
+	var inspect_goal := replay_playback and replay_paused and selected.size() == 1
 	for unit in current.get("units", []):
 		if unit.id not in selected or unit.player != local_player or unit.hp <= 0: continue
 		var pending: Array = unit.get("order_queue", [])
-		if pending.is_empty(): continue
+		if pending.is_empty():
+			if not inspect_goal or unit.order not in [Action.MOVE, Action.ATTACK]: continue
+			if unit.x == unit.goal_x and unit.z == unit.goal_z: continue
 		var points: Array[Dictionary] = [{"order": unit.order, "x": unit.goal_x, "z": unit.goal_z}]
 		for leg in pending: points.append(leg.duplicate())
 		paths.append({"id": unit.id, "points": points})
