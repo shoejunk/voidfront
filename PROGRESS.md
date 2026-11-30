@@ -19,6 +19,20 @@ also reproduces through independent Debug and Release UDP processes. Both
 players gave four Move orders each. All four walkers repeated a 26-tick
 cycle and none arrived by tick 650.
 
+At an isolated encounter, a walker now gives its neighbor one tick to try
+a replacement detour before replacing its own. The check uses the existing
+retry count and first detour leg. A third nearby body keeps the ordinary
+crowd rules in control. Both walkers reached their original slots at ticks
+276 and 282 on both spawns. In a live two-player lockstep match the four
+walkers arrived at 276, 282, 276 and 282. Both peers confirmed tick 650.
+Protocol 14 now has simulation content ID `7f55682c960edaa4`.
+
+All 11,466 varied two-walker orders finished by tick 900 (previously 10,920).
+At tick 760, 1,402 of 1,440 six-walker formations finished, up from 1,390.
+Extending the comparison to 4,000 raised the total from 1,394 to 1,406.
+Every previously arrived unit in those comparisons retained its slot.
+The 200- and 500-unit opposing-stream crossings retained zero arrivals.
+
 ## 2026-11-29 — camera clearance at map edges
 
 Middle-button dragging, minimap navigation and arrow-key panning can bring

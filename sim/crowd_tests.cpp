@@ -66,6 +66,48 @@ void swap(std::ostream* trace) {
     check(sim.units()[0].x==640 && sim.units()[0].z==2688 &&
           sim.units()[1].x==640 && sim.units()[1].z==2432,"opposing swap permanently locked");
 }
+
+void crossing_detours_at_rank_slots() {
+    // With two walkers these ordinary orders produced a 26-tick cycle.
+    // With four, staggering the middle pair also disrupted a third walker.
+    struct Case { uint32_t count; int pitch,offset; };
+    constexpr std::array<Case,4> cases{{
+        {2,192,0}, // Both detours were replaced on the same tick.
+        {2,191,0}, // The second replacement trailed the first by one tick.
+        {2,141,-16}, // Timing alone disrupted an ordinarily successful pass.
+        {4,144,0}
+    }};
+    for (uint32_t side:{0u,1u}) for (const auto& [count,pitch,offset]:cases) {
+        vf::Sim sim(1,count);
+        const int start_x=side?sim.width()*vf::kScale-640:640;
+        const int goal_x=side?sim.width()*vf::kScale-2304:2304;
+        const auto first=side*count+1;
+        for (uint32_t i=0;i<count;++i) order(sim,i+1,first+i,start_x,2432+128*i);
+        while (sim.tick()<160) step(sim,"crossing_detours",nullptr);
+        for (uint32_t i=0;i<count;++i) {
+            const auto& u=sim.units()[first+i-1];
+            check(u.x==start_x && u.z==2432+128*int(i),"crossing detour setup failed");
+            order(sim,count+i+1,first+i,goal_x,2432+offset+pitch*int(count-1-i));
+        }
+        std::array<bool,4> arrived{};
+        // The one-tick Hold control started at 380. Check the unassisted
+        // pair at that deadline and the four-walker formation at its usual 760.
+        const uint32_t deadline=count==2?380:760;
+        while (sim.tick()<deadline) {
+            step(sim,"crossing_detours",nullptr);
+            for (uint32_t i=0;i<count;++i) {
+                const auto& u=sim.units()[first+i-1];
+                check(u.goal_x==goal_x && u.goal_z==2432+offset+pitch*int(count-1-i) && u.queue.empty(),
+                      "crossing detour changed its assigned slot");
+                const bool settled=u.order==vf::Order::Stop && u.x==u.goal_x && u.z==u.goal_z;
+                check(!arrived[i] || settled,"crossing detour displaced a settled walker");
+                arrived[i]=settled;
+            }
+        }
+        check(std::all_of(arrived.begin(),arrived.begin()+count,[](bool at_slot) { return at_slot; }),
+              "crossing detours failed to reach every slot");
+    }
+}
 void moving_blocker(std::ostream* trace) {
     vf::Sim sim(1,2);
     order(sim,1,1,640,3500);
@@ -332,7 +374,7 @@ void passing_units_at_rank_slots() {
     // into its rank. These four ordinary Move sequences regressed when the
     // search schedule for quiet gaps was applied unchanged in moving traffic.
     struct Case { uint32_t side; std::array<int,6> slots; uint32_t deadline=760; };
-    const std::array<Case,8> cases{{
+    const std::array<Case,10> cases{{
         {0,{0,3,4,5,2,1}}, {0,{4,5,1,0,3,2}},
         {1,{4,0,1,5,3,2}}, {1,{4,3,5,1,0,2}},
         // Three walkers used to wait forever. The old recordings needed a
@@ -342,7 +384,9 @@ void passing_units_at_rank_slots() {
         {0,{3,1,4,5,2,0},380},
         // Identical 32-unit displacements made two unfinished walkers
         // repeat an 84-tick cycle throughout a 4,000-tick replay.
-        {0,{2,0,3,5,4,1},760}
+        {0,{2,0,3,5,4,1},760},
+        // Delaying two blocked walkers while a third approached lost three slots.
+        {0,{3,2,4,5,0,1}}, {1,{3,2,4,5,0,1}}
     }};
     for (const auto& c:cases) {
         vf::Sim sim(1,6);
@@ -444,6 +488,7 @@ int main(int argc,char** argv) {
     run("stationary_blocker",[&] { stationary("stationary_blocker",2,out); });
     run("stationary_chain",[&] { stationary("stationary_chain",6,out); });
     run("opposing_swap",[&] { swap(out); });
+    run("crossing_detours_at_rank_slots",crossing_detours_at_rank_slots);
     run("moving_blocker",[&] { moving_blocker(out); });
     run("detour_stop_retarget",[&] { stop_and_retarget(out); });
     run("occupied_goal",[&] { occupied_goal(out); });

@@ -90,6 +90,7 @@ bool holds_position(const Unit& unit) {
 
 constexpr int detour_lookahead=4*kScale, detour_margin=kScale;
 constexpr size_t group_search_budget=8;
+constexpr uint16_t detour_retry_ticks=8;
 constexpr uint8_t yield_after=kTicksPerSecond;
 
 void append_yield_steps(nav::Point here,nav::Point peer_start,nav::Point peer_end,
@@ -149,9 +150,41 @@ bool wait_for_passing_units(const Unit& mover,uint32_t tick,size_t roster_size) 
     // neighbors pass for one ordinary two-tick retry when its phase is closed.
     // A mover with a stale maneuver makes its first request after eight blocks.
     if (mover.blocked_ticks==3) return true;
-    if (mover.blocked_ticks!=(mover.detour.empty()?2:8)) return false;
+    if (mover.blocked_ticks!=(mover.detour.empty()?2:detour_retry_ticks)) return false;
     const auto first=(uint64_t(tick/2)*group_search_budget)%roster_size;
     return (mover.id-1+roster_size-first)%roster_size>=group_search_budget;
+}
+
+bool wait_for_pair_detour(const Unit& mover,const Unit& obstacle,const std::vector<nav::Point>& prior_detour,
+                          const SpatialIndex& spatial,const std::vector<nav::Point>& tick_start,
+                          std::vector<uint32_t>& nearby) {
+    if (mover.blocked_ticks!=detour_retry_ticks || mover.player!=obstacle.player ||
+        mover.order!=Order::Move || obstacle.order!=Order::Move ||
+        mover.detour.empty() || obstacle.detour.empty()) return false;
+
+    const auto new_leg=obstacle.detour.front();
+    if (obstacle.id<mover.id) {
+        // Already processed this tick. Its ordinary step was blocked and it
+        // installed a different first leg while this mover was still waiting.
+        if (prior_detour.empty() || prior_detour.front()==new_leg) return false;
+    } else {
+        // Yet to take its turn. After a replacement on the preceding tick,
+        // next still names the blocked leg and the retry counter is reset.
+        if (obstacle.move_wait<detour_retry_ticks || obstacle.blocked_ticks!=0 ||
+            nav::Point{obstacle.next_x,obstacle.next_z}==new_leg) return false;
+    }
+
+    // A third body can be entering either detour, even if it waited on the
+    // last step. Include the next adjacent footprint and a step by each mover.
+    constexpr int reach=4*unit_radius+2*movement_speed;
+    const nav::Rect region{std::min(mover.x,obstacle.x)-reach,std::min(mover.z,obstacle.z)-reach,
+                           std::max(mover.x,obstacle.x)+reach,std::max(mover.z,obstacle.z)+reach};
+    spatial.query(region,nearby);
+    return std::none_of(nearby.begin(),nearby.end(),[&](uint32_t id) {
+        const auto p=tick_start[id-1];
+        return id!=mover.id && id!=obstacle.id &&
+            p.x>=region.min_x && p.x<=region.max_x && p.z>=region.min_z && p.z<=region.max_z;
+    });
 }
 
 void install_detour(Unit& mover,std::vector<nav::Point> route) {
@@ -560,7 +593,11 @@ void Sim::step() {
             if (occupied_goal && holds_position(obstacle)) {
                 if (!u.detour.empty()) u.route_goal={-1,-1};
                 u.detour.clear(); u.blocked_ticks=0;
-            } else if (u.detour.empty() || u.blocked_ticks>=8) {
+            } else if (u.detour.empty() || u.blocked_ticks>=detour_retry_ticks) {
+                // In an isolated crossing, simultaneous detour replacements can
+                // keep selecting the same side and oscillate indefinitely.
+                if (wait_for_pair_detour(u,obstacle,attempted_detours[blocker-1],spatial,tick_start,local))
+                    continue;
                 const auto box=occupied(obstacle,16);
                 const std::array<nav::Point,4> corners{{{box.min_x,box.min_z},{box.max_x,box.min_z},
                     {box.max_x,box.max_z},{box.min_x,box.max_z}}};
