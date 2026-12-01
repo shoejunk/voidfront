@@ -50,6 +50,12 @@ The writer now keeps the last whole turn at both VFR limits. Independent
 two-process trials matched the exact 99,999-command prefix at tick 3,127
 and the 67,106,592-byte prefix at tick 2,038.
 
+A second hit during a walker's ongoing hit animation now restarts that
+clip. An undamaged tick continues the existing clip. A shot on a damage
+tick retains attack priority. The frozen Windows package passed the new
+620-tick step test, including 21 repeated hits that previously kept the
+old pose. A separate combat recording reproduced the correction on 23 hits.
+
 ## 2026-11-29 21:03 America/Los_Angeles — two-walker detour cycle
 
 Clean `dev` at `9341127` includes rally orders and the camera clearance changes.

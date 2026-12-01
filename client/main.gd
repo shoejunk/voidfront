@@ -987,14 +987,17 @@ func _apply_team(node: Node, color: Color) -> void:
 				node.set_surface_override_material(surface, team_material_cache[key])
 	for child in node.get_children(): _apply_team(child, color)
 
-func _play(entry: Dictionary, desired: String) -> void:
+func _play(entry: Dictionary, desired: String, restart := false) -> void:
 	var animation: AnimationPlayer = entry.animation
-	if not animation or entry.clip == desired: return
+	if not animation or (entry.clip == desired and not restart): return
 	for clip in animation.get_animation_list():
 		if clip.to_lower().ends_with(desired):
 			var resource := animation.get_animation(clip)
 			resource.loop_mode = Animation.LOOP_LINEAR if desired in ["idle", "walk"] else Animation.LOOP_NONE
-			animation.play(clip, 0.12)
+			if restart and animation.current_animation == clip:
+				animation.seek(0.0, true)
+			else:
+				animation.play(clip, 0.12)
 			entry.clip = desired
 			if desired not in observed_clips: observed_clips.append(desired)
 			return
@@ -1223,14 +1226,12 @@ func _present(alpha: float, delta: float) -> void:
 			entry.root.rotation.y = lerp_angle(entry.root.rotation.y, atan2(-direction.x, -direction.z), minf(delta * 12, 1))
 		if unit.cooldown > entry.cooldown and has_attack_target and entry.root.visible:
 			_beam(entry.root.position, attack_target, unit.player)
-			entry.clip = ""
-			_play(entry, "attack")
+			_play(entry, "attack", true)
 			entry.flash = 0.25
 			if match_smoke and match_fixture and int(unit.get("target_structure", 0)) != 0:
 				match_fixture.record_structure_attack(unit, entry.clip)
 		elif unit.hp < entry.hp:
-			entry.clip = ""
-			_play(entry, "hit")
+			_play(entry, "hit", true)
 			entry.flash = 0.15
 		elif entry.flash <= 0:
 			_play(entry, "walk" if unit.moving else "idle")

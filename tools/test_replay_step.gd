@@ -32,6 +32,56 @@ func click_actor(game, id: int) -> void:
 		event.pressed = pressed
 		root.push_input(event, true)
 
+func check_combat_reactions(live: RefCounted) -> void:
+	live.reset_scale(42, 6, true)
+	var army := PackedInt32Array()
+	var destination: Dictionary = live.snapshot().units[-1]
+	for unit in live.snapshot().units:
+		if unit.player == 0: army.append(unit.id)
+	check(live.issue(2, army, destination.x, destination.z), "record combat approach")
+	for tick in 620: live.advance()
+	var bytes: PackedByteArray = live.replay_bytes()
+	var recording := FileAccess.create_temp(FileAccess.READ_WRITE, "voidfront-hit", "vfr")
+	if bytes.is_empty() or not recording or not recording.store_buffer(bytes):
+		failures.append("record combat reactions")
+		return
+	recording.flush()
+	key(KEY_P)
+	var picker: FileDialog = current_scene.replay_picker
+	picker.hide()
+	picker.file_selected.emit(recording.get_path_absolute())
+	await scene_changed
+	var game = current_scene
+	key(KEY_SPACE)
+	var prior_hits := {}
+	var repeated_hits := 0
+	var shot_while_hit := 0
+	for tick in 620:
+		var previous_units: Array = game.current.units
+		key(KEY_N)
+		for index in previous_units.size():
+			var old: Dictionary = previous_units[index]
+			var unit: Dictionary = game.current.units[index]
+			var actor: Dictionary = game.actors[unit.id]
+			if unit.hp <= 0: continue
+			if unit.hp < old.hp:
+				if unit.cooldown > old.cooldown:
+					shot_while_hit += 1
+					check(actor.clip == "attack", "shot takes priority over damage")
+				elif prior_hits.has(unit.id):
+					repeated_hits += 1
+					check(actor.clip == "hit" and is_zero_approx(actor.animation.current_animation_position),
+						"new damage restarts the hit pose at tick %d" % game.current.tick)
+					if repeated_hits == 1:
+						for idle_frame in 3: await process_frame
+						check(is_zero_approx(actor.animation.current_animation_position), "repeated hit stays paused")
+			elif actor.clip == "hit" and prior_hits.has(unit.id):
+				check(is_equal_approx(actor.animation.current_animation_position, prior_hits[unit.id] + game.STEP),
+					"undamaged tick continues the hit clip")
+			if actor.clip == "hit": prior_hits[unit.id] = actor.animation.current_animation_position
+			else: prior_hits.erase(unit.id)
+	check(repeated_hits > 0 and shot_while_hit > 0, "combat includes consecutive hits and shots under fire")
+
 func run() -> void:
 	var live: RefCounted = ClassDB.instantiate("VoidfrontBridge")
 	live.reset_scale(42, 2, false)
@@ -126,5 +176,6 @@ func run() -> void:
 	key(KEY_ESCAPE)
 	await scene_changed
 	check(current_scene.setup_open, "return to setup")
+	await check_combat_reactions(live)
 	print("REPLAY STEP ", "passed" if failures.is_empty() else str(failures))
 	quit(0 if failures.is_empty() else 1)
