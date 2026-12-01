@@ -101,6 +101,11 @@ func run() -> void:
 			and positions_match(game), "stepped snapshot %d" % next_tick)
 		var paths: Array = game._order_paths()
 		var walker: Dictionary = game.current.units[0]
+		if next_tick == 7:
+			check(animation.current_animation.ends_with("idle") and is_zero_approx(animation.current_animation_position),
+				"Hold starts the idle clip at its first pose")
+		elif next_tick == 8:
+			check(is_equal_approx(animation.current_animation_position, game.STEP), "existing idle clip advances one tick")
 		if next_tick in [7, 15, 32]:
 			check(paths.is_empty(), "Hold, Stop or arrival at %d" % next_tick)
 		elif next_tick in [9, 12]:

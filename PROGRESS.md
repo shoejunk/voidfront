@@ -22,6 +22,13 @@ circling. All six reached their original slots on the revised build.
 Content `8f67fc3a9eabbdfa` passed the full MSVC Debug and Release builds,
 12 CTests per configuration and the 2,000-tick cross-build replay checks.
 
+Paused replay stepping now starts a newly triggered animation on its first
+pose. The earlier ordering had already advanced the new clip by 50 ms.
+Godot showed idle at 0 ms on the Hold tick and at 50 ms one tick later.
+All 620 combat snapshots matched native playback, including eight deaths.
+The control and corrected rendered frames are in
+`artifacts/trio-client-2026-11-30/stance-steps.png`.
+
 ## 2026-11-29 21:03 America/Los_Angeles — two-walker detour cycle
 
 Clean `dev` at `9341127` includes rally orders and the camera clearance changes.

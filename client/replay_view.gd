@@ -70,14 +70,15 @@ func advance_tick(game) -> bool:
 
 func step(game) -> void:
 	if not advance_tick(game): return
-	# Age existing beams before presenting any new attack on this tick.
+	# The elapsed interval belongs to the old poses and beams. Clips and
+	# effects triggered by this snapshot start at its tick boundary.
 	for lifetime: Tween in effects.values():
 		if lifetime.is_valid(): lifetime.custom_step(game.STEP)
-	settle_positions(game, game.STEP)
 	for actor in game.actors.values():
 		if actor.animation:
 			actor.animation.speed_scale = 1.0
 			actor.animation.advance(game.STEP)
+	settle_positions(game, game.STEP)
 	pause_animations(game, true)
 	if game.current.tick == game.replay_ticks: finish.call_deferred(game)
 
