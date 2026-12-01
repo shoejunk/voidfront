@@ -70,14 +70,15 @@ void swap(std::ostream* trace) {
 void crossing_detours_at_rank_slots() {
     // With two walkers these ordinary orders produced a 26-tick cycle.
     // With four, staggering the middle pair also disrupted a third walker.
-    struct Case { uint32_t count; int pitch,offset; };
-    constexpr std::array<Case,4> cases{{
-        {2,192,0}, // Both detours were replaced on the same tick.
-        {2,191,0}, // The second replacement trailed the first by one tick.
-        {2,141,-16}, // Timing alone disrupted an ordinarily successful pass.
-        {4,144,0}
+    struct Case { uint32_t count; int pitch,offset; std::array<int,4> slots; };
+    constexpr std::array<Case,5> cases{{
+        {2,192,0,{1,0}}, // Both detours were replaced on the same tick.
+        {2,191,0,{1,0}}, // The second replacement trailed the first by one tick.
+        {2,141,-16,{1,0}}, // Timing alone disrupted an ordinarily successful pass.
+        {4,144,0,{3,2,1,0}},
+        {3,129,0,{0,2,1}} // The last walker orbited a two-coordinate-wide opening.
     }};
-    for (uint32_t side:{0u,1u}) for (const auto& [count,pitch,offset]:cases) {
+    for (uint32_t side:{0u,1u}) for (const auto& [count,pitch,offset,slots]:cases) {
         vf::Sim sim(1,count);
         const int start_x=side?sim.width()*vf::kScale-640:640;
         const int goal_x=side?sim.width()*vf::kScale-2304:2304;
@@ -87,17 +88,16 @@ void crossing_detours_at_rank_slots() {
         for (uint32_t i=0;i<count;++i) {
             const auto& u=sim.units()[first+i-1];
             check(u.x==start_x && u.z==2432+128*int(i),"crossing detour setup failed");
-            order(sim,count+i+1,first+i,goal_x,2432+offset+pitch*int(count-1-i));
+            order(sim,count+i+1,first+i,goal_x,2432+offset+pitch*slots[i]);
         }
         std::array<bool,4> arrived{};
-        // The one-tick Hold control started at 380. Check the unassisted
-        // pair at that deadline and the four-walker formation at its usual 760.
-        const uint32_t deadline=count==2?380:760;
+        // The assisted pair and trio controls both issued orders at tick 380.
+        const uint32_t deadline=count==4?760:380;
         while (sim.tick()<deadline) {
             step(sim,"crossing_detours",nullptr);
             for (uint32_t i=0;i<count;++i) {
                 const auto& u=sim.units()[first+i-1];
-                check(u.goal_x==goal_x && u.goal_z==2432+offset+pitch*int(count-1-i) && u.queue.empty(),
+                check(u.goal_x==goal_x && u.goal_z==2432+offset+pitch*slots[i] && u.queue.empty(),
                       "crossing detour changed its assigned slot");
                 const bool settled=u.order==vf::Order::Stop && u.x==u.goal_x && u.z==u.goal_z;
                 check(!arrived[i] || settled,"crossing detour displaced a settled walker");

@@ -1,5 +1,27 @@
 # Voidfront progress
 
+## 2026-11-30 21:05 America/Los_Angeles — narrow formation slots
+
+Resumed `dev` at `76e6443` after the November 29 task ended at its usage
+limit. Its two-walker routing change was already on the remote. The checkout
+held four additional three-walker recordings and a paused-animation fix.
+On both spawns two walkers settle 258 fixed units apart. The third circles
+through tick 2,000. A manually ordered waypoint brings it into the same slot
+at tick 391. This run will test a bounded routing change against ordinary
+formations, finish the recorded-animation check, and exercise the movement
+orders through the stock Windows UDP peer executables.
+
+The stationary-neighbor search previously stopped at a center spacing of
+256. Its padded corner route missed a reachable gap two fixed units wider.
+When the assigned goal is inside such a gap, the simulation now includes
+both holders in its bounded visibility search. The unassisted walkers
+settled at ticks 212, 233 and 254 on each spawn and stayed there through
+2,000. Frozen baseline and revised UDP sessions independently confirmed
+512 ticks with six local orders per player. The baseline left two units
+circling. All six reached their original slots on the revised build.
+Content `8f67fc3a9eabbdfa` passed the full MSVC Debug and Release builds,
+12 CTests per configuration and the 2,000-tick cross-build replay checks.
+
 ## 2026-11-29 21:03 America/Los_Angeles — two-walker detour cycle
 
 Clean `dev` at `9341127` includes rally orders and the camera clearance changes.

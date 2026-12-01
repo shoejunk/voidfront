@@ -89,6 +89,7 @@ bool holds_position(const Unit& unit) {
 }
 
 constexpr int detour_lookahead=4*kScale, detour_margin=kScale;
+constexpr int detour_padding=16;
 constexpr size_t group_search_budget=8;
 constexpr uint16_t detour_retry_ticks=8;
 constexpr uint8_t yield_after=kTicksPerSecond;
@@ -115,7 +116,7 @@ void append_yield_steps(nav::Point here,nav::Point peer_start,nav::Point peer_en
 
 std::vector<nav::Rect> stationary_group(const SpatialIndex& spatial,
         const std::vector<Unit>& units,const std::vector<nav::Point>& tick_start,
-        const Unit& mover,const Unit& obstacle,bool replacing_maneuver,bool& has_traffic) {
+        const Unit& mover,const Unit& obstacle,nav::Point goal,bool replacing_maneuver,bool& has_traffic) {
     std::vector<uint32_t> nearby;
     // Include the entire spatial buckets touching the planning window. Keep
     // an existing maneuver when another unit can change the local geometry.
@@ -129,15 +130,26 @@ std::vector<nav::Rect> stationary_group(const SpatialIndex& spatial,
             break;
         }
     }
-    // Forbidden center rectangles meet when two held centers are four radii
-    // apart. Include the neighbors of the first obstruction in stable ID order.
-    constexpr int reach=4*unit_radius, clearance=2*unit_radius;
+    // Exact forbidden rectangles touch at four radii. A slightly wider gap
+    // can contain the assigned goal while both padded corner routes miss it.
+    constexpr int clearance=2*unit_radius, touching=2*clearance;
+    constexpr int reach=touching+2*detour_padding;
+    const auto in_gap=[](int coord,int a,int b) {
+        return std::min(a,b)+clearance<=coord && coord<=std::max(a,b)-clearance;
+    };
+    const auto beside_both=[](int coord,int a,int b) {
+        return std::max(std::abs(coord-a),std::abs(coord-b))<=clearance;
+    };
     spatial.query({obstacle.x-reach,obstacle.z-reach,obstacle.x+reach,obstacle.z+reach},nearby);
     std::vector<nav::Rect> blockers;
     for (const auto id:nearby) {
         const auto& other=units[id-1];
-        if (id==mover.id || !holds_position(other) || nav::Point{other.x,other.z}!=tick_start[id-1] ||
-            std::max(std::abs(other.x-obstacle.x),std::abs(other.z-obstacle.z))>reach) continue;
+        if (id==mover.id || !holds_position(other) || nav::Point{other.x,other.z}!=tick_start[id-1]) continue;
+        const int distance=std::max(std::abs(other.x-obstacle.x),std::abs(other.z-obstacle.z));
+        if (distance>reach) continue;
+        if (distance>touching &&
+            !(in_gap(goal.x,obstacle.x,other.x) && beside_both(goal.z,obstacle.z,other.z)) &&
+            !(in_gap(goal.z,obstacle.z,other.z) && beside_both(goal.x,obstacle.x,other.x))) continue;
         blockers.push_back({other.x-clearance,other.z-clearance,other.x+clearance,other.z+clearance});
         if (blockers.size()>8) return {};
     }
@@ -598,7 +610,7 @@ void Sim::step() {
                 // keep selecting the same side and oscillate indefinitely.
                 if (wait_for_pair_detour(u,obstacle,attempted_detours[blocker-1],spatial,tick_start,local))
                     continue;
-                const auto box=occupied(obstacle,16);
+                const auto box=occupied(obstacle,detour_padding);
                 const std::array<nav::Point,4> corners{{{box.min_x,box.min_z},{box.max_x,box.min_z},
                     {box.max_x,box.max_z},{box.min_x,box.max_z}}};
                 const auto clear=[&](nav::Point a,nav::Point b) {
@@ -637,7 +649,7 @@ void Sim::step() {
                 if (holds_position(obstacle) &&
                     (best.empty() || !nav::segment_clear(best.back(),destination,exact))) {
                     bool has_traffic=false;
-                    auto blockers=stationary_group(spatial,units_,tick_start,u,obstacle,!best.empty(),has_traffic);
+                    auto blockers=stationary_group(spatial,units_,tick_start,u,obstacle,goal,!best.empty(),has_traffic);
                     if (!blockers.empty()) {
                         if (has_traffic && wait_for_passing_units(u,tick_,units_.size())) {
                             if (!u.detour.empty()) {
