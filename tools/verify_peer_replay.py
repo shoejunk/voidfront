@@ -30,6 +30,39 @@ def split_recording(raw):
     return raw[:header_size], blocks
 
 
+def exchange_inputs(build, inputs, out, delay, ticks):
+    """Run two loopback peers and retain each exit status and evidence files."""
+    with ExitStack() as reservations:
+        sockets = [reservations.enter_context(socket.socket(socket.AF_INET, socket.SOCK_DGRAM)) for _ in inputs]
+        for sock in sockets:
+            sock.bind(("127.0.0.1", 0))
+        ports = [sock.getsockname()[1] for sock in sockets]
+    session = str(secrets.randbits(63) + 1)
+    peers = []
+    with ExitStack() as logs:
+        try:
+            for side, cfg in enumerate(("Debug", "Release")):
+                allowed()
+                prefix = out / f"peer{side}"
+                args = [build / cfg / "voidfront_peer.exe", "--player", str(side),
+                        "--input-replay", inputs[side], "--input-delay-ticks", str(delay),
+                        "--port", str(ports[side]), "--remote-port", str(ports[1-side]),
+                        "--session", session, "--timeout-ms", "2000", "--report", prefix.with_suffix(".json"),
+                        "--trace", prefix.with_suffix(".trace"), "--record", prefix.with_suffix(".vfr")]
+                log = logs.enter_context(prefix.with_suffix(".log").open("w"))
+                peers.append(subprocess.Popen(args, stdout=log, stderr=subprocess.STDOUT, creationflags=HIDDEN))
+            for proc in peers:
+                proc.wait(timeout=ticks / 10 + 30)
+        finally:
+            for proc in peers:
+                if proc.poll() is None:
+                    proc.kill()
+                proc.wait()
+
+    require(peers[0].pid != peers[1].pid, "peers must be separate processes")
+    return peers, ports
+
+
 def run(source, build, out, delay):
     allowed()
     out.mkdir(parents=True, exist_ok=False)
@@ -60,34 +93,8 @@ def run(source, build, out, delay):
     guest = [block for owner, block in blocks if owner == 1]
     guest_input = out / "guest-input.vfr"
     guest_input.write_bytes(header[:20] + struct.pack("<I", len(guest)) + header[24:] + b"".join(guest))
-    with ExitStack() as reservations:
-        sockets = [reservations.enter_context(socket.socket(socket.AF_INET, socket.SOCK_DGRAM)) for _ in configs]
-        for sock in sockets:
-            sock.bind(("127.0.0.1", 0))
-        ports = [sock.getsockname()[1] for sock in sockets]
-    session = str(secrets.randbits(63) + 1)
-    peers = []
-    with ExitStack() as logs:
-        try:
-            for side, cfg in enumerate(configs):
-                allowed()
-                prefix = out / f"peer{side}"
-                args = [build / cfg / "voidfront_peer.exe", "--player", str(side),
-                        "--input-replay", (source, guest_input)[side], "--input-delay-ticks", str(delay),
-                        "--port", str(ports[side]), "--remote-port", str(ports[1-side]),
-                        "--session", session, "--timeout-ms", "2000", "--report", prefix.with_suffix(".json"),
-                        "--trace", prefix.with_suffix(".trace"), "--record", prefix.with_suffix(".vfr")]
-                log = logs.enter_context(prefix.with_suffix(".log").open("w"))
-                peers.append(subprocess.Popen(args, stdout=log, stderr=subprocess.STDOUT, creationflags=HIDDEN))
-            for proc in peers:
-                require(proc.wait(timeout=ticks / 10 + 30) == 0, "peer failed; see peer logs")
-        finally:
-            for proc in peers:
-                if proc.poll() is None:
-                    proc.kill()
-                proc.wait()
-
-    require(peers[0].pid != peers[1].pid, "peers must be separate processes")
+    peers, ports = exchange_inputs(build, (source, guest_input), out, delay, ticks)
+    require(all(proc.returncode == 0 for proc in peers), "peer failed; see peer logs")
     for side in range(2):
         prefix = out / f"peer{side}"
         record = prefix.with_suffix(".vfr")

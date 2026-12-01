@@ -26,6 +26,10 @@ If a combined turn would cross either limit, the peer ends the session
 and finalizes the archive and hash trace at the last whole turn that fit.
 The error gives that tick. The report also counts the turn the simulation
 had already executed when its recording filled.
+Run `python tools/verify_peer_record_limit.py --out artifacts/peer-record-limits`
+to exercise both limits with the Debug and Release peers. Each source stays
+within the input limits. The check reconstructs the last complete turn from
+both senders' original inputs and replays each resulting archive.
 
 Build/test from the repository root with `./tools/verify.ps1 -Network`, or run
 `python tools/verify_network.py` after building both configurations. Evidence is
