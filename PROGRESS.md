@@ -56,6 +56,15 @@ tick retains attack priority. The frozen Windows package passed the new
 620-tick step test, including 21 repeated hits that previously kept the
 old pose. A separate combat recording reproduced the correction on 23 hits.
 
+The full contested fixture exposed an older placement failure. It tested
+a site on a tile boundary, then clicked one fixed unit into the neighboring
+tile. The host's authoritative Build at tick 3,290 returned InvalidPlacement.
+The fixture now aims at the center of the cell it validates. In a funded
+801-tick two-client trial both players built their Foundries and paid
+100 salvage using ordinary B and mouse inputs. Both native readers
+reproduced the positions. In the full rerun of the failed scenario,
+the host created its Foundry at 3,293.
+
 ## 2026-11-29 21:03 America/Los_Angeles — two-walker detour cycle
 
 Clean `dev` at `9341127` includes rally orders and the camera clearance changes.

@@ -245,7 +245,9 @@ func exercise() -> bool:
 	for radius in range(3, 9):
 		for dz in range(-radius, radius + 1):
 			for dx in [-radius, radius]:
-				var candidate := Vector3(anchor.x / 256.0 + dx + 0.5, 0, anchor.z / 256.0 + dz + 0.5)
+				# Anchors are centered in their cells. Click another cell center so
+				# the camera round trip stays in the cell validated by can_build.
+				var candidate := Vector3(anchor.x / 256.0 + dx, 0, anchor.z / 256.0 + dz)
 				if not valid and game.bridge.can_build(int(candidate.x * 256), int(candidate.z * 256)):
 					site = candidate
 					valid = true
