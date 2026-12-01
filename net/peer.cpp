@@ -4,6 +4,7 @@
 #include <windows.h>
 #include <mmsystem.h>
 #include "session.hpp"
+#include "replay.hpp"
 #include <algorithm>
 #include <array>
 #include <chrono>
@@ -18,6 +19,7 @@
 #include <span>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -25,7 +27,8 @@ using Clock = std::chrono::steady_clock;
 constexpr uint32_t kVerificationLag=vf::net::kVerificationLag;
 using Stats = vf::net::SessionStats;
 struct Options : vf::net::SessionOptions {
-    std::string trace, record, report;
+    std::string trace, record, report, input_replay;
+    std::vector<vf::Command> local_commands;
 };
 uint64_t number(const char* raw) {
     const std::string s(raw);
@@ -72,11 +75,42 @@ Options parse(int argc,char** argv) {
         else if(key=="--trace") o.trace=val;
         else if(key=="--record") o.record=val;
         else if(key=="--report") o.report=val;
+        else if(key=="--input-replay") {
+            if (!*val) throw std::invalid_argument("missing input replay path");
+            o.input_replay=val;
+        }
         else throw std::invalid_argument("unknown option "+key);
     }
-    vf::net::validate_session_options(o);
     if(aliases(o.trace,o.record) || aliases(o.trace,o.report) || aliases(o.record,o.report))
         throw std::invalid_argument("trace, record and report paths must differ");
+    if (!o.input_replay.empty()) {
+        for (const auto* option : {"--map", "--seed", "--units-per-team", "--ticks"}) {
+            if (std::find(seen.begin(), seen.end(), option) != seen.end())
+                throw std::invalid_argument(std::string(option) + " is supplied by --input-replay");
+        }
+        if (aliases(o.input_replay,o.trace) || aliases(o.input_replay,o.record) || aliases(o.input_replay,o.report))
+            throw std::invalid_argument("input replay and output paths must differ");
+        auto replay = vf::replay::load_replay(o.input_replay);
+        if (replay.map != vf::Map::Foundry && replay.map != vf::Map::Economy)
+            throw std::invalid_argument("input replay map is unavailable in network sessions");
+        o.seed = replay.seed;
+        o.map = static_cast<uint32_t>(replay.map);
+        o.count = replay.count;
+        o.ticks = replay.ticks;
+        size_t turn_size = 0;
+        for (auto& command : replay.commands) {
+            if (command.player != o.player) continue;
+            if (command.tick < o.input_delay)
+                throw std::invalid_argument("local replay command falls in initial empty input-delay frames");
+            if (o.local_commands.empty() || o.local_commands.back().tick != command.tick) turn_size = 0;
+            if (++turn_size > vf::kMaxFrameCommands)
+                throw std::invalid_argument("too many local replay commands in one network frame");
+            if (!o.local_commands.empty() && command.sequence <= o.local_commands.back().sequence)
+                throw std::invalid_argument("local replay command sequences must increase");
+            o.local_commands.push_back(std::move(command));
+        }
+    }
+    vf::net::validate_session_options(o);
     if(o.map==2) o.count=3;
     return o;
 }
@@ -161,9 +195,21 @@ void report(const Options& o,const Stats& s,const std::string& status,const std:
 }
 void run(const Options& o,Stats& stats) {
     TimerResolution timer_resolution;
-    vf::net::Session session(o,vf::make_ai_commands);
+    vf::net::CommandProvider input = vf::make_ai_commands;
+    if (!o.input_replay.empty()) {
+        input = [&o, index = size_t{0}](const vf::Sim& sim, uint8_t, uint32_t& sequence) mutable {
+            std::vector<vf::Command> commands;
+            const auto execution_tick = sim.tick() + o.input_delay;
+            while (index < o.local_commands.size() && o.local_commands[index].tick == execution_tick) {
+                commands.push_back(o.local_commands[index++]);
+                sequence = commands.back().sequence;
+            }
+            return commands;
+        };
+    }
+    vf::net::Session session(o,std::move(input));
     stats=session.stats();
-    uint32_t recorded=0;
+    uint32_t recorded=0, recorded_ticks=0;
     size_t record_bytes=32;
     std::ofstream trace,record;
     if(!o.trace.empty()) { trace.open(o.trace); if(!trace) throw std::runtime_error("trace open failed"); }
@@ -175,7 +221,7 @@ void run(const Options& o,Stats& stats) {
         if(o.map!=0) { stream_u32(record,o.map); record_bytes=36; }
     }
     const auto finish_files=[&]() {
-        if(record.is_open()) { record.seekp(16); stream_u32(record,session.sim().tick()); stream_u32(record,recorded); }
+        if(record.is_open()) { record.seekp(16); stream_u32(record,recorded_ticks); stream_u32(record,recorded); }
         close_checked(record,"record"); close_checked(trace,"trace");
     };
     try {
@@ -184,15 +230,31 @@ void run(const Options& o,Stats& stats) {
             // Capture errors too: a checksum failure can follow this poll's
             // successfully executed tick, whose applied prefix must be saved.
             if(result.advanced) {
-                for(const auto& frame:*session.applied_frames()) for(const auto& command:frame.commands) {
-                    if(record.is_open()) {
-                        const auto b=vf::serialize_command(command);
-                        if(recorded==100000 || record_bytes+4+b.size()>64*1024*1024) throw std::runtime_error("record exceeds VFR bounds");
-                        stream_u32(record,static_cast<uint32_t>(b.size())); record.write(reinterpret_cast<const char*>(b.data()),static_cast<std::streamsize>(b.size()));
-                        ++recorded; record_bytes+=4+b.size();
+                if (record.is_open()) {
+                    // One applied turn is indivisible. A prefix with half a
+                    // turn's inputs can replay successfully to a different state.
+                    std::vector<std::vector<uint8_t>> turn;
+                    size_t turn_bytes = 0;
+                    for (const auto& frame : *session.applied_frames()) {
+                        for (const auto& command : frame.commands) {
+                            turn.push_back(vf::serialize_command(command));
+                            turn_bytes += 4 + turn.back().size();
+                        }
                     }
+                    if (turn.size() > vf::replay::max_frames - recorded ||
+                        turn_bytes > vf::replay::max_replay_bytes - record_bytes) {
+                        throw std::runtime_error("record exceeds VFR bounds; archive and trace end at tick " +
+                                                 std::to_string(recorded_ticks));
+                    }
+                    for (const auto& bytes : turn) {
+                        stream_u32(record,static_cast<uint32_t>(bytes.size()));
+                        record.write(reinterpret_cast<const char*>(bytes.data()),static_cast<std::streamsize>(bytes.size()));
+                    }
+                    if (!record) throw std::runtime_error("record write failed");
+                    recorded += static_cast<uint32_t>(turn.size());
+                    record_bytes += turn_bytes;
+                    recorded_ticks = session.sim().tick();
                 }
-                if(record.is_open() && !record) throw std::runtime_error("record write failed");
                 if(trace.is_open()) { trace<<session.stats().tick<<' '<<session.stats().hash<<'\n'; if(!trace) throw std::runtime_error("trace write failed"); }
             }
             if(result.status==vf::net::SessionStatus::Error) throw std::runtime_error(session.error());

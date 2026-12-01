@@ -1,9 +1,31 @@
 # Lockstep transport milestone
 
-`voidfront_peer.exe` is a Windows loopback UDP evidence harness. Two separate
-processes each generate only their own player's skirmish AI inputs. They exchange
-scheduled tick frames, validate separately tagged executed-state hashes, and advance the same
-standalone simulation. Godot client networking is not connected yet.
+`voidfront_peer.exe` is a Windows loopback UDP evidence harness. Each process
+supplies its own player's inputs. The peers exchange scheduled turn frames,
+verify the hash of each executed tick and advance the standalone simulation.
+The default provider generates AI commands.
+
+Pass `--input-replay path.vfr` to supply the local player's recorded commands
+at their original execution ticks. The peer takes the map, seed, unit count
+and tick limit from the file. Both players can use the same recording, or
+each can supply its own side of the match. Remote orders arrive over UDP.
+A side with zero recorded orders sends empty frames. Live session rules
+apply, including empty startup frames, at most 16 commands per player per
+turn, and an immediate finish at an economy victory. The supported maps are
+Foundry and Economy. Economy starts with three workers per player.
+
+To rerun a network recording with the Debug and Release peers and compare
+every applied command and confirmed tick with both standalone readers, run
+`python tools/verify_peer_replay.py match.vfr --out artifacts/peer-playback`.
+Pass the original `--input-delay-ticks` if its opening orders precede the
+default two-tick delay. The verifier gives the guest a file containing only
+the guest's commands and checks both resulting archives.
+
+An archive can hold 100,000 commands and 64 MiB including its header.
+If a combined turn would cross either limit, the peer ends the session
+and finalizes the archive and hash trace at the last whole turn that fit.
+The error gives that tick. The report also counts the turn the simulation
+had already executed when its recording filled.
 
 Build/test from the repository root with `./tools/verify.ps1 -Network`, or run
 `python tools/verify_network.py` after building both configurations. Evidence is

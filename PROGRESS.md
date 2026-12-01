@@ -40,6 +40,16 @@ Debug and Release CTests. Across twenty independently checked recordings,
 both native readers agreed on every one of 24,034 tick hashes and on
 592 full or prefix endpoints.
 
+The native UDP peer can take each player's local orders from a recording.
+Two stock Windows processes confirmed the six-walker and twelve-walker
+scenarios through 512 ticks. Each guest read only its own side of the
+recording. The full traces and both resulting archives matched independent
+native playback. Under recording pressure, the former writer could save
+part of a turn and leave a valid-looking replay with the wrong final state.
+The writer now keeps the last whole turn at both VFR limits. Independent
+two-process trials matched the exact 99,999-command prefix at tick 3,127
+and the 67,106,592-byte prefix at tick 2,038.
+
 ## 2026-11-29 21:03 America/Los_Angeles — two-walker detour cycle
 
 Clean `dev` at `9341127` includes rally orders and the camera clearance changes.
