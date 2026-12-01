@@ -1,152 +1,290 @@
 {
-  "run": "2026-11-28-formation-yield-and-replay-viewer",
-  "checkpoint_utc": "2026-11-29T05:46:38.658974+00:00",
+  "run": "2026-11-30-narrow-slots-and-whole-turn-peer-recording",
+  "checkpoint_utc": "2026-12-01T05:51:25.615058+00:00",
   "branch": "dev",
-  "baseline_commit": "06f8d3db88882d23971d7720a113941b520a10ec",
-  "simulation_commit": "3174e90f8b22d7cfad5d431d41a3c9a236a6b3c1",
-  "source_commit": "4568cdad762289a1235f78c503eb59c43f8f78ec",
-  "content_id": "a7bbbc8c11f6ed71",
-  "remote_checkpoint": "232945ab155d7529b20ebcf5d59d0fe2a032ec4f",
-  "pending_sync": true,
-  "pending_publication": "Explicit approval to publish local verification ledgers and binary VFR fixtures to the configured GitHub repository is pending.",
-  "package": "C:/dev/voidfront/artifacts/yield-windows-2026-11-28/Voidfront.exe",
-  "distribution": {
-    "files": {
-      "Voidfront.exe": "d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562",
-      "Voidfront.pck": "bb4c25b468ae3df0e7a9f2bcd974daa03f03563241f44d34689367802649f650",
-      "voidfront_bridge.dll": "1fff06d28f7c9058d94d595b5e592a22826c778e9b718354462ed1394f8b510e",
-      "GODOT_CPP_LICENSE.md": "26a5b210d90760156ce886267ce9df235787dcc6cebfd7ecd95ef5b6fdcc95bf",
-      "PLAY.md": "19c1395e976f721d2cb01d351bfd7ec72cc90acc1529b97285d19673a5907434",
-      "glass-reach-opening.vfr": "b4fa0fa5a434b01767d431d1d18f3a80ad7441e39a6cbeaf9b25aa796d6e610d"
-    },
-    "directory": "C:/dev/voidfront/artifacts/yield-windows-2026-11-28"
+  "baseline_commit": "76e6443094e79884b06a1493aa7022ea07510c75",
+  "source_commit": "be429f3cac556bd541328cdcdd841dd2ee2a63c4",
+  "content_id": "6549a351be70d0ec",
+  "protocol": 14,
+  "package": "C:\\dev\\voidfront\\artifacts\\trio-verified-windows-2026-11-30\\Voidfront.exe",
+  "distribution_sha256": {
+    "glass-reach-opening.vfr": "9db3b2ea6a8d85ef8f612ddba9df7172409923d1f354d94f76c34cece072c649",
+    "GODOT_CPP_LICENSE.md": "26a5b210d90760156ce886267ce9df235787dcc6cebfd7ecd95ef5b6fdcc95bf",
+    "PLAY.md": "2a5dece1638d639c1deb48eb8851ea7b02204f0f9a6880a58033a5f4d06f1f1b",
+    "Voidfront.exe": "d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562",
+    "Voidfront.pck": "d426f709bcb382a7b1a53b31e1788acd7a3ef66b20d57fc944a0d7f4bfc6c42b",
+    "voidfront_bridge.dll": "3e2c2d92b24cc6eda7761773a3d6c4050846282573f8ad66ed9041ab87cbba7a"
   },
-  "play": "At skirmish setup press P, select a viewpoint, and open glass-reach-opening.vfr. Space pauses and Escape returns to setup.",
-  "original_arrival_ticks": [
-    318,
-    318
-  ],
-  "full_six_slot_permutations_at_760": [
-    1390,
-    1440
-  ],
-  "full_six_slot_permutations_at_4000": [
-    1394,
-    1440
-  ],
-  "opposing_crossing_arrivals_at_4000": {
+  "comparison_film": "C:\\dev\\voidfront\\artifacts\\trio-runtime-2026-11-30\\narrow-formation.mp4",
+  "package_play_instructions": "C:\\dev\\voidfront\\artifacts\\trio-verified-windows-2026-11-30\\PLAY.md",
+  "isolated_mid_slot": {
+    "before": "64-tick orbit through 2000",
+    "after": [
+      212,
+      233,
+      254
+    ]
+  },
+  "concurrent_slots": {
+    "movers": [
+      198,
+      498
+    ],
+    "before_at_750": [
+      132,
+      332
+    ],
+    "after_at_135": [
+      198,
+      498
+    ]
+  },
+  "opposite_streams_at_4000": {
     "200": 0,
     "500": 0
   },
-  "path_review": "C:/dev/voidfront/artifacts/yield-review-2026-11-28/review.md",
-  "guard_regressions": "C:/dev/voidfront/artifacts/yield-sim-2026-11-28/guard-position-equality.json",
-  "replay_review": "C:/dev/voidfront/artifacts/yield-client-2026-11-28/review.md",
-  "replay_verification": "C:/dev/voidfront/artifacts/yield-client-2026-11-28/summary.json",
-  "playback_film": "C:/dev/voidfront/artifacts/yield-client-2026-11-28/formation-yield.mp4",
-  "viewer_500_unit_turn_times": {
-    "commands": 270,
-    "live": {
-      "eight": {
-        "n": 90,
-        "p50_us": 1025,
-        "p95_us": 1144,
-        "p99_us": 1351
-      },
-      "empty": {
-        "n": 360,
-        "p50_us": 966,
-        "p95_us": 1075,
-        "p99_us": 1291
-      },
-      "one": {
-        "n": 90,
-        "p50_us": 970,
-        "p95_us": 1075,
-        "p99_us": 1157
-      }
-    },
-    "replay": {
-      "eight": {
-        "n": 90,
-        "p50_us": 1079,
-        "p95_us": 1227,
-        "p99_us": 1412
-      },
-      "empty": {
-        "n": 360,
-        "p50_us": 989,
-        "p95_us": 1112,
-        "p99_us": 1324
-      },
-      "one": {
-        "n": 90,
-        "p50_us": 996,
-        "p95_us": 1122,
-        "p99_us": 1262
-      }
-    },
-    "ticks_per_run": 180,
-    "units": 500
+  "independent_replay_audit": {
+    "cases": 20,
+    "summary_sha256": "b809872e984c7c38af0c8e3bb1f8917b84f740b927e2df2dd7edad5ea37c7ba8",
+    "binaries": {
+      "Private": "c9ae12238760ed2461291982c3b92476242c797cd5cd4bc746a5dccffcf91b7e",
+      "debug": "4d5a76ef91524c5dd297fc44f8e5ba05a7f7e8cbd58419d56db71aaa1671e6e1",
+      "release": "b244e55a1bcabde47ad44b45f2c3410c107304d83b91be3156529432a21b1ee5"
+    }
   },
-  "offline_matches": {
-    "victory": {
-      "winner": 0,
-      "tick": 4512,
-      "hash": "626b249259694a35",
-      "native_playbacks": 11,
-      "rejected_corruptions": 13
+  "movement_review": "C:\\dev\\voidfront\\artifacts\\trio-review-2026-11-30\\review.md",
+  "historical_regression": {
+    "recordings": 18,
+    "state_hashes": 571781
+  },
+  "official_builds": {
+    "windows": {
+      "Debug": "12/12",
+      "Release": "12/12"
     },
-    "defeat": {
+    "headless": {
+      "Debug": "12/12",
+      "Release": "12/12"
+    }
+  },
+  "native_network_cases": 22,
+  "packaged_network_cases": 6,
+  "isolated_loopback_timing": {
+    "report": "C:\\dev\\voidfront\\artifacts\\trio-delay-2026-11-30\\summary.json",
+    "cases": [
+      {
+        "case": "mixed-80ms",
+        "input_delay_ticks": 2,
+        "command_p95_ms": [
+          101.1156,
+          101.7002
+        ],
+        "pacing_hz": [
+          19.9903310365,
+          19.9825910663
+        ]
+      },
+      {
+        "case": "mixed-160ms",
+        "input_delay_ticks": 2,
+        "command_p95_ms": [
+          105.0526,
+          103.8983
+        ],
+        "pacing_hz": [
+          19.844868264,
+          19.8482929364
+        ]
+      },
+      {
+        "case": "mixed-clean-delay2",
+        "input_delay_ticks": 2,
+        "command_p95_ms": [
+          102.0682,
+          102.3211
+        ],
+        "pacing_hz": [
+          19.997399836,
+          19.9976389399
+        ]
+      },
+      {
+        "case": "mixed-clean-delay4",
+        "input_delay_ticks": 4,
+        "command_p95_ms": [
+          201.1299,
+          201.9024
+        ],
+        "pacing_hz": [
+          19.9980694751,
+          19.9983597998
+        ]
+      },
+      {
+        "case": "mixed-160ms-delay4",
+        "input_delay_ticks": 4,
+        "command_p95_ms": [
+          201.3272,
+          201.5204
+        ],
+        "pacing_hz": [
+          19.9991714151,
+          19.9993536611
+        ]
+      },
+      {
+        "case": "mixed-clean-80ms-control",
+        "input_delay_ticks": 2,
+        "command_p95_ms": [
+          101.8079,
+          101.4637
+        ],
+        "pacing_hz": [
+          19.9983765335,
+          19.9974898548
+        ]
+      }
+    ]
+  },
+  "replay_driven_udp": {
+    "final": {
+      "ticks": 512,
+      "requested_ticks": 512,
+      "commands": [
+        6,
+        6
+      ],
+      "processes": [
+        20360,
+        27216
+      ],
+      "input_delay": 2,
+      "ports": [
+        56717,
+        56718
+      ],
+      "hash": "8747633043421775439",
+      "source_sha256": "b4de3f411dadded68a333e7e1f6d2baf43f337b182a55946755863f29a2d0170",
+      "applied_sha256": "b4de3f411dadded68a333e7e1f6d2baf43f337b182a55946755863f29a2d0170",
+      "binary_sha256": {
+        "sim\\Debug\\voidfront_headless.exe": "4d5a76ef91524c5dd297fc44f8e5ba05a7f7e8cbd58419d56db71aaa1671e6e1",
+        "Debug\\voidfront_peer.exe": "aef7261065f3aeeb0479765835957a273bc926dd32ce92af668b0e12f73320e0",
+        "sim\\Release\\voidfront_headless.exe": "b244e55a1bcabde47ad44b45f2c3410c107304d83b91be3156529432a21b1ee5",
+        "Release\\voidfront_peer.exe": "61e807c32cc53b79d1ecac75854b148baeea47376f2384f5a78af8ac48d974e0"
+      }
+    },
+    "coupled": {
+      "ticks": 512,
+      "requested_ticks": 512,
+      "commands": [
+        12,
+        12
+      ],
+      "processes": [
+        36032,
+        14672
+      ],
+      "input_delay": 2,
+      "ports": [
+        56719,
+        56720
+      ],
+      "hash": "5770700871464435023",
+      "source_sha256": "75f927922ba04424769d6557a5202ce51604ec7200899a643fd38986e0b44055",
+      "applied_sha256": "75f927922ba04424769d6557a5202ce51604ec7200899a643fd38986e0b44055",
+      "binary_sha256": {
+        "sim\\Debug\\voidfront_headless.exe": "4d5a76ef91524c5dd297fc44f8e5ba05a7f7e8cbd58419d56db71aaa1671e6e1",
+        "Debug\\voidfront_peer.exe": "aef7261065f3aeeb0479765835957a273bc926dd32ce92af668b0e12f73320e0",
+        "sim\\Release\\voidfront_headless.exe": "b244e55a1bcabde47ad44b45f2c3410c107304d83b91be3156529432a21b1ee5",
+        "Release\\voidfront_peer.exe": "61e807c32cc53b79d1ecac75854b148baeea47376f2384f5a78af8ac48d974e0"
+      }
+    }
+  },
+  "recording_cap_tests": {
+    "commands": {
+      "ticks": 3127,
+      "commands": 99999
+    },
+    "bytes": {
+      "ticks": 2038,
+      "commands": 65152,
+      "bytes": 67106592
+    }
+  },
+  "offline": {
+    "player_win": {
+      "winner": 0,
+      "ticks": 4512,
+      "final_hash": "ba108f70f9684049",
+      "timing_mode": "accelerated_eight_ticks_per_frame",
+      "native_playbacks": 11,
+      "rejected_mutations": 13
+    },
+    "ai_win": {
       "winner": 1,
-      "tick": 3227,
-      "hash": "718f4ad6fa4c2710",
+      "ticks": 3228,
+      "final_hash": "9ff3df329ef7e504",
+      "timing_mode": "real_time_20hz",
       "native_playbacks": 11,
-      "rejected_corruptions": 11
+      "rejected_mutations": 11
     }
   },
-  "network_fault_suite": "C:/dev/voidfront/artifacts/yield-network-2026-11-28/summary.json",
-  "rendered_network_suite": "C:/dev/voidfront/artifacts/yield-client-network-2026-11-28/summary.json",
-  "contested_match": {
-    "tick": 7227,
+  "contested": {
     "winner": 0,
-    "hash": "4b60e451be629dca",
-    "native_runs": 22,
-    "prefixes": 122,
-    "offline_return_runs": 10,
-    "audit": "C:/dev/voidfront/artifacts/yield-contested-audit-2026-11-28/summary.json"
-  },
-  "paired_rematch": [
-    {
-      "final_tick": 7141,
-      "winner": 0,
-      "final_hash": "bacd1dad98389f45"
-    },
-    {
-      "final_tick": 7089,
-      "winner": 0,
-      "final_hash": "6ed886afa964460c"
+    "first_outcome_tick": 7224,
+    "final_hash": "01da1dff867b2371",
+    "client_processes": [
+      34212,
+      27088
+    ],
+    "udp_ports": [
+      59799,
+      59800
+    ],
+    "full_phases_audited": 82,
+    "native_playbacks": 22,
+    "prefixes": 159,
+    "commands": 44,
+    "offline_returns": 10,
+    "rejected_mutations": 39,
+    "visible_cargo": {
+      "status": "verified",
+      "version": 1,
+      "captures_by_report": {
+        "p0.json": 16,
+        "p1.json": 16
+      }
     }
-  ],
-  "paired_rematch_audit": "C:/dev/voidfront/artifacts/yield-rematch-audit-2026-11-28/summary.json",
-  "exported_payload_menu": "C:/dev/voidfront/artifacts/yield-runtime-2026-11-28/menu-pack-runner/menu.json",
-  "frame_audit": "C:/dev/voidfront/artifacts/yield-review-2026-11-28/frame-audit.json",
-  "terminal_recovery": "C:/dev/voidfront/artifacts/yield-terminal-2026-11-28/summary.json",
-  "development_host_frame_metrics": {
+  },
+  "lobby_terminal_loss": {
+    "ok": true,
+    "processes": [
+      14688,
+      7768
+    ],
+    "ports": [
+      43259,
+      43260
+    ]
+  },
+  "development_host_1080p": {
     "200": {
       "samples": 300,
       "focused_frames": 300,
-      "p95_ms": 19.38,
-      "p99_ms": 21.481,
-      "report": "C:/dev/voidfront/artifacts/yield-frame200-2026-11-28.json"
+      "p95_ms": 29.694,
+      "p99_ms": 32.23,
+      "runtime_peak_resident_bytes": 263843840,
+      "report": "C:\\dev\\voidfront\\artifacts\\trio-frame200-2026-11-30.json"
     },
     "500": {
       "samples": 300,
       "focused_frames": 300,
-      "p95_ms": 66.096,
-      "p99_ms": 69.229,
-      "report": "C:/dev/voidfront/artifacts/yield-frame500-2026-11-28.json"
+      "p95_ms": 131.781,
+      "p99_ms": 141.202,
+      "runtime_peak_resident_bytes": 282714112,
+      "report": "C:\\dev\\voidfront\\artifacts\\trio-frame500-2026-11-30.json"
     }
   },
-  "next": "Fix the pre-existing 26-tick detour cycle in both dated pair-orbit recordings. The one-tick Hold at 380 permits exact arrivals at 400. Preserve settled goals, late travel and prior individual arrivals.",
-  "open_gates": "Opposing streams, large-scale frame pacing, player recognition of overlapping rigs, reference hardware, human play and balance, physical network soak, production art/content and shipping review."
+  "next": "Compare the two current-position VFRs. Move at the exact current position suppresses return fire and leaves the enemy at 100 HP. Then resolve the remaining 768-unit separation without losing six-walker permutation 251430.",
+  "open_gates": "Dense opposing traffic, reference frame time, human play and balance, physical network soak, faction content, production assets, legibility and shipping review."
 }

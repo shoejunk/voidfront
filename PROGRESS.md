@@ -63,7 +63,31 @@ The fixture now aims at the center of the cell it validates. In a funded
 801-tick two-client trial both players built their Foundries and paid
 100 salvage using ordinary B and mouse inputs. Both native readers
 reproduced the positions. In the full rerun of the failed scenario,
-the host created its Foundry at 3,293.
+the host created its Foundry at 3,293. Both sides built, researched,
+produced units and fought to the host's victory at 7,224. Both then
+returned to offline play. All 22 full native playbacks reproduced the
+match hash `01da1dff867b2371`. The replay audit also matched 159
+prefixes and checked the visible worker cargo in 32 captures.
+
+The Windows executable and play instructions are in
+`artifacts/trio-verified-windows-2026-11-30`. The nine-second
+before/after film is `artifacts/trio-runtime-2026-11-30/narrow-formation.mp4`.
+At normal zoom, the three walkers' hulls still overlap. The separate
+opposing-stream trials had zero arrivals at both 200 and 500 units by
+tick 4,000. Next, use the two current-position recordings in
+`.voidfront-agent/replays` to fix the walker that cannot return fire after
+a Move order to its own position. Then revisit the two neighboring groups
+that stall at a spacing of 768 fixed units.
+
+In the final packaged 1080p capture on the RTX 2070 SUPER development
+PC, frame times reached 32.230 ms p99 at 200 units and 141.202 ms p99 at
+500 units. All 300 measured frames at each size exceeded 16.67 ms.
+The standalone simulation stayed below 4 ms p99 in its separate test of
+opposing streams. In a 240-tick native loopback trial at 80 ms RTT,
+20 ms jitter and 1% simulated packet loss, time from local command
+creation to execution was 101.116 and 101.700 ms p95 on the two peers.
+Frame time, dense crossing, human controls and physical-network play
+remain open.
 
 ## 2026-11-29 21:03 America/Los_Angeles — two-walker detour cycle
 

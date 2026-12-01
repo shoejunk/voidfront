@@ -1,5 +1,44 @@
 # Continuing roadmap
 
+## 2026-11-30 — a stationary Move can prevent return fire
+
+First replay `2026-11-30-current-position-{move,stop}.vfr` from
+`.voidfront-agent/replays` with the current content. Each contains just
+two ordinary commands. On Foundry, order the local walker to its exact
+current position and the opponent to approach. The local walker takes
+damage at 193 and dies at 313 without firing. Its opponent retains
+100 HP. With Stop at the same tick instead, both trade fire and die at
+313. Check Move completion and promotion of any queued leg when the
+first waypoint already equals the walker's position. Exercise exact
+clicks on an existing slot, queued orders, Attack Move, and live lockstep
+before returning to the neighboring formations below.
+
+## 2026-11-30 — simultaneous arrivals inside one planning window
+
+Start with content `6549a351be70d0ec` and the four
+`2026-11-30-neighboring-slots-{plain,hold}-p{0,1}.vfr` files in
+`.voidfront-agent/replays`. Two three-walker groups approach slots on the
+same column, 768 fixed units apart along Z. Four settle. The last walker in
+each group circles through tick 1,200. In the controls, Hold at 380 on
+the distant walker lets the untouched local walker settle at 388. Sending
+the distant walker back to its original slot at 430 settles it at 438.
+
+At tick 381 each mover treats the other as traffic inside its five-tile
+planning window. The smallest observed separation between the groups after
+launch was 366 fixed units, against a collision clearance of 128. Investigate
+whether the other mover can actually interfere with the proposed approach.
+An experimental smaller region cleared this example. Test any general rule
+against crossing traffic that enters or passes through the route, delayed
+or moving blockers, translations near 1,280, and all previous individual
+arrivals. Preserve the eight-search limit and full relative-motion checks.
+The broader experimental rule stranded two walkers through tick 4,000
+on both spawns in previously successful six-walker permutation 251430.
+
+Keep the 200/500-unit opposing-stream crossing as a separate open gate.
+Those streams still have zero arrivals at tick 4,000. The case with two
+active walkers circling a third settled walker at pitch 256 is stored under
+`artifacts/trio-review-2026-11-30/current/next-192-256-102-*`.
+
 ## 2026-11-28 — two walkers repeatedly exchange detours
 
 Use the `2026-11-28-pair-orbit-p0.vfr` and `p1` recordings in

@@ -1,5 +1,212 @@
 # Verification ledger
 
+## 2026-11-30 — a narrow formation slot under simultaneous movement
+
+In the November 29 three-walker recordings, the first two walkers settle
+at ticks 212 and 233. Their centers are 258 fixed units apart. The prior
+rules missed the second holder when searching for a local route and the
+third walker repeated a 64-tick orbit. It traveled 26,172 fixed units
+in the last 1,000 ticks. The assisted controls arrived at 391. Both
+spawns reproduced in the previous Debug and Release readers. The
+independent check covered 71,730 relative swept intervals over four
+recordings. See `artifacts/trio-review-2026-11-30/stock`.
+
+With the slot fix, the three ordinary orders settled at 212, 233 and
+254. Under simultaneous arrivals in neighboring groups, a moving body
+1,344 fixed units away could veto a route because its spatial bucket
+extended into a 1,280-unit planning window. At the second checkpoint
+the replacement route tests the observed span between that body's tick
+start and current center. This refinement applies to goals in the
+gap between the stationary holders. The per-tick search cap stays eight.
+
+| Executed cases | November 29 | Slot fix | Slot and window fixes |
+| --- | ---: | ---: | ---: |
+| Reachable controlled slot trials complete | 1,656/2,016 | 2,016/2,016 | 2,016/2,016 |
+| Complete varied two- to four-walker formations | 1,244/1,280 | 1,260/1,280 | 1,260/1,280 |
+| 200-unit roster, movers home at 750 | 132/198 | 160/198 | 198/198 |
+| 500-unit roster, movers home at 750 | 332/498 | 360/498 | 498/498 |
+| Opposing streams home at 4,000, 200 / 500 units | 0 / 0 | 0 / 0 | 0 / 0 |
+
+The 200/500 simultaneous-slot trials use 66/166 separate groups and
+two idle units. All ordered walkers settled by 135 under the final
+rules, with maximum measured search waits of 4/17 ticks. In the more
+closely spaced two-group trials, 84 of 124 finished, up from 50 on the
+slot fix alone. The 3,600 close moving-traffic controls retained their
+results. All 1,402 previously complete six-walker formations finished
+by 760. All 288 deliberately occupied destinations stayed inaccessible.
+Private final Release measurements on the development PC gave headless
+p95/p99 tick times of 2.099/2.541 ms at 200 and 3.417/3.824 ms at 500
+during the opposing-stream test. Other development work was running.
+See `artifacts/trio-review-2026-11-30/review.md` and
+`artifacts/trio-sim-2026-11-30`.
+
+For the paused viewer, the former ordering advanced a fresh Hold clip
+to 50 ms immediately and 100 ms on the following tick. The corrected
+order showed 0 and 50 ms. A 620-tick combat replay matched every
+native state during single and burst stepping. Across 460 post-initial
+clip changes, including eight deaths, each new clip started at zero.
+The first two beams remained visible at 97 and 98 and expired at 99.
+The rendered tick-by-tick comparison is
+`artifacts/trio-client-2026-11-30/stance-steps.png`.
+
+The PCK also passed the picker and manual stepping test with a fresh
+620-tick combat recording. Previously, asking Godot to play a clip that
+was already playing kept its phase. The new test caught 21 missed hit
+restarts. It checks the first pose on a fresh hit, continuation on an
+undamaged tick, attack priority on simultaneous fire and damage, and
+redrawing a paused frame. A second Foundry recording showed all 23
+consecutive hit events restarting. See `artifacts/trio-client-2026-11-30/frozen`.
+
+Two stock Windows UDP peers, one Debug and one Release, exchanged the
+formation orders on loopback. Each guest's input file omitted all host
+commands. In the six-walker scenario, the twelve local commands put
+both trios in position at 212, 233 and 254. In the twelve-walker case,
+24 commands put all four trios in position at 252, 273 and 294.
+Every peer confirmed tick 512. The verifier compared each full trace to
+both native readers, checked each resulting archive's commands, map,
+content and timings, and replayed it in the opposite configuration.
+See `artifacts/trio-runtime-2026-11-30/{final,coupled}/network`.
+The baseline captures use frozen November 29 simulation/session libraries
+with the new CLI input provider. Both teams still had one walker circling
+at 512. Four cross-revision peer pairs rejected incompatible content at
+zero ticks. Both directions of replay incompatibility were also exercised.
+
+For the recording-limit regressions each peer held a valid input file
+within the VFR limits. Together their commands exceeded a single archive.
+The former writer saved one command of the overflowing turn at the
+100,000-command limit and two commands at 64 MiB. Both malformed game
+histories loaded successfully. Their last state disagreed with the live
+simulation. The new writer saved exactly 99,999 commands through 3,127
+and 65,152 commands through 2,038, respectively. The latter archive was
+67,106,592 bytes. Both sides' resulting files matched independent
+whole-turn reconstruction, and opposite native readers matched the hash
+traces. The session error reports the last recorded tick. The live
+simulation had advanced one tick further. See
+`artifacts/trio-client-2026-11-30/network-review`.
+
+The nine-second comparison film uses 183 frames from two actual
+Windows package recordings. At normal 1280×720 framing, the three
+settled walkers' 29-pixel health bars share one X coordinate, spaced
+15.5 pixels vertically. They make the three units easier to count than
+their overlapping cream hulls and legs. The default replay camera also
+places part of the right ground label behind the minimap. The retained
+SC2 mineral-line screenshot shows the blue of small worker bodies
+against darker joints, paving and grass. The Voidfront test arena has
+uniform ground and bright repeating wall marks. These observations
+describe the sampled views. The film and independent visual review are
+in `artifacts/trio-runtime-2026-11-30/narrow-formation.mp4` and
+`artifacts/trio-review-2026-11-30/review.md`.
+
+The packaged scripted player destroyed the opposing anchor at 4,512,
+hash `ba108f70f9684049`. In the separate real-time match, the AI won
+at 3,227, hash `50dc9ed1db49fd4f`. Both clients restarted successfully.
+One Debug and ten Release playbacks matched every tick for each match.
+The standard victory and defeat audits rejected 13 and 11 altered reports.
+The optional recruited-worker debit-and-delivery check found no such
+delivery in the defeat recording. See `artifacts/trio-{victory,defeat}-audit-2026-11-30`.
+
+The native 100-tick loopback suite passed all 22 transport cases plus
+ten repeat playbacks. Six packaged transport cases passed at a 120-tick
+cap, including delay mismatch, withheld input and disconnect. A separate
+two-client lobby run preserved both capped rounds and all eight archive
+playbacks when the guest saw EOF after 63 confirmed ticks. The short
+transport suites ran alongside other work. See
+`artifacts/trio-net-2026-11-30`, `artifacts/trio-client-net-2026-11-30`
+and `artifacts/trio-terminal-2026-11-30`.
+
+The first full contested game reproduced the incomplete November 29 run.
+Player zero's fixture validated fixed point (2048,2560), exactly on a
+cell boundary. Projecting the ground point to the window and back sent
+(2047,2560). Both native readers returned InvalidPlacement on snapshot
+3,291, with the bank still at 480. Both clients kept the same 12,000-tick
+archive. The funded two-client repro confirmed that B was armed, three
+workers were selected and the click fell outside the HUD. The fixture
+now checks and clicks the center of the chosen cell using the same input
+path. In the short rendered repro both Foundries appeared and each player
+paid 100 salvage. See `artifacts/trio-contested-2026-11-30` and
+`artifacts/trio-client-2026-11-30/build-input`.
+
+The final export with the corrected fixture is
+`artifacts/trio-verified-windows-2026-11-30/Voidfront.exe`. It ships
+PCK `d426f709bcb382a7b1a53b31e1788acd7a3ef66b20d57fc944a0d7f4bfc6c42b`.
+Its 801-tick focused two-client construction trace matched both native
+readers. Fresh offline matches on that export produced a player win
+at 4,512, hash `ba108f70f9684049`, and a real-time AI win at 3,228,
+hash `9ff3df329ef7e504`, both with restart and eleven native playbacks.
+The revised package also reproduced all 512 ticks of the formation
+recording in the Windows viewer and passed the packaged hit-retrigger
+and malformed-turn checks. See `artifacts/trio-verified-{victory,defeat}-audit-2026-11-30`
+and `artifacts/trio-runtime-2026-11-30/verified/viewer-audit`.
+
+On that same export the repaired, two-client contested match reached the
+host's victory on tick 7,224 at hash `01da1dff867b2371` on both peers.
+The recordings contain 44 commands. Both players paid for a Foundry,
+researched, canceled a purchase and produced Striders and a Lancer.
+The native audit matched 22 full playbacks, 159 prefixes and 82 phase
+snapshots. It verified visible cargo in 16 captures per side, exercised
+ten offline-return playbacks and rejected 39 corrupted reports/traces.
+The completed-building and outcome captures show each player's own fog
+and opposite final banners. See `artifacts/trio-contested-center-2026-11-30`
+and `artifacts/trio-contested-audit-2026-11-30/summary.json`.
+
+The final Windows package ran the ordinary 1920×1080 Scale128 profile
+on the RTX 2070 SUPER development PC. An independent reviewer recomputed
+the nearest-rank percentiles from all 300 measured frames per size after
+60 warmup frames. All 600 measured frames exceeded the 16.67 ms budget.
+
+| Units | Frame interval p95 | Frame interval p99 | Sampled peak resident memory |
+| ---: | ---: | ---: | ---: |
+| 200 | 29.694 ms | 32.230 ms | 263,843,840 bytes |
+| 500 | 131.781 ms | 141.202 ms | 282,714,112 bytes |
+
+Both runtime PIDs matched the sampled processes. All frames reported
+focus and zero reported minimization. The profiler used its default
+hidden launch. The measured main script callback alone reached 46.982 ms
+p95 at 500 units. No GPU timing or complete CPU-frame breakdown was
+captured. See `artifacts/trio-frame{200,500}-2026-11-30.json`, their
+`-host.json` files and `artifacts/trio-runtime-2026-11-30/frame-verification.json`.
+
+The separate native delay study ran six serial 240-tick sessions, with
+20 ms of one-way jitter and 1% simulated loss on the impaired cases.
+At 80 ms RTT and two ticks of input delay, generated-command latency was
+101.116/101.700 ms p95 for the two peers. At 160 ms RTT it was
+105.053/103.898 ms p95, and the peers advanced at 19.845/19.848 Hz.
+Using four ticks at 160 ms brought both peers to 19.999 Hz while raising
+p95 latency to 201.327/201.520 ms. Matched-delay traces and ten replay
+repetitions per delay agreed. The 80 ms generated-command result met
+the 150 ms target in this short loopback trial. Human input response and
+the 30-minute physical-network soak are still open. Reproduce with
+`python tools/verify_network.py --suite delay-study --ticks 240 --jobs 1 --out artifacts/recheck-trio-delay`.
+
+Both the Windows client build tree and the standalone headless build
+tree passed all 12 CTests in MSVC Debug and Release. The build verifier
+compared 2,000 tick hashes across configurations and repeated playback
+ten times. The independent movement review also compared 571,781 state
+hashes across 18 economy recordings. To repeat the two-process
+formation and recording-cap checks, use `tools/verify_peer_replay.py`
+and `tools/verify_peer_record_limit.py`. The latter exercises the actual
+command and byte limits with two individually valid local input streams.
+
+The four November 29 VFRs in `.voidfront-agent/replays` use baseline
+content `7f55682c960edaa4`. The six November 30 files use the final
+content `6549a351be70d0ec`. The neighboring-slot pairs preserve the
+remaining four-of-six result at 768 fixed units of separation and its
+Hold/Move control on both spawns. The current-position pair reproduces a
+combat failure with just two orders. A walker ordered to its own position
+dies without firing while its opponent retains 100 HP. With Stop in place
+of Move, both walkers die at tick 313.
+
+After building, the following PowerShell commands replay the combat
+pair in Release and compare the two players' archived orders in live UDP.
+Choose a fresh output directory for each peer verifier run.
+
+```powershell
+build/windows/sim/Release/voidfront_headless.exe --replay .voidfront-agent/replays/2026-11-30-current-position-move.vfr --metrics artifacts/recheck-current-move.json
+build/windows/sim/Release/voidfront_headless.exe --replay .voidfront-agent/replays/2026-11-30-current-position-stop.vfr --metrics artifacts/recheck-current-stop.json
+python tools/verify_peer_replay.py artifacts/trio-runtime-2026-11-30/final/mirrored.vfr --out artifacts/recheck-trio-peers
+python tools/verify_peer_record_limit.py --out artifacts/recheck-peer-capacity
+```
+
 ## 2026-11-29 — camera overscroll
 
 The packaged camera-edge fixture passed at 1920×1080 and 1024×768.
