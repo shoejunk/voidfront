@@ -29,6 +29,17 @@ All 620 combat snapshots matched native playback, including eight deaths.
 The control and corrected rendered frames are in
 `artifacts/trio-client-2026-11-30/stance-steps.png`.
 
+Two groups approaching in parallel exposed a second failure. Each middle
+walker repeatedly vetoed the other's route from 1,344 fixed units away
+because its grid bucket touched the five-tile search window. With the
+window checked against the moving centers, both groups finished by tick
+294. In 200- and 500-unit rosters, all 198 and 498 ordered walkers reached
+their slots by tick 135 in separate three-walker groups. The original rules
+got 132 and 332 home by 750. Final content `6549a351be70d0ec` passed the
+Debug and Release CTests. Across twenty independently checked recordings,
+both native readers agreed on every one of 24,034 tick hashes and on
+592 full or prefix endpoints.
+
 ## 2026-11-29 21:03 America/Los_Angeles — two-walker detour cycle
 
 Clean `dev` at `9341127` includes rally orders and the camera clearance changes.

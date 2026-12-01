@@ -108,6 +108,40 @@ void crossing_detours_at_rank_slots() {
               "crossing detours failed to reach every slot");
     }
 }
+// These two trios approach disjoint openings. Each last mover used to see
+// the other only because its bucket straddled the local planning window.
+void independent_slot_approaches() {
+    for (uint32_t side:{0u,1u}) {
+        vf::Sim sim(42,6);
+        const auto orient=[&](int x) { return side?sim.width()*vf::kScale-x:x; };
+        const uint32_t first=6*side+1;
+        constexpr std::array<int,3> slots{0,2,1};
+        const auto row=[](uint32_t i) { return 2560+int(i/3)*1344; };
+        for (uint32_t i=0;i<6;++i)
+            order(sim,i+1,first+i,orient(640),row(i)+128*int(i%3));
+        while (sim.tick()<200) step(sim,"independent_slots",nullptr);
+        for (uint32_t i=0;i<6;++i) {
+            const auto& u=sim.units()[first+i-1];
+            check(u.x==orient(640) && u.z==row(i)+128*int(i%3),"independent slot setup missed");
+            order(sim,7+i,first+i,orient(2304),row(i)+129*slots[i%3]);
+        }
+        std::array<bool,6> settled{};
+        // The manual control paused the distant mover at tick 380.
+        while (sim.tick()<380) {
+            step(sim,"independent_slots",nullptr);
+            for (uint32_t i=0;i<6;++i) {
+                const auto& u=sim.units()[first+i-1];
+                check(u.goal_x==orient(2304) && u.goal_z==row(i)+129*slots[i%3] &&
+                      u.queue.empty() && u.hp==100,"independent slot order or health changed");
+                const bool arrived=u.order==vf::Order::Stop && u.x==u.goal_x && u.z==u.goal_z;
+                check(!settled[i] || arrived,"independent slot displaced a settled walker");
+                settled[i]=arrived;
+            }
+        }
+        check(std::all_of(settled.begin(),settled.end(),[](bool arrived){ return arrived; }),
+              "distant traffic prevented a narrow slot approach");
+    }
+}
 void moving_blocker(std::ostream* trace) {
     vf::Sim sim(1,2);
     order(sim,1,1,640,3500);
@@ -489,6 +523,7 @@ int main(int argc,char** argv) {
     run("stationary_chain",[&] { stationary("stationary_chain",6,out); });
     run("opposing_swap",[&] { swap(out); });
     run("crossing_detours_at_rank_slots",crossing_detours_at_rank_slots);
+    run("independent_slot_approaches",independent_slot_approaches);
     run("moving_blocker",[&] { moving_blocker(out); });
     run("detour_stop_retarget",[&] { stop_and_retarget(out); });
     run("occupied_goal",[&] { occupied_goal(out); });

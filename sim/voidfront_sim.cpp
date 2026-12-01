@@ -118,17 +118,25 @@ std::vector<nav::Rect> stationary_group(const SpatialIndex& spatial,
         const std::vector<Unit>& units,const std::vector<nav::Point>& tick_start,
         const Unit& mover,const Unit& obstacle,nav::Point goal,bool replacing_maneuver,bool& has_traffic) {
     std::vector<uint32_t> nearby;
-    // Include the entire spatial buckets touching the planning window. Keep
-    // an existing maneuver when another unit can change the local geometry.
     constexpr int window=detour_lookahead+detour_margin;
-    spatial.query({mover.x-window,mover.z-window,mover.x+window,mover.z+window},nearby);
+    const nav::Rect region{mover.x-window,mover.z-window,mover.x+window,mover.z+window};
+    spatial.query(region,nearby);
+    bool fringe_traffic=false;
     for (const auto id:nearby) {
         const auto& other=units[id-1];
-        if (id!=mover.id && (!holds_position(other) || nav::Point{other.x,other.z}!=tick_start[id-1])) {
-            has_traffic=true;
-            if (replacing_maneuver) return {};
-            break;
+        const auto old=tick_start[id-1];
+        if (id==mover.id || (holds_position(other) && nav::Point{other.x,other.z}==old)) continue;
+        // The grid returns whole buckets. A neighbor's observed start/current
+        // center span can lie entirely outside the queried planning window.
+        if (replacing_maneuver &&
+            (std::max(old.x,other.x)<region.min_x || std::min(old.x,other.x)>region.max_x ||
+             std::max(old.z,other.z)<region.min_z || std::min(old.z,other.z)>region.max_z)) {
+            fringe_traffic=true;
+            continue;
         }
+        has_traffic=true;
+        if (replacing_maneuver) return {};
+        break;
     }
     // Exact forbidden rectangles touch at four radii. A slightly wider gap
     // can contain the assigned goal while both padded corner routes miss it.
@@ -142,6 +150,7 @@ std::vector<nav::Rect> stationary_group(const SpatialIndex& spatial,
     };
     spatial.query({obstacle.x-reach,obstacle.z-reach,obstacle.x+reach,obstacle.z+reach},nearby);
     std::vector<nav::Rect> blockers;
+    bool narrow_goal=false;
     for (const auto id:nearby) {
         const auto& other=units[id-1];
         if (id==mover.id || !holds_position(other) || nav::Point{other.x,other.z}!=tick_start[id-1]) continue;
@@ -150,10 +159,12 @@ std::vector<nav::Rect> stationary_group(const SpatialIndex& spatial,
         if (distance>touching &&
             !(in_gap(goal.x,obstacle.x,other.x) && beside_both(goal.z,obstacle.z,other.z)) &&
             !(in_gap(goal.z,obstacle.z,other.z) && beside_both(goal.x,obstacle.x,other.x))) continue;
+        if (distance>touching) narrow_goal=true;
         blockers.push_back({other.x-clearance,other.z-clearance,other.x+clearance,other.z+clearance});
         if (blockers.size()>8) return {};
     }
-    if (blockers.size()<2) return {};
+    // Outside a narrow slot retain the original bucket-wide traffic priority.
+    if (blockers.size()<2 || (fringe_traffic && !narrow_goal)) return {};
     return blockers;
 }
 
