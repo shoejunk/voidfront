@@ -45,6 +45,16 @@ tests assigned overlapping destinations. All 7,200 walkers in the crossing
 controls arrived with legal sweeps. MSVC Debug and Release passed all
 12 tests in both build layouts on content `7ff4fd1ffafd33c9`.
 
+The Windows client now draws a walker's last shot when it fires and dies
+on the same tick. Each beam starts at the animated tool tip and ends on
+the visible target at the frame's interpolation fraction. The previous
+client missed both fatal shots. Four impacts on a moving target fell
+0.121 world units behind it. All 110 measured impacts on the revised
+client ended within 0.00000025 world units of the displayed target.
+The final Windows executable replayed the 800-tick duel in agreement
+with both native readers. See the original and revised footage in
+`artifacts/arrival-client-2026-12-01/current-position-final.mp4`.
+
 ## 2026-11-30 21:05 America/Los_Angeles — narrow formation slots
 
 Resumed `dev` at `76e6443` after the November 29 task ended at its usage

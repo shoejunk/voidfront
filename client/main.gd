@@ -6,6 +6,8 @@ const CAMERA_OFFSET := Vector3(0, 25, 21)
 # The raised perimeter extends roughly one world unit beyond the playable floor.
 const CAMERA_BORDER_MARGIN := 1.0
 const WALKER = preload("res://assets/cairn_walker.glb")
+# End of the dark bore in the walker's animated tool-bone coordinates.
+const TOOL_TIP := Vector3(0.0, 0.343, 0.026)
 const SALVAGE_DEPOSIT = preload("res://assets/salvage_deposit.glb")
 const FLUX_DEPOSIT = preload("res://assets/flux_deposit.glb")
 const COMMAND_ANCHOR = preload("res://assets/command_anchor.glb")
@@ -1202,30 +1204,35 @@ func _present(alpha: float, delta: float) -> void:
 		if replay_paused and delta == 0.0: continue
 		if int(unit.get("kind", 0)) == 1:
 			_present_worker_cargo(entry.root.get_node("SalvageCargo"), unit)
-		if unit.hp <= 0:
-			if not entry.dead:
-				_play(entry, "death")
-				entry.dead = true
-				_subdue_corpse(entry.model)
-				selected.erase(unit.id)
-			continue
+		if entry.dead: continue
 		var direction := to - from
 		var attack_target := Vector3.ZERO
 		var has_attack_target := false
-		if unit.target != 0 and actors.has(unit.target):
-			attack_target = actors[unit.target].root.position
-			has_attack_target = true
+		if unit.target > 0 and unit.target <= current.units.size():
+			var target: Dictionary = current.units[unit.target - 1]
+			if _entity_visible(target):
+				# A later actor has not yet been positioned for this frame.
+				var prior: Dictionary = old_units.get(unit.target, target)
+				attack_target = Vector3(lerpf(prior.x, target.x, alpha) / SCALE,
+					0, lerpf(prior.z, target.z, alpha) / SCALE)
+				has_attack_target = true
 		elif int(unit.get("target_structure", 0)) != 0:
 			for structure in current.get("structures", []):
-				if structure.id == unit.target_structure:
+				if structure.id == unit.target_structure and _entity_visible(structure):
 					attack_target = Vector3(structure.x / SCALE, 0, structure.z / SCALE)
 					has_attack_target = true
 					break
 		if has_attack_target: direction = attack_target - entry.root.position
-		if direction.length_squared() > 0.0001:
+		if unit.hp > 0 and direction.length_squared() > 0.0001:
 			entry.root.rotation.y = lerp_angle(entry.root.rotation.y, atan2(-direction.x, -direction.z), minf(delta * 12, 1))
-		if unit.cooldown > entry.cooldown and has_attack_target and entry.root.visible:
-			_beam(entry.root.position, attack_target, unit.player)
+		var fired: bool = unit.cooldown > entry.cooldown and has_attack_target and entry.root.visible
+		# Combat resolves simultaneously. A walker can fire on its death tick.
+		if unit.hp <= 0:
+			_play(entry, "death")
+			entry.dead = true
+			_subdue_corpse(entry.model)
+			selected.erase(unit.id)
+		elif fired:
 			_play(entry, "attack", true)
 			entry.flash = 0.25
 			if match_smoke and match_fixture and int(unit.get("target_structure", 0)) != 0:
@@ -1235,16 +1242,26 @@ func _present(alpha: float, delta: float) -> void:
 			entry.flash = 0.15
 		elif entry.flash <= 0:
 			_play(entry, "walk" if unit.moving else "idle")
+		if fired: _beam(entry, attack_target, unit.player)
 		entry.flash -= delta
 		entry.hp = unit.hp
 		entry.cooldown = unit.cooldown
 
-func _beam(from: Vector3, to: Vector3, player: int) -> void:
-	var offset := Vector3(0, 0.8, 0)
+func _beam(entry: Dictionary, target: Vector3, player: int) -> void:
+	var rig: Skeleton3D = entry.model.get_node("CairnWalker/Skeleton3D")
+	var from := rig.to_global(rig.get_bone_global_pose(rig.find_bone("tool")) * TOOL_TIP)
+	var to := target + Vector3.UP * 0.8
 	var vector := to - from
 	if vector.length() < 0.001: return
-	var beam := _box(Vector3(0.035, 0.035, vector.length()), (from + to) / 2 + offset, _material(Color("aaffec") if player == 0 else Color("ffbf7b"), 0, true))
-	beam.look_at(to + offset, Vector3.UP)
+	var key := "beam/%d" % player
+	if not material_cache.has(key):
+		var material := StandardMaterial3D.new()
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.albedo_color = Color("75ece1") if player == 0 else Color("ffb36f")
+		material_cache[key] = material
+	var beam := _box(Vector3(0.035, 0.035, vector.length()), (from + to) / 2, material_cache[key])
+	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	beam.look_at(to, Vector3.UP)
 	var tween := create_tween()
 	if replay_playback: replay_view.track_effect(beam, tween)
 	tween.tween_interval(0.075)
