@@ -20,6 +20,15 @@ corpus checked 26,380 native tick hashes and 148 queue/position prefixes.
 Two older tests set Move on an already reached point to keep a combatant
 passive. They now measure a traveling Move and a real target departure.
 
+The native recorder now saves Foundry with its map and content ID in VFR3.
+The same legacy VFR1 duel played to opposite outcomes across the two
+rulesets. Original VFR1 files remain readable when paired with their
+original binary. Debug and Release played equivalent VFR1, VFR2 and VFR3
+inputs identically, rejected 19 malformed files each and agreed across
+2,000 ticks and ten repeats. A repeated right-click at a settled walker's
+screen position now returns it to Stop. At both 720p and 1080p it began
+the queued trip on the next tick, arriving at 64 instead of 65.
+
 ## 2026-11-30 21:05 America/Los_Angeles — narrow formation slots
 
 Resumed `dev` at `76e6443` after the November 29 task ended at its usage

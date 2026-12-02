@@ -14,6 +14,10 @@ if ($LASTEXITCODE -ne 0) { throw 'Recording process failed' }
 if ($LASTEXITCODE -ne 0) { throw 'Replay process failed' }
 if ((Get-FileHash $recordTrace).Hash -ne (Get-FileHash $replayTrace).Hash) { throw 'Record and replay traces differ' }
 [byte[]]$golden = [IO.File]::ReadAllBytes($recordPath)
+if ($golden[3] -ne 3 -or [BitConverter]::ToUInt32($golden,32) -ne 0) { throw 'Fresh Foundry recording must identify its content and map' }
+$headerSize = 36
+$firstUnitOffset = $headerSize + 4 + 26
+$lastUnitOffset = $firstUnitOffset + 4 * ([BitConverter]::ToUInt32($golden,$firstUnitOffset - 4) - 1)
 $rejected = 0
 function Reject-Replay([string]$Name, [byte[]]$Bytes) {
     $invalidPath = Join-Path $OutputDirectory "$Name.vfr"
@@ -26,29 +30,46 @@ function Reject-Replay([string]$Name, [byte[]]$Bytes) {
     $script:rejected++
     Write-Output "$Name rejected: $diagnostic"
 }
-foreach ($length in @(0, 3, 20, 23, 24, ($golden.Length - 1))) {
+foreach ($length in @(0, 3, 20, 23, 24, 31, 35, ($golden.Length - 1))) {
     $prefix = New-Object byte[] $length
     [Array]::Copy($golden, $prefix, $length)
     Reject-Replay "truncated-$length" $prefix
 }
 foreach ($mutation in @(
-    @{ Name='container-version'; Offset=3; Value=2 },
     @{ Name='protocol-version'; Offset=4; Value=999 },
     @{ Name='zero-team-size'; Offset=12; Value=0 },
     @{ Name='zero-ticks'; Offset=16; Value=0 },
     @{ Name='frame-limit'; Offset=20; Value=100001 },
-    @{ Name='frame-length'; Offset=24; Value=4294967295 },
-    @{ Name='command-after-end'; Offset=32; Value=2000 },
-    @{ Name='foreign-unit'; Offset=74; Value=7 }
+    @{ Name='unknown-map'; Offset=32; Value=999 },
+    @{ Name='frame-length'; Offset=$headerSize; Value=4294967295 },
+    @{ Name='command-after-end'; Offset=($headerSize + 8); Value=2000 },
+    @{ Name='foreign-unit'; Offset=$lastUnitOffset; Value=7 }
 )) {
     [byte[]]$bad = $golden.Clone()
     [byte[]]$value = [BitConverter]::GetBytes([uint32]$mutation.Value)
     [Array]::Copy($value, 0, $bad, $mutation.Offset, 4)
     Reject-Replay $mutation.Name $bad
 }
+[byte[]]$bad = $golden.Clone()
+$bad[3] = 4
+Reject-Replay 'container-version' $bad
+[byte[]]$bad = $golden.Clone()
+$bad[24] = $bad[24] -bxor 1
+Reject-Replay 'wrong-content' $bad
 Reject-Replay 'trailing-data' ([byte[]]($golden + 0))
+# Existing Foundry VFR1 and VFR2 recordings still use the implicit map.
+foreach ($version in 1,2) {
+    $lastHeaderByte = if ($version -eq 1) {23} else {31}
+    [byte[]]$legacy = $golden[0..$lastHeaderByte] + $golden[$headerSize..($golden.Length - 1)]
+    $legacy[3] = $version
+    $legacyPath = Join-Path $OutputDirectory "foundry-v$version.vfr"
+    $legacyTrace = Join-Path $OutputDirectory "foundry-v$version.trace"
+    [IO.File]::WriteAllBytes($legacyPath, $legacy)
+    & $Executable --replay $legacyPath --trace $legacyTrace
+    if ($LASTEXITCODE -ne 0 -or (Get-FileHash $legacyTrace).Hash -ne (Get-FileHash $recordTrace).Hash) { throw "Legacy Foundry VFR$version playback differs" }
+}
 # A valid replay with no frames must leave both teams idle: no generated AI.
-[byte[]]$empty = $golden[0..23]
+[byte[]]$empty = $golden[0..($headerSize - 1)]
 [Array]::Clear($empty, 20, 4)
 $emptyPath = Join-Path $OutputDirectory 'empty-input.vfr'
 $emptyTrace = Join-Path $OutputDirectory 'empty-input.trace'

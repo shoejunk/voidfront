@@ -229,15 +229,13 @@ int main(int argc, char** argv) {
         sample();
         std::ofstream record;
         uint32_t written_frames=0;
-        size_t replay_index=0, written_bytes=24;
+        size_t replay_index=0, written_bytes=36;
         if (!record_path.empty()) {
             record.open(record_path,std::ios::binary); if(!record) throw std::runtime_error("record open failed");
-            record.write(map==vf::Map::Foundry?"VFR\1":"VFR\3",4); write_u32(record,vf::kProtocolVersion); write_u32(record,seed);
+            record.write("VFR\3",4); write_u32(record,vf::kProtocolVersion); write_u32(record,seed);
             write_u32(record,count); write_u32(record,ticks); write_u32(record,0);
-            if (map!=vf::Map::Foundry) {
-                write_u32(record,static_cast<uint32_t>(vf::kLockstepContentId)); write_u32(record,static_cast<uint32_t>(vf::kLockstepContentId>>32));
-                write_u32(record,static_cast<uint32_t>(map)); written_bytes=36;
-            }
+            write_u32(record,static_cast<uint32_t>(vf::kLockstepContentId)); write_u32(record,static_cast<uint32_t>(vf::kLockstepContentId>>32));
+            write_u32(record,static_cast<uint32_t>(map));
         }
         std::vector<int64_t> durations;
         std::vector<int64_t> active_durations;
