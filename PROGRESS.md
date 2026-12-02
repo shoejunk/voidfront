@@ -55,6 +55,22 @@ The final Windows executable replayed the 800-tick duel in agreement
 with both native readers. See the original and revised footage in
 `artifacts/arrival-client-2026-12-01/current-position-final.mp4`.
 
+Final export `artifacts/arrival-final-windows-2026-12-01/Voidfront.exe`
+completed scripted offline victory at 4,512, defeat at 3,227, and both
+restarts. Two rendered players reached the first contested victory at
+7,218 with hash `80b9878b0e55195a` and returned to offline play. The
+recordings passed 22 full replays and 123 shorter comparisons. The serial
+development PC 1080p frame p99 was 20.143 ms at 200 and 67.664 ms at 500,
+both over budget. The opposing-stream tests still had zero exact arrivals
+at either size by 4,000. The duel audio track was silent. The two dark
+offline attack captures do not establish attack visibility.
+
+Next run starts with the December 1 corner-post recordings. A parked
+walker covers a terrain waypoint, stopping another at tick 177. A player
+waypoint and a queued Move reach the original goal at 381. Both spawns,
+the no-post and departure controls, and all four native readers agree.
+See the dated TESTING entry and `.voidfront-agent/roadmap.md` for the cases.
+
 ## 2026-11-30 21:05 America/Los_Angeles — narrow formation slots
 
 Resumed `dev` at `76e6443` after the November 29 task ended at its usage

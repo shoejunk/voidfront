@@ -1,5 +1,177 @@
 # Verification ledger
 
+## 2026-12-01 — reached orders, firing on the death tick and neighboring formations
+
+**Foundry duel.** The November 30 Move and Stop files contain two orders.
+The November 30 Debug and Release readers reproduced the one-sided loss
+on Move. On `7ff4fd1ffafd33c9` both controls produced the same full trace.
+Both units take their first hit at 193 and die at 313. The independent
+96-recording corpus covered both players, reissuing a Move on the firing
+tick, an exact or one-unit-away destination, queued duplicate waypoints,
+promotion to Attack Move, explicit replacements and reissuing formation
+slots. It compared 26,380 tick hashes and 148 prefix snapshots including
+queue contents. See `artifacts/arrival-review-2026-12-01/{baseline,candidate}`.
+
+For the live UDP control, the same two orders executed at tick 4 to
+allow the input buffer to fill. Two stock Windows peers, one Debug and
+one Release, confirmed 360 ticks per run. Previous Move ended with
+health 0/100. Revised Move and both Stop controls ended at 0/0 on 317.
+The guest had only its own commands. The verifier checked command bytes,
+timing coverage, both live traces and both resulting archives against
+native replay. See `artifacts/arrival-runtime-2026-12-01/{before,first,final}`.
+
+**Screen input.** The pinned script-capable Godot executable loaded the
+frozen PCK and its Release bridge. Software mouse events selected one
+walker and issued five orders in the normal Scale128 scene. At both
+1280×720 and 1920×1080, a second click on the same rounded screen pixel
+sent (4800,16063) at tick 48, exactly the walker's current position.
+It previously remained in Move. On the revised scene the next snapshot
+reported Stop. At tick 52 an exact Move, a queued duplicate and a queued
+trip to (5053,16323) now produce travel on tick 53 and arrival on 64.
+The previous arrival was 65. Both native readers reproduced all 90 hashes
+in each capture. See `input-*` under the three runtime directories above.
+The packaged EXE separately ran the replay and the complete match fixtures.
+
+**File compatibility.** A legacy VFR1 recording of the original duel has
+no content stamp and gives a different winner under the same protocol.
+New native offline recordings for every map use the 36-byte VFR3 header.
+Both current Foundry recorders produced identical bytes and each old reader
+rejected them. The two new readers retained VFR1 and VFR2 playback.
+`tools/verify.ps1` passed in the Windows build, including 19 malformed
+inputs and seven filename alias checks per configuration, 2,000 equal
+tick hashes and ten repeat playbacks. Four old/new UDP pairs rejected
+the content mismatch before advancing. Both normal build layouts passed
+12/12 CTests in Debug and Release. An initial sandboxed MSVC Debug build
+failed with C1902. Two test setups that relied on the broken Move behavior
+were corrected and the full independent crowd ledger now observes the
+departure shot at 185. It passed 20 runs and rejected 23 corrupted ledgers.
+See `artifacts/arrival-runtime-2026-12-01` and
+`artifacts/arrival-review-2026-12-01/official-recorder`.
+
+**Neighboring slots.** In the original two-trio recordings the leading
+walkers settled at 252 and 273. Both middle walkers repeated their approach
+through 1,200. At 768 fixed units of row separation, the new planner
+lets each finish at 294. It makes the exception only for two friendly
+unqueued Moves on their last static route leg, and only for replacement
+plans into a narrow gap between stopped neighbors. It includes detours
+and current waypoints in the separation test. In 2,880 ridge trials an
+endpoint-only experiment classified 33 bending routes as disjoint when
+they entered the other approach. The final rule kept all previous arrivals
+and full swept clearance. Both players together reenacted all four trios
+in a 420-tick session with 24 commands. All 12 units arrived, up from eight.
+
+| Checked cases | Previous | Final |
+| --- | ---: | ---: |
+| 334 translated groups with six settled | 134 | 324 |
+| 1,440 permutations complete by 760 | 1,402 | 1,402 |
+| 3,600 crossing pairs, individual arrivals | 7,200 | 7,200 |
+| Last of 198 movers in independent trios on a 200-unit roster | 135 | 124 |
+| Last of 498 movers in independent trios on a 500-unit roster | 135 | 125 |
+| Opposing-stream arrivals at 4,000, 200 / 500 units | 0 / 0 | 0 / 0 |
+
+Across the expanded set of 524 recordings, the private simulation and
+both official readers agreed on 628,800 tick hashes and all endpoint
+unit states. All 504 feasible groups finished. The 20 failures require
+overlapping final footprints. The prior 18 guard games matched all
+571,781 state hashes. The measured search maximum remained eight per
+tick. Concurrent development-host headless crossing runs measured
+simulation p95/p99 of 2.756/3.134 ms at 200 and 4.027/4.849 ms at 500.
+See `artifacts/arrival-{sim,review}-2026-12-01` and the final runtime
+directory for the unchanged dense crossing goals.
+
+**Rendered combat.** The previous package showed both death clips but
+neither beam from the fatal volley. Two full native readers matched every
+tick of the revised 800-tick Windows playback. At 20 fps the final film
+shows both teams firing on tick 313 and the beams gone on 314. In paused
+single-step playback they persist through 314 and clear on 315. The rig's
+tool tip supplies the origin. For a moving target, four earlier impacts
+landed up to 0.1213 world units behind its displayed center. Across five
+interpolation fractions all 110 revised impacts landed within 0.00000025
+world units. Three 7,224-tick fog checks included deliberately hidden
+targets and shooters. The final packaged duel's audio track was silent.
+Destruction of an anchor still clears the target ID on its last tick.
+
+I inspected the sampled combat frames, the 1080p victory frame and the
+retained SC2 mineral-line reference. The two colored beams can be told
+apart at normal zoom. Both players' cream hulls still share a silhouette,
+and the fallen units lose contrast against the floor. The SC2 reference
+retains visible team color and dark joints on small workers. The revised
+film is `artifacts/arrival-client-2026-12-01/current-position-final.mp4`.
+The independent visual receipt is in `artifacts/arrival-review-2026-12-01/visual`.
+
+**Complete games and transport.** The final frozen export is
+`artifacts/arrival-final-windows-2026-12-01/Voidfront.exe`. Its six
+distribution files match the ordinary package. The scripted offline
+player won at 4,512 (`ba108f70f9684049`). In the separate 20 Hz game
+the AI won at 3,227 (`f310d1f335c4c917`). Both restarted. Eleven
+native replays matched each full recording, and the audits rejected
+13 and 11 altered results. The defeat fixture kept its camera across
+the map after issuing an order. The counterattack and anchor-under-attack
+stills mostly show fog. The anchor's damage is established by the
+recording, while the attack's on-screen readability remains unchecked
+in those captures.
+
+The 120-tick native suite passed 22 fault and compatibility cases. Six
+rendered transport cases passed, including 80/160 ms RTT, a withheld frame,
+delay mismatch and disconnect. At 80 ms RTT with 20 ms jitter and 1%
+simulated loss, the packaged clients each applied three software inputs.
+Event-to-execution p95 was 150.581/146.174 ms. Immediate visual feedback
+was 8.723/6.156 ms p95 and the first displayed execution was
+166.519/162.400 ms p95. This was loopback during concurrent verification.
+The host-side execution sample exceeded the 150 ms target. A separate
+two-client rematch preserved eight archive playbacks, including a guest
+EOF after 63 confirmed ticks in the second round. See the dated
+`arrival-{net,client-net,terminal,victory-audit,defeat-audit}` directories.
+
+After rendering finished, six serial 240-tick native peer trials ran
+the delay study. At 80 ms configured RTT and a two-tick buffer, p95
+from generated command to execution was 102.197/101.353 ms. The packet
+relay dropped 31/24 packets in those directions. These timings exclude
+Godot input and rendering. See `artifacts/arrival-delay-2026-12-01`.
+
+Two rendered Windows clients played a contested Glass Reach game to the
+first victory at 7,218 and agreed on `80b9878b0e55195a`. Both returned
+to offline play. Their 44 commands and cargo views passed the two-player
+audit with 22 full native runs, 123 prefixes, 82 phase snapshots, 32
+cargo captures, 10 offline-return runs and 39 rejected corruptions.
+The original recordings and PNGs are in `artifacts/arrival-contested-2026-12-01`.
+The independent native playback results are in
+`artifacts/arrival-contested-audit-2026-12-01/summary.json`.
+
+**Development PC performance.** After the match audits finished, the final
+Windows game ran the ordinary Scale128 profile at 1920×1080 on the RTX
+2070 SUPER. Each roster had 60 warmup frames and 300 measured frames.
+
+| Units | Frame interval p95 | Frame interval p99 | Frames over 16.67 ms | Peak resident memory |
+| ---: | ---: | ---: | ---: | ---: |
+| 200 | 19.384 ms | 20.143 ms | 211/300 | 242,167,808 bytes |
+| 500 | 65.352 ms | 67.664 ms | 300/300 | 273,936,384 bytes |
+
+Both p99 values exceed the 16.67 ms budget. The captures are in
+`artifacts/arrival-frame{200,500}-2026-12-01.json` with separate host
+receipts. The reference Ryzen 5 5600 / RTX 3060 has yet to be tested.
+The independent reviewer checked focus, process IDs and prelaunch payload
+hashes. At 500 units the main script alone took 16.250 ms p95, with
+4,165–4,170 draw calls and roughly 2.44 million primitives per frame.
+There was no GPU timing or complete CPU frame breakdown. The raw-sample
+audit is in `artifacts/arrival-review-2026-12-01/performance/summary.json`.
+Human play, balance, physical-network soak, content, terrain, final sound,
+and independent shipping approval remain open.
+
+**Next reproducible failure.** The four December 1 corner-post files in
+`.voidfront-agent/replays` capture a parked ally blocking the first static
+waypoint of another walker. Both Debug and Release binaries from both
+build layouts replayed the ten ordinary and control recordings. All
+72,000 full-playback tick hashes and 680 prefixes matched. With the ally
+still parked, sending an explicit waypoint at 300 and queuing the original
+goal reaches it at 381. The matching unassisted traveler last moved at 177
+and stayed stuck through 1,800. See the roadmap for the exact coordinates.
+A separate three-walker 26-tick cycle is recorded in
+`artifacts/arrival-review-2026-12-01/next-pulse`. Shifting the settled
+third walker one fixed unit on 240 and back on 241 let the original two
+orders finish at 261 and 265. The same pulse one tick earlier or later
+did not resolve it.
+
 ## 2026-11-30 — a narrow formation slot under simultaneous movement
 
 In the November 29 three-walker recordings, the first two walkers settle

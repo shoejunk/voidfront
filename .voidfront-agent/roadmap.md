@@ -1,5 +1,27 @@
 # Continuing roadmap
 
+## 2026-12-01 — a parked walker covers the first waypoint around a ridge
+
+Replay `2026-12-01-corner-post-{plain,via}-p{0,1}.vfr` from
+`.voidfront-agent/replays` on content `7ff4fd1ffafd33c9`. Three Move
+commands reproduce the stall with a parked ally, a traveler and no
+hostile movement. The traveler makes its last step at 177 and waits at
+(3686,2302) through 1,800. Its goal is (5200,1792). The first static
+waypoint at (3776,2368) lies inside the clearance rectangle around the
+ally at (3776,2433). Reissuing the destination at 300 leaves it stuck.
+Moving the ally clears the trip at 355. A waypoint at (3520,2704)
+followed by the original queued goal reaches it at 381 with the ally
+still in place. Both spawns reproduce the result.
+
+Instrument the local route candidate at 178 and 180. Test a bounded
+search that routes around the parked ally and ridge toward the actual
+destination. Check the ordinary orders, full swept clearance, parked ally
+position, post departure and obstructed goals. Retain the 768 and 1,344
+formation passes, narrow-slot traffic cases, exact Move/Attack Move
+semantics and eight-search budget. The 200/500 opposing-stream crossings
+remain open. The fixture, oracle, and four-reader checks are in
+`artifacts/arrival-sim-2026-12-01/corner`.
+
 ## 2026-11-30 — a stationary Move can prevent return fire
 
 First replay `2026-11-30-current-position-{move,stop}.vfr` from

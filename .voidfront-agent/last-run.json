@@ -1,61 +1,283 @@
 {
-  "run": "2026-11-30-narrow-slots-and-whole-turn-peer-recording",
-  "checkpoint_utc": "2026-12-01T05:51:25.615058+00:00",
+  "run": "2026-12-01-reached-move-and-neighboring-formations",
+  "checkpoint_utc": "2026-12-02T05:31:09.068474+00:00",
   "branch": "dev",
-  "baseline_commit": "76e6443094e79884b06a1493aa7022ea07510c75",
-  "source_commit": "be429f3cac556bd541328cdcdd841dd2ee2a63c4",
-  "content_id": "6549a351be70d0ec",
+  "baseline_commit": "660f8e6c0f4c5d7ba13067fd45caaea15c02e7ad",
+  "source_commit": "99324871c886ed6c1d7437cfbd1503f7fa7282f2",
+  "content_id": "7ff4fd1ffafd33c9",
   "protocol": 14,
-  "package": "C:\\dev\\voidfront\\artifacts\\trio-verified-windows-2026-11-30\\Voidfront.exe",
+  "package": "C:\\dev\\voidfront\\artifacts\\arrival-final-windows-2026-12-01\\Voidfront.exe",
   "distribution_sha256": {
-    "glass-reach-opening.vfr": "9db3b2ea6a8d85ef8f612ddba9df7172409923d1f354d94f76c34cece072c649",
+    "glass-reach-opening.vfr": "53a0df7cb672ac932574638abd587679ec744a33e96b0af77083a392ec6074b6",
     "GODOT_CPP_LICENSE.md": "26a5b210d90760156ce886267ce9df235787dcc6cebfd7ecd95ef5b6fdcc95bf",
     "PLAY.md": "2a5dece1638d639c1deb48eb8851ea7b02204f0f9a6880a58033a5f4d06f1f1b",
     "Voidfront.exe": "d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562",
-    "Voidfront.pck": "d426f709bcb382a7b1a53b31e1788acd7a3ef66b20d57fc944a0d7f4bfc6c42b",
-    "voidfront_bridge.dll": "3e2c2d92b24cc6eda7761773a3d6c4050846282573f8ad66ed9041ab87cbba7a"
+    "Voidfront.pck": "52144d435acad556b7b75f8df8dc725e9bb1281fa608936bb102d8e6dbbea913",
+    "voidfront_bridge.dll": "3a9fcf7a47356fd7afb7c306d2859664a1e7e0535fdcbbd3163a30db3b3e1231"
   },
-  "comparison_film": "C:\\dev\\voidfront\\artifacts\\trio-runtime-2026-11-30\\narrow-formation.mp4",
-  "package_play_instructions": "C:\\dev\\voidfront\\artifacts\\trio-verified-windows-2026-11-30\\PLAY.md",
-  "isolated_mid_slot": {
-    "before": "64-tick orbit through 2000",
-    "after": [
-      212,
-      233,
-      254
-    ]
-  },
-  "concurrent_slots": {
-    "movers": [
-      198,
-      498
+  "comparison_film": "C:\\dev\\voidfront\\artifacts\\arrival-client-2026-12-01\\current-position-final.mp4",
+  "duel": {
+    "stock_hp": [
+      0,
+      100
     ],
-    "before_at_750": [
-      132,
-      332
+    "revised_hp": [
+      0,
+      0
     ],
-    "after_at_135": [
-      198,
-      498
-    ]
-  },
-  "opposite_streams_at_4000": {
-    "200": 0,
-    "500": 0
-  },
-  "independent_replay_audit": {
-    "cases": 20,
-    "summary_sha256": "b809872e984c7c38af0c8e3bb1f8917b84f740b927e2df2dd7edad5ea37c7ba8",
-    "binaries": {
-      "Private": "c9ae12238760ed2461291982c3b92476242c797cd5cd4bc746a5dccffcf91b7e",
-      "debug": "4d5a76ef91524c5dd297fc44f8e5ba05a7f7e8cbd58419d56db71aaa1671e6e1",
-      "release": "b244e55a1bcabde47ad44b45f2c3410c107304d83b91be3156529432a21b1ee5"
+    "first_damage": 193,
+    "death_tick": 313,
+    "viewer_hash": "64d1c1f838215ac3",
+    "cases": 96,
+    "hashes": 26380,
+    "prefixes": 148,
+    "live": {
+      "ticks": 360,
+      "requested_ticks": 360,
+      "commands": [
+        1,
+        1
+      ],
+      "processes": [
+        26044,
+        17536
+      ],
+      "input_delay": 2,
+      "ports": [
+        61843,
+        61844
+      ],
+      "hash": "17692947096209098157",
+      "source_sha256": "b903171633a477f590d282b8b656727363e634a2d8818b2d0ddfd3d7d414df7e",
+      "applied_sha256": "87bac69babace590eac268d12c2d234afec2fa79e82a5b0bfad25afd88d475f5",
+      "binary_sha256": {
+        "sim\\Debug\\voidfront_headless.exe": "279a56907302a6c0b60aea6d04cc1fca9ad1c218c702f864b963407a7c17b0af",
+        "Debug\\voidfront_peer.exe": "8e5b35dcb2001e3a0207072bd0da73188e305f3df141d71877b9c7e378042c67",
+        "sim\\Release\\voidfront_headless.exe": "6b7270ed526491dfdbeb7a9bf60920f51a19633263a26ac8fb8d78dfa6f19d20",
+        "Release\\voidfront_peer.exe": "ff2b8c217a5a8bb58b51a61a0bb4a4933dd0f881f0f9a69b71ee5ee371bed190"
+      }
     }
   },
-  "movement_review": "C:\\dev\\voidfront\\artifacts\\trio-review-2026-11-30\\review.md",
-  "historical_regression": {
-    "recordings": 18,
-    "state_hashes": 571781
+  "mouse_input": {
+    "1280x720": {
+      "events": [
+        [
+          3,
+          1,
+          0,
+          1,
+          4800,
+          16063,
+          1,
+          1
+        ],
+        [
+          48,
+          2,
+          0,
+          1,
+          4800,
+          16063,
+          1,
+          1
+        ],
+        [
+          52,
+          3,
+          0,
+          1,
+          4800,
+          16063,
+          1,
+          1
+        ],
+        [
+          52,
+          4,
+          0,
+          11,
+          4800,
+          16063,
+          1,
+          1
+        ],
+        [
+          52,
+          5,
+          0,
+          11,
+          5053,
+          16323,
+          1,
+          1
+        ]
+      ],
+      "repeat_order": 0,
+      "first_tick_travel": true,
+      "followup_arrival": 64,
+      "checked_ticks": 90,
+      "renderer": "NVIDIA GeForce RTX 2070 SUPER",
+      "resolution": "1280x720"
+    },
+    "1920x1080": {
+      "events": [
+        [
+          3,
+          1,
+          0,
+          1,
+          4800,
+          16063,
+          1,
+          1
+        ],
+        [
+          48,
+          2,
+          0,
+          1,
+          4800,
+          16063,
+          1,
+          1
+        ],
+        [
+          52,
+          3,
+          0,
+          1,
+          4800,
+          16063,
+          1,
+          1
+        ],
+        [
+          52,
+          4,
+          0,
+          11,
+          4800,
+          16063,
+          1,
+          1
+        ],
+        [
+          52,
+          5,
+          0,
+          11,
+          5053,
+          16323,
+          1,
+          1
+        ]
+      ],
+      "repeat_order": 0,
+      "first_tick_travel": true,
+      "followup_arrival": 64,
+      "checked_ticks": 90,
+      "renderer": "NVIDIA GeForce RTX 2070 SUPER",
+      "resolution": "1920x1080"
+    }
+  },
+  "moving_impacts": {
+    "tests": 110,
+    "prior_missed": 20,
+    "prior_max_world": 0.121345743536949,
+    "final_max_world": 2.45756240246919e-07
+  },
+  "combat_fog": [
+    {
+      "hash": "dc49cb1ad9674f2e",
+      "player": 0,
+      "redacted": false,
+      "shot_visibility": {
+        "true/true/structure": 197,
+        "true/true/unit": 78
+      },
+      "terminal_cooldown_without_target": 1,
+      "ticks": 7224
+    },
+    {
+      "hash": "dc49cb1ad9674f2e",
+      "player": 1,
+      "redacted": false,
+      "shot_visibility": {
+        "false/true/unit": 2,
+        "true/true/structure": 197,
+        "true/true/unit": 76
+      },
+      "terminal_cooldown_without_target": 1,
+      "ticks": 7224
+    },
+    {
+      "hash": "dc49cb1ad9674f2e",
+      "player": 0,
+      "redacted": true,
+      "shot_visibility": {
+        "false/true/unit": 8,
+        "true/false/structure": 197,
+        "true/false/unit": 70
+      },
+      "terminal_cooldown_without_target": 1,
+      "ticks": 7224
+    }
+  ],
+  "narrow_slots": {
+    "old_complete_at_1200": 4,
+    "final_arrivals": [
+      252,
+      273,
+      294,
+      252,
+      273,
+      294
+    ],
+    "official_recordings": 524,
+    "official_hashes": 628800,
+    "all_six": 504,
+    "old_guard_games": 18,
+    "guard_hashes": 571781,
+    "network": {
+      "ticks": 420,
+      "requested_ticks": 420,
+      "commands": [
+        12,
+        12
+      ],
+      "processes": [
+        17656,
+        37020
+      ],
+      "input_delay": 2,
+      "ports": [
+        61845,
+        61846
+      ],
+      "hash": "6893316102168096766",
+      "source_sha256": "c22eacc4b016c6214be37b93b2188aaaf702f32bbddda833b2e636f5b413b546",
+      "applied_sha256": "c22eacc4b016c6214be37b93b2188aaaf702f32bbddda833b2e636f5b413b546",
+      "binary_sha256": {
+        "sim\\Debug\\voidfront_headless.exe": "279a56907302a6c0b60aea6d04cc1fca9ad1c218c702f864b963407a7c17b0af",
+        "Debug\\voidfront_peer.exe": "8e5b35dcb2001e3a0207072bd0da73188e305f3df141d71877b9c7e378042c67",
+        "sim\\Release\\voidfront_headless.exe": "6b7270ed526491dfdbeb7a9bf60920f51a19633263a26ac8fb8d78dfa6f19d20",
+        "Release\\voidfront_peer.exe": "ff2b8c217a5a8bb58b51a61a0bb4a4933dd0f881f0f9a69b71ee5ee371bed190"
+      }
+    }
+  },
+  "crowd_crossing": {
+    "200": {
+      "ticks": 4000,
+      "settled": 0,
+      "sim_p95_ms": 2.7557,
+      "sim_p99_ms": 3.1341
+    },
+    "500": {
+      "ticks": 4000,
+      "settled": 0,
+      "sim_p95_ms": 4.0271,
+      "sim_p99_ms": 4.8492
+    }
   },
   "official_builds": {
     "windows": {
@@ -67,224 +289,148 @@
       "Release": "12/12"
     }
   },
+  "native_recording": {
+    "format": "VFR3",
+    "legacy": [
+      "VFR1",
+      "VFR2"
+    ],
+    "rejected_per_build": 19,
+    "aliases_per_build": 7,
+    "repeated_2000_tick_playbacks": 10
+  },
   "native_network_cases": 22,
   "packaged_network_cases": 6,
-  "isolated_loopback_timing": {
-    "report": "C:\\dev\\voidfront\\artifacts\\trio-delay-2026-11-30\\summary.json",
-    "cases": [
-      {
-        "case": "mixed-80ms",
-        "input_delay_ticks": 2,
-        "command_p95_ms": [
-          101.1156,
-          101.7002
-        ],
-        "pacing_hz": [
-          19.9903310365,
-          19.9825910663
-        ]
-      },
-      {
-        "case": "mixed-160ms",
-        "input_delay_ticks": 2,
-        "command_p95_ms": [
-          105.0526,
-          103.8983
-        ],
-        "pacing_hz": [
-          19.844868264,
-          19.8482929364
-        ]
-      },
-      {
-        "case": "mixed-clean-delay2",
-        "input_delay_ticks": 2,
-        "command_p95_ms": [
-          102.0682,
-          102.3211
-        ],
-        "pacing_hz": [
-          19.997399836,
-          19.9976389399
-        ]
-      },
-      {
-        "case": "mixed-clean-delay4",
-        "input_delay_ticks": 4,
-        "command_p95_ms": [
-          201.1299,
-          201.9024
-        ],
-        "pacing_hz": [
-          19.9980694751,
-          19.9983597998
-        ]
-      },
-      {
-        "case": "mixed-160ms-delay4",
-        "input_delay_ticks": 4,
-        "command_p95_ms": [
-          201.3272,
-          201.5204
-        ],
-        "pacing_hz": [
-          19.9991714151,
-          19.9993536611
-        ]
-      },
-      {
-        "case": "mixed-clean-80ms-control",
-        "input_delay_ticks": 2,
-        "command_p95_ms": [
-          101.8079,
-          101.4637
-        ],
-        "pacing_hz": [
-          19.9983765335,
-          19.9974898548
-        ]
-      }
-    ]
-  },
-  "replay_driven_udp": {
-    "final": {
-      "ticks": 512,
-      "requested_ticks": 512,
-      "commands": [
-        6,
-        6
-      ],
-      "processes": [
-        20360,
-        27216
-      ],
-      "input_delay": 2,
-      "ports": [
-        56717,
-        56718
-      ],
-      "hash": "8747633043421775439",
-      "source_sha256": "b4de3f411dadded68a333e7e1f6d2baf43f337b182a55946755863f29a2d0170",
-      "applied_sha256": "b4de3f411dadded68a333e7e1f6d2baf43f337b182a55946755863f29a2d0170",
-      "binary_sha256": {
-        "sim\\Debug\\voidfront_headless.exe": "4d5a76ef91524c5dd297fc44f8e5ba05a7f7e8cbd58419d56db71aaa1671e6e1",
-        "Debug\\voidfront_peer.exe": "aef7261065f3aeeb0479765835957a273bc926dd32ce92af668b0e12f73320e0",
-        "sim\\Release\\voidfront_headless.exe": "b244e55a1bcabde47ad44b45f2c3410c107304d83b91be3156529432a21b1ee5",
-        "Release\\voidfront_peer.exe": "61e807c32cc53b79d1ecac75854b148baeea47376f2384f5a78af8ac48d974e0"
-      }
+  "terminal_loss": true,
+  "client_80ms": [
+    {
+      "player": 0,
+      "applied_inputs": 3,
+      "execution_p95_ms": 150.581,
+      "display_p95_ms": 166.519,
+      "feedback_p95_ms": 8.723
     },
-    "coupled": {
-      "ticks": 512,
-      "requested_ticks": 512,
-      "commands": [
-        12,
-        12
-      ],
-      "processes": [
-        36032,
-        14672
-      ],
-      "input_delay": 2,
-      "ports": [
-        56719,
-        56720
-      ],
-      "hash": "5770700871464435023",
-      "source_sha256": "75f927922ba04424769d6557a5202ce51604ec7200899a643fd38986e0b44055",
-      "applied_sha256": "75f927922ba04424769d6557a5202ce51604ec7200899a643fd38986e0b44055",
-      "binary_sha256": {
-        "sim\\Debug\\voidfront_headless.exe": "4d5a76ef91524c5dd297fc44f8e5ba05a7f7e8cbd58419d56db71aaa1671e6e1",
-        "Debug\\voidfront_peer.exe": "aef7261065f3aeeb0479765835957a273bc926dd32ce92af668b0e12f73320e0",
-        "sim\\Release\\voidfront_headless.exe": "b244e55a1bcabde47ad44b45f2c3410c107304d83b91be3156529432a21b1ee5",
-        "Release\\voidfront_peer.exe": "61e807c32cc53b79d1ecac75854b148baeea47376f2384f5a78af8ac48d974e0"
-      }
+    {
+      "player": 1,
+      "applied_inputs": 3,
+      "execution_p95_ms": 146.174,
+      "display_p95_ms": 162.4,
+      "feedback_p95_ms": 6.156
     }
-  },
-  "recording_cap_tests": {
-    "commands": {
-      "ticks": 3127,
-      "commands": 99999
+  ],
+  "serial_native_delay": [
+    {
+      "case": "mixed-80ms",
+      "p95_ms": [
+        102.1973,
+        101.3527
+      ]
     },
-    "bytes": {
-      "ticks": 2038,
-      "commands": 65152,
-      "bytes": 67106592
+    {
+      "case": "mixed-160ms",
+      "p95_ms": [
+        124.4225,
+        103.076
+      ]
+    },
+    {
+      "case": "mixed-clean-delay2",
+      "p95_ms": [
+        102.2384,
+        101.7989
+      ]
+    },
+    {
+      "case": "mixed-clean-delay4",
+      "p95_ms": [
+        201.9313,
+        201.5095
+      ]
+    },
+    {
+      "case": "mixed-160ms-delay4",
+      "p95_ms": [
+        201.9013,
+        202.5174
+      ]
+    },
+    {
+      "case": "mixed-clean-80ms-control",
+      "p95_ms": [
+        101.6164,
+        101.6441
+      ]
     }
-  },
+  ],
   "offline": {
     "player_win": {
       "winner": 0,
       "ticks": 4512,
       "final_hash": "ba108f70f9684049",
       "timing_mode": "accelerated_eight_ticks_per_frame",
-      "native_playbacks": 11,
-      "rejected_mutations": 13
+      "playbacks": 11,
+      "mutations": 13
     },
     "ai_win": {
       "winner": 1,
-      "ticks": 3228,
-      "final_hash": "9ff3df329ef7e504",
+      "ticks": 3227,
+      "final_hash": "f310d1f335c4c917",
       "timing_mode": "real_time_20hz",
-      "native_playbacks": 11,
-      "rejected_mutations": 11
+      "playbacks": 11,
+      "mutations": 11
     }
   },
   "contested": {
     "winner": 0,
-    "first_outcome_tick": 7224,
-    "final_hash": "01da1dff867b2371",
-    "client_processes": [
-      34212,
-      27088
+    "ticks": 7218,
+    "hash": "80b9878b0e55195a",
+    "pids": [
+      45228,
+      3948
     ],
-    "udp_ports": [
-      59799,
-      59800
+    "ports": [
+      61827,
+      61828
     ],
-    "full_phases_audited": 82,
-    "native_playbacks": 22,
-    "prefixes": 159,
-    "commands": 44,
-    "offline_returns": 10,
-    "rejected_mutations": 39,
-    "visible_cargo": {
+    "native": 22,
+    "prefixes": 123,
+    "phases": 82,
+    "cargo": {
       "status": "verified",
       "version": 1,
       "captures_by_report": {
         "p0.json": 16,
         "p1.json": 16
       }
-    }
-  },
-  "lobby_terminal_loss": {
-    "ok": true,
-    "processes": [
-      14688,
-      7768
-    ],
-    "ports": [
-      43259,
-      43260
-    ]
+    },
+    "offline_returns": 10,
+    "rejected": 39
   },
   "development_host_1080p": {
     "200": {
-      "samples": 300,
-      "focused_frames": 300,
-      "p95_ms": 29.694,
-      "p99_ms": 32.23,
-      "runtime_peak_resident_bytes": 263843840,
-      "report": "C:\\dev\\voidfront\\artifacts\\trio-frame200-2026-11-30.json"
+      "frames": 300,
+      "focused": 300,
+      "p95_ms": 19.384,
+      "p99_ms": 20.143,
+      "peak_resident_bytes": 242167808,
+      "frames_over_16_67ms": 211
     },
     "500": {
-      "samples": 300,
-      "focused_frames": 300,
-      "p95_ms": 131.781,
-      "p99_ms": 141.202,
-      "runtime_peak_resident_bytes": 282714112,
-      "report": "C:\\dev\\voidfront\\artifacts\\trio-frame500-2026-11-30.json"
+      "frames": 300,
+      "focused": 300,
+      "p95_ms": 65.352,
+      "p99_ms": 67.664,
+      "peak_resident_bytes": 273936384,
+      "frames_over_16_67ms": 300
     }
   },
-  "next": "Compare the two current-position VFRs. Move at the exact current position suppresses return fire and leaves the enemy at 100 HP. Then resolve the remaining 768-unit separation without losing six-walker permutation 251430.",
-  "open_gates": "Dense opposing traffic, reference frame time, human play and balance, physical network soak, faction content, production assets, legibility and shipping review."
+  "next_run_replays": {
+    "2026-12-01-corner-post-plain-p0.vfr": "36f4f14343107392ebea26b4ece62c06af1d1d5a3daf57cbfc1abf32fe97a4b3",
+    "2026-12-01-corner-post-plain-p1.vfr": "ef6e411c821b09955ad2b7f46d0f38982b1b3e2f987a90981fc6059cc98c14cb",
+    "2026-12-01-corner-post-via-p0.vfr": "47c84e2e5b17067335c5448ce36ba2563b93fb5da36654ca4e4c6fd1b0f1d33d",
+    "2026-12-01-corner-post-via-p1.vfr": "d80b1ec9d7a27727f1033495689970ae5f14d6b47450097cb5573a3eb9f5d8c0"
+  },
+  "next_run_proof": "C:\\dev\\voidfront\\artifacts\\arrival-sim-2026-12-01\\corner\\official\\summary.json",
+  "next": "Route around the parked ally covering the first terrain corner. The traveler stalls after 177; player bypass arrives at 381 on both spawns.",
+  "open_gates": "Opposing traffic, reference-hardware frame time, human input and balance, physical networking, 30-minute complete matches, faction content, art, audio and shipping."
 }
