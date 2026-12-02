@@ -29,6 +29,22 @@ inputs identically, rejected 19 malformed files each and agreed across
 screen position now returns it to Stop. At both 720p and 1080p it began
 the queued trip on the next tick, arriving at 64 instead of 65.
 
+Two friendly trios whose destination rows are 768 fixed units apart
+now finish at 252, 273 and 294 on both spawns. Previously the middle
+walker in each trio circled through 1,200. A walker can request a new
+approach to a narrow slot when the two friendly unqueued final routes,
+including their current detours, stay more than 256 fixed units apart
+on one axis. The rule retains moving traffic priority around bends and
+checks every physical step for collisions. The live two-player fixture
+sent 12 orders per side. All 12 walkers settled by 294, up from eight
+by 420. Both sides confirmed every tick of the 420-tick recording.
+
+All 1,440 six-walker permutation results were preserved. In 334 translated
+two-trio tests, 324 groups finished, up from 134. The ten remaining
+tests assigned overlapping destinations. All 7,200 walkers in the crossing
+controls arrived with legal sweeps. MSVC Debug and Release passed all
+12 tests in both build layouts on content `7ff4fd1ffafd33c9`.
+
 ## 2026-11-30 21:05 America/Los_Angeles — narrow formation slots
 
 Resumed `dev` at `76e6443` after the November 29 task ended at its usage

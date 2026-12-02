@@ -114,6 +114,29 @@ void append_yield_steps(nav::Point here,nav::Point peer_start,nav::Point peer_en
     if (dz && nav::Point{0,dz}!=travel) steps.push_back({here.x,here.z+dz});
 }
 
+// On a final Move leg, the cached waypoints describe both approaches.
+// Keep traffic priority whenever a turn, queued order or adjacent footprint
+// could put the other walker into this narrow slot.
+bool separated_final_moves(const Unit& mover,const Unit& other,nav::Point other_start) {
+    const auto final_leg=[](const Unit& u) {
+        return u.order==Order::Move && u.queue.empty() && u.path.size()==1 &&
+            u.path.front()==nav::Point{u.goal_x,u.goal_z};
+    };
+    if (mover.player!=other.player || !final_leg(mover) || !final_leg(other)) return false;
+    const auto bounds=[](const Unit& u,nav::Point start) {
+        nav::Rect box{std::min({start.x,u.x,u.goal_x,u.next_x}),std::min({start.z,u.z,u.goal_z,u.next_z}),
+            std::max({start.x,u.x,u.goal_x,u.next_x}),std::max({start.z,u.z,u.goal_z,u.next_z})};
+        for (const auto p:u.detour) {
+            box.min_x=std::min(box.min_x,p.x); box.max_x=std::max(box.max_x,p.x);
+            box.min_z=std::min(box.min_z,p.z); box.max_z=std::max(box.max_z,p.z);
+        }
+        return box;
+    };
+    const auto a=bounds(mover,{mover.x,mover.z}),b=bounds(other,other_start);
+    constexpr int pad=4*unit_radius;
+    return a.max_x+pad<b.min_x || b.max_x+pad<a.min_x || a.max_z+pad<b.min_z || b.max_z+pad<a.min_z;
+}
+
 std::vector<nav::Rect> stationary_group(const SpatialIndex& spatial,
         const std::vector<Unit>& units,const std::vector<nav::Point>& tick_start,
         const Unit& mover,const Unit& obstacle,nav::Point goal,bool replacing_maneuver,bool& has_traffic) {
@@ -129,8 +152,9 @@ std::vector<nav::Rect> stationary_group(const SpatialIndex& spatial,
         // The grid returns whole buckets. A neighbor's observed start/current
         // center span can lie entirely outside the queried planning window.
         if (replacing_maneuver &&
-            (std::max(old.x,other.x)<region.min_x || std::min(old.x,other.x)>region.max_x ||
-             std::max(old.z,other.z)<region.min_z || std::min(old.z,other.z)>region.max_z)) {
+            ((std::max(old.x,other.x)<region.min_x || std::min(old.x,other.x)>region.max_x ||
+             std::max(old.z,other.z)<region.min_z || std::min(old.z,other.z)>region.max_z) ||
+             separated_final_moves(mover,other,old))) {
             fringe_traffic=true;
             continue;
         }

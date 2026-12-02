@@ -111,12 +111,12 @@ void crossing_detours_at_rank_slots() {
 // These two trios approach disjoint openings. Each last mover used to see
 // the other only because its bucket straddled the local planning window.
 void independent_slot_approaches() {
-    for (uint32_t side:{0u,1u}) {
+    for (int separation:{768,1344}) for (uint32_t side:{0u,1u}) {
         vf::Sim sim(42,6);
         const auto orient=[&](int x) { return side?sim.width()*vf::kScale-x:x; };
         const uint32_t first=6*side+1;
         constexpr std::array<int,3> slots{0,2,1};
-        const auto row=[](uint32_t i) { return 2560+int(i/3)*1344; };
+        const auto row=[separation](uint32_t i) { return 2560+int(i/3)*separation; };
         for (uint32_t i=0;i<6;++i)
             order(sim,i+1,first+i,orient(640),row(i)+128*int(i%3));
         while (sim.tick()<200) step(sim,"independent_slots",nullptr);
@@ -179,7 +179,7 @@ void occupied_goal(std::ostream* trace) {
 }
 void moving_attack_target(std::ostream* trace) {
     vf::Sim sim(1,2);
-    order(sim,1,1,640,2432); // Suppress acquisition during setup.
+    order(sim,1,1,0,0,vf::Order::Hold);
     order(sim,2,2,900,2432);
     order(sim,1,3,2150,2530);
     for (int i=0;i<250;++i) step(sim,"moving_attack_target",trace);
@@ -405,7 +405,7 @@ void passing_units_at_rank_slots() {
     // into its rank. These four ordinary Move sequences regressed when the
     // search schedule for quiet gaps was applied unchanged in moving traffic.
     struct Case { uint32_t side; std::array<int,6> slots; uint32_t deadline=760; };
-    const std::array<Case,10> cases{{
+    const std::array<Case,12> cases{{
         {0,{0,3,4,5,2,1}}, {0,{4,5,1,0,3,2}},
         {1,{4,0,1,5,3,2}}, {1,{4,3,5,1,0,2}},
         // Three walkers used to wait forever. The old recordings needed a
@@ -417,7 +417,9 @@ void passing_units_at_rank_slots() {
         // repeat an 84-tick cycle throughout a 4,000-tick replay.
         {0,{2,0,3,5,4,1},760},
         // Delaying two blocked walkers while a third approached lost three slots.
-        {0,{3,2,4,5,0,1}}, {1,{3,2,4,5,0,1}}
+        {0,{3,2,4,5,0,1}}, {1,{3,2,4,5,0,1}},
+        // Ignoring a passing neighbor based only on its current position lost two slots.
+        {0,{2,5,1,4,3,0}}, {1,{2,5,1,4,3,0}}
     }};
     for (const auto& c:cases) {
         vf::Sim sim(1,6);
