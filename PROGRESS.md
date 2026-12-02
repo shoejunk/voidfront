@@ -1,5 +1,25 @@
 # Voidfront progress
 
+## 2026-12-01 21:00 America/Los_Angeles — current-position orders
+
+Started from clean `dev` at `660f8e6`. On the recorded Foundry approach,
+a walker ordered to its own position stays under Move and dies at 313
+with its opponent still at full health. The Stop control trades both
+walkers at 313. This run will reproduce the difference, check ordinary
+and queued order completion, and verify the resulting duel in Windows
+replay playback and between separate lockstep peers.
+
+Reached Move orders now finish before target acquisition. Consecutive
+zero-distance legs yield to the first unfinished order in the same tick.
+An Attack Move at its destination still engages an available enemy before
+continuing its queue. Both duel controls trade first hits at 193 and die
+at 313. Two Windows peers reproduced the old one-sided fight when the
+orders were shifted four ticks to clear the network input buffer.
+Both MSVC configurations passed all 12 CTests. The independent order
+corpus checked 26,380 native tick hashes and 148 queue/position prefixes.
+Two older tests set Move on an already reached point to keep a combatant
+passive. They now measure a traveling Move and a real target departure.
+
 ## 2026-11-30 21:05 America/Los_Angeles — narrow formation slots
 
 Resumed `dev` at `76e6443` after the November 29 task ended at its usage

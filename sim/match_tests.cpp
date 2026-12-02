@@ -22,12 +22,19 @@ void anchor_rules() {
     check(u.target_structure_id==anchor.id && u.target_id==0,"structure target namespace missing");
     auto changed=sim; const_cast<std::vector<Unit>&>(changed.units())[0].target_structure_id=0;
     check(sim.state_hash()!=changed.state_hash(),"structure target omitted from hash");
-    u.order=Order::Move; u.cooldown=0; sim.step();
-    check(sim.structures()[1].hp==992 && u.target_structure_id==0,"Move fired or retained structure target");
+    u.cooldown=0;
+    check(sim.submit({sim.tick(),1,0,Order::Move,{1},u.x,u.z+kScale}),"moving order rejected");
+    sim.step();
+    check(u.moving && u.order==Order::Move && sim.structures()[1].hp==992 && u.target_structure_id==0,
+          "traveling Move fired or retained structure target");
+    check(sim.submit({sim.tick(),2,0,Order::Move,{1},u.x,u.z}),"current-position order rejected");
+    sim.step();
+    check(!u.moving && u.order==Order::Stop && u.target_structure_id==anchor.id && sim.structures()[1].hp==984,
+          "completed Move failed to acquire in-range structure");
     u.order=Order::Hold; u.x=u.goal_x=anchor.x-5*kScale; u.cooldown=0;
     const auto x=u.x; sim.step();
-    check(u.x==x && sim.structures()[1].hp==992,"Hold chased distant structure");
-    check(sim.submit({sim.tick(),1,0,Order::AttackMove,{1},anchor.x,anchor.z}),"structure attack command rejected");
+    check(u.x==x && sim.structures()[1].hp==984,"Hold chased distant structure");
+    check(sim.submit({sim.tick(),3,0,Order::AttackMove,{1},anchor.x,anchor.z}),"structure attack command rejected");
     steps(sim,1500);
     check(sim.winner()==0 && sim.structures()[1].hp==0,"AttackMove failed to destroy anchor");
     check(u.target_id==0 && u.target_structure_id==0 && !u.moving,"terminal retained attack/movement feedback");

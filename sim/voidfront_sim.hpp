@@ -142,6 +142,7 @@ private:
     nav::Point rally_destination(nav::Point target,uint8_t player) const;
     nav::Point rally_arrival_slot(const Structure& producer) const;
     void advance_queue(Unit& unit);
+    void finish_arrived_legs(Unit& unit, bool may_finish_attack_move);
     void economy_step();
     void apply_production(const Command& command);
     void production_step();

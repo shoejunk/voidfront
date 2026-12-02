@@ -127,6 +127,50 @@ void attack_move_resumes_after_combat() {
     check(s.units()[1].hp==0 && s.units()[0].hp>0,"resume fixture did not leave attacker alive");
     check(s.units()[0].x==7552 && s.units()[0].z==2432,"attack-move lost route after combat pause");
 }
+
+void orders_at_current_position() {
+    Sim contact(42,1);
+    const auto x=contact.units()[0].x, z=contact.units()[0].z;
+    check(contact.submit({0,1,1,Order::Move,{2},x+3*kScale,z}),"enemy approach rejected");
+    while (contact.tick()<192) contact.step();
+    check(contact.units()[1].x==x+3*kScale && contact.units()[1].hp==100,"enemy did not reach firing range");
+
+    Sim exact=contact, stopped=contact;
+    check(exact.submit({exact.tick(),1,0,Order::Move,{1},x,z}),"exact Move rejected");
+    check(stopped.submit({stopped.tick(),1,0,Order::Stop,{1},0,0}),"Stop control rejected");
+    do {
+        exact.step(); stopped.step();
+        check(exact.state_hash()==stopped.state_hash(),"exact Move missed a Stop response tick");
+    } while (exact.tick()<313);
+    check(exact.winner()==2,"stationary walkers failed to trade kills");
+
+    // Promote past duplicate Moves before combat. The reached AttackMove
+    // must still engage the enemy before executing the retreat behind it.
+    Sim engaged=contact;
+    check(engaged.submit({192,1,0,Order::QueueMove,{1},x,z}),"idle queued Move rejected");
+    check(engaged.submit({192,2,0,Order::QueueMove,{1},x,z}),"duplicate Move rejected");
+    check(engaged.submit({192,3,0,Order::QueueAttackMove,{1},x,z}),"queued engagement rejected");
+    check(engaged.submit({192,4,0,Order::QueueMove,{1},x,z+kScale}),"queued retreat rejected");
+    engaged.step();
+    const auto& guard=engaged.units()[0];
+    check(guard.order==Order::AttackMove && guard.queue.size()==1 && !guard.moving &&
+          guard.target_id==2 && engaged.units()[1].hp==92,"promoted AttackMove missed first shot or abandoned its engagement");
+
+    Sim leaving=contact;
+    check(leaving.submit({192,1,0,Order::Move,{1},x,z}),"first Move rejected");
+    check(leaving.submit({192,2,0,Order::QueueMove,{1},x,z}),"second Move rejected");
+    check(leaving.submit({192,3,0,Order::QueueMove,{1},x,z+1}),"one-unit travel rejected");
+    leaving.step();
+    const auto& walker=leaving.units()[0];
+    check(walker.x==x && walker.z==z+1 && walker.moving && walker.order==Order::Stop &&
+          walker.queue.empty() && leaving.units()[1].hp==100,"a live Move was skipped, delayed or allowed to fire");
+
+    Sim group(42,2);
+    check(group.submit({0,1,0,Order::Move,{1,2},x,z}),"formation order rejected");
+    group.step();
+    check(group.units()[0].order==Order::Stop && !group.units()[0].moving &&
+          group.units()[1].order==Order::Move && group.units()[1].moving,"formation members did not settle independently");
+}
 void replay_combat_and_crowds() {
     Sim a(42), b(42);
     std::array<uint32_t,2> seq{};
@@ -182,7 +226,7 @@ void late_receipt_after_death() {
 }
 }
 int main() {
-    try { wire_validation(); command_validation(); routing_and_stop(); any_angle_precision(); attack_move_resumes_after_combat(); replay_combat_and_crowds(); late_receipt_after_death(); }
+    try { wire_validation(); command_validation(); routing_and_stop(); any_angle_precision(); attack_move_resumes_after_combat(); orders_at_current_position(); replay_combat_and_crowds(); late_receipt_after_death(); }
     catch(const std::exception& e) { std::cerr << "FAIL: " << e.what() << '\n'; return EXIT_FAILURE; }
     std::cout << "PASS: protocol, ownership, ordering, terrain, stop, crowds, AI combat, replay\n";
 }

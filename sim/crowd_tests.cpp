@@ -220,14 +220,11 @@ void firing_then_target_leaves(std::ostream* trace) {
     uint32_t sequences[2]{1,1};
     order(sim,sequences[0]++,1,1024,2560);
     order(sim,sequences[1]++,2,1792,2560);
-    for (int i=0;i<250;++i) {
-        // Keep settled participants in explicit Move during setup, suppressing
-        // combat without mutating simulator state or disabling a game rule.
-        for (const auto& u:sim.units()) if (i>0 && u.x==u.goal_x && u.z==u.goal_z)
-            order(sim,sequences[u.player]++,u.id,u.x,u.z);
+    // Interrupt at first contact, before the shooter's first in-range tick.
+    for (int i=0;i<250 && sim.units()[1].x!=1792;++i)
         step(sim,"firing_then_target_leaves",trace);
-    }
-    check(sim.units()[0].x==1024 && sim.units()[0].z==2560 && sim.units()[1].x==1792 && sim.units()[1].z==2560,
+    check(sim.units()[0].x==1024 && sim.units()[0].z==2560 && sim.units()[1].x==1792 && sim.units()[1].z==2560 &&
+        sim.units()[0].hp==100 && sim.units()[1].hp==100 && sim.units()[0].cooldown==0,
         "firing departure setup failed");
     const auto shooter=sim.units()[0];
     order(sim,sequences[0]++,1,2304,2560,vf::Order::AttackMove);

@@ -381,6 +381,17 @@ void Sim::advance_queue(Unit& u) {
     u.goal_x=leg.x; u.goal_z=leg.z;
 }
 
+void Sim::finish_arrived_legs(Unit& u, bool may_finish_attack_move) {
+    while (u.x==u.goal_x && u.z==u.goal_z &&
+           (u.order==Order::Move || (may_finish_attack_move && u.order==Order::AttackMove))) {
+        if (u.queue.empty()) {
+            if (u.order==Order::Move) u.order=Order::Stop;
+            return;
+        }
+        advance_queue(u);
+    }
+}
+
 // Shift-queued movement: a unit already moving appends a leg (bounded);
 // any other unit starts the leg immediately, exactly like the plain order.
 void Sim::apply_queued(const Command& c) {
@@ -486,6 +497,9 @@ void Sim::step() {
         u.moving = false; u.target_id = 0; u.target_structure_id=0;
         if (u.hp <= 0) continue;
         if (u.cooldown > 0) --u.cooldown;
+        // A Move to the current position is already complete. Use the next
+        // leg's stance for this tick's combat, even after duplicate waypoints.
+        if (u.order==Order::Move) finish_arrived_legs(u,false);
         const Unit* target = nullptr;
         const bool lancer=u.kind==UnitKind::Lancer;
         const int64_t unit_attack2=lancer?int64_t(kLancerRangeTiles*kScale)*(kLancerRangeTiles*kScale):attack_range2;
@@ -547,8 +561,10 @@ void Sim::step() {
                 }
             }
         }
-        if (!u.queue.empty() && (u.order==Order::Move || u.order==Order::AttackMove) && !target && u.target_structure_id==0 &&
-            u.x==u.goal_x && u.z==u.goal_z) { advance_queue(u); goal={u.goal_x,u.goal_z}; }
+        if (u.order==Order::AttackMove && !target && !u.target_structure_id && !u.queue.empty()) {
+            finish_arrived_legs(u,true);
+            goal={u.goal_x,u.goal_z};
+        }
         if (u.order == Order::Stop || u.order == Order::Hold) { continue; }
         const nav::Point here{u.x,u.z};
         if (goal == here) { u.path.clear(); u.detour.clear(); u.blocked_ticks=0; u.route_goal={-1,-1}; u.next_x=u.x; u.next_z=u.z; continue; }

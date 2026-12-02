@@ -11,11 +11,12 @@ from pathlib import Path
 import subprocess
 from verify_navigation import midpoint_enters_open_rect, segment_clear
 
+FIRING_DEPARTURE_TICK = 185
 CASES = {"stationary_blocker": (2,400), "stationary_chain": (6,400),
          "opposing_swap": (2,240), "moving_blocker": (2,200),
          "detour_stop_retarget": (2,None), "occupied_goal": (2,360),
          "moving_attack_target": (2,275), "short_disjoint": (2,240),
-         "firing_then_target_leaves": (1,251),
+         "firing_then_target_leaves": (1,FIRING_DEPARTURE_TICK),
          "opposed_stop_retarget": (2,420), "opposed_hold_retarget": (2,420),
          "outer_channel_prefix": (2,280)}
 COOPERATIVE_CASES = {"follower_chain_forward": (6,176), "follower_chain_reverse": (6,176)}
@@ -95,9 +96,9 @@ def verify(rows, cases=None):
                 require(current[1]==(stopped['x'],stopped['z']) and group[0]['order']==(3 if 'hold' in name else 0),
                         'opposed Stop/Hold drift')
             if name=='firing_then_target_leaves':
-                require(all(r['hp']==(92 if t==251 and r['id']==2 else 100) for r in group), 'firing departure damage differs')
-                if t==250: require(current=={1:(1024,2560),2:(1792,2560)},'firing departure setup differs')
-                if t==251:
+                require(all(r['hp']==(92 if t==ticks and r['id']==2 else 100) for r in group), 'firing departure damage differs')
+                if t==ticks-1: require(current=={1:(1024,2560),2:(1792,2560)},'firing departure setup differs')
+                if t==ticks:
                     require(current[1]==previous[1] and group[0]['target_id']==2 and current[2][0]>1792,
                             'shooter moved after firing or target failed departure')
             if name=='outer_channel_prefix':
@@ -216,7 +217,7 @@ def main():
          {'order':0},'opposed Stop/Hold drift'),
         ('disjoint_diversion',lambda r:r['case']=='short_disjoint' and r['tick']==240 and r['id']==1,
          {'z':2561},'disjoint short journeys diverted'),
-        ('shooter_displaced',lambda r:r['case']=='firing_then_target_leaves' and r['tick']==251 and r['id']==1,
+        ('shooter_displaced',lambda r:r['case']=='firing_then_target_leaves' and r['tick']==FIRING_DEPARTURE_TICK and r['id']==1,
          {'x':1025},'shooter moved after firing'),
         ('retarget_false_arrival',lambda r:r['case']=='opposed_stop_retarget' and r['tick']==420 and r['id']==1,
          {'order':1},'false/missing arrival'),
