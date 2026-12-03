@@ -1,5 +1,26 @@
 # Voidfront progress
 
+## 2026-12-02 20:57 America/Los_Angeles — parked walker at the ridge
+
+Started from clean `dev` at `f10288d`. In both recorded starts a parked
+ally covers the first bend of the traveler's static route. The traveler
+last advances at tick 177. An explicit intermediate Move lets it reach
+the original destination at 381. This run will reproduce the obstruction,
+test a bounded detour under the ordinary Move order, and check clearance,
+formation regressions and the route as seen in the Windows client.
+
+At tick 178 the ordinary corner maneuver had no usable candidate. The
+traveler now requests the existing local search when one parked footprint
+intersects the approach to an intermediate terrain turn and the turn is
+inside its corner padding. The search still shares the eight-grant tick
+budget. Both recorded starts reach their original goals at 247. The ally
+stays parked. Nearby four-fixed-unit gaps also pass.
+
+The independent sweep went from 1,574 to 2,420 arrivals in 2,420 ordinary
+Move trips. All 18 previous guard games kept their tick hashes. A wider
+condition also changed a miner's approach to an enemy worker on Glass
+Reach. That behavior is recorded separately for investigation.
+
 ## 2026-12-01 21:00 America/Los_Angeles — current-position orders
 
 Started from clean `dev` at `660f8e6`. On the recorded Foundry approach,

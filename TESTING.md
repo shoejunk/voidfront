@@ -1,5 +1,37 @@
 # Verification ledger
 
+## 2026-12-02 — a parked walker at a Foundry ridge turn
+
+The previous Debug and Release readers on content `7ff4fd1ffafd33c9`
+reproduced the December 1 corner-post replays on both spawns. Plain and
+reissued Move last advanced at 177 and remained short at 1,800. Without
+the post, arrival was 232. Moving the post at 300 gave arrival at 355.
+The manual via and queued destination gave arrival at 381.
+
+The final simulation uses protocol 14 and content `ef75e665c96d74fe`.
+Both native configurations reached the original destination at 247 with
+three ordinary commands and no movement by the parked ally after its
+initial arrival. The ten original and control inputs account for
+18,000 ticks across both spawns. See the independent baseline and final
+receipts in `artifacts/ridge-review-2026-12-02`.
+
+An independent geometry sweep covered two ridge ends, both starts and
+nearby positions. Plain Move completed 2,420/2,420 trips, up from 1,574.
+All 140 feasible control trips completed with their expected stance or
+interruption, and all 20 occupied destinations stayed blocked. Against
+an independent shortest continuous route, the executed length ratios
+were 1.01954 median, 1.11445 p95 and 1.19617 worst. Applying the existing
+static tolerance of 1% plus two coordinate units to these parked-post
+trips, 1,312 exceeded it. Dynamic route quality remains open.
+
+The final build retained every hash across 524 neighboring formation
+recordings (628,800 ticks) and 18 guard games (571,781 ticks), as well
+as the prior results for 1,440 formation permutations, 2,304 corridor
+cases and 3,600 crossing cases. The broader private candidate also
+finished the ridge trips but changed eight guard traces. In one case a
+miner reached its service goal sooner around an enemy worker. The final
+condition confines the change to the footprint near the terrain bend.
+
 ## 2026-12-01 — reached orders, firing on the death tick and neighboring formations
 
 **Foundry duel.** The November 30 Move and Stop files contain two orders.

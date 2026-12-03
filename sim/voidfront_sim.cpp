@@ -188,7 +188,18 @@ std::vector<nav::Rect> stationary_group(const SpatialIndex& spatial,
         if (blockers.size()>8) return {};
     }
     // Outside a narrow slot retain the original bucket-wide traffic priority.
-    if (blockers.size()<2 || (fringe_traffic && !narrow_goal)) return {};
+    if (fringe_traffic && !narrow_goal) return {};
+    if (blockers.size()<2) {
+        if (blockers.empty() || mover.path.size()<2 ||
+            tick_start[obstacle.id-1]!=nav::Point{obstacle.x,obstacle.z}) return {};
+        // A parked walker can cover a ridge turn or leave a slit too narrow
+        // for the padded-corner maneuver. Route past that turn when its
+        // approach crosses the footprint and the turn is inside the padding.
+        const auto turn=mover.path.front();
+        const int distance=std::max(std::abs(turn.x-obstacle.x),std::abs(turn.z-obstacle.z));
+        if (distance>clearance+detour_padding ||
+            nav::segment_clear({mover.x,mover.z},turn,blockers.front())) return {};
+    }
     return blockers;
 }
 

@@ -58,6 +58,35 @@ void stationary(const std::string& name,uint32_t count,std::ostream* trace) {
     for (size_t i=1;i<initial.size();++i)
         check(sim.units()[i].x==initial[i].x && sim.units()[i].z==initial[i].z,"stationary blocker was pushed");
 }
+
+void parked_ridge_turn() {
+    for (uint32_t side:{0u,1u}) for (auto stance:{vf::Order::Move,vf::Order::AttackMove})
+    for (auto parked:{vf::nav::Point{3776,2433},vf::nav::Point{3644,2368}}) {
+        vf::Sim sim(42,2);
+        const auto x=[&](int value) { return side?sim.width()*vf::kScale-value:value; };
+        const uint32_t post=2*side+1, traveler=post+1;
+        order(sim,1,post,x(parked.x),parked.z);
+        order(sim,2,traveler,x(3008),1792);
+        while (sim.tick()<150) step(sim,"parked_ridge_turn",nullptr);
+        order(sim,3,traveler,x(5200),1792,stance);
+        // The original manual bypass was issued at 300. The ordinary order
+        // must reach the far side with the turn covered or a four-unit gap.
+        while (sim.tick()<300) {
+            step(sim,"parked_ridge_turn",nullptr);
+            const auto& holder=sim.units()[post-1];
+            const auto& mover=sim.units()[traveler-1];
+            check(holder.x==x(parked.x) && holder.z==parked.z && holder.order==vf::Order::Stop,
+                  "parked ridge turn displaced the blocker");
+            check(mover.goal_x==x(5200) && mover.goal_z==1792 && mover.queue.empty(),
+                  "ridge detour replaced the assigned goal");
+        }
+        const auto& mover=sim.units()[traveler-1];
+        check(mover.x==x(5200) && mover.z==1792,"covered ridge turn prevented arrival");
+        check(mover.order==(stance==vf::Order::Move?vf::Order::Stop:stance),
+              "ridge detour changed the arrival stance");
+    }
+}
+
 void swap(std::ostream* trace) {
     vf::Sim sim(1,2);
     order(sim,1,1,640,2688);
@@ -520,6 +549,7 @@ int main(int argc,char** argv) {
     });
     run("stationary_blocker",[&] { stationary("stationary_blocker",2,out); });
     run("stationary_chain",[&] { stationary("stationary_chain",6,out); });
+    run("parked_ridge_turn",parked_ridge_turn);
     run("opposing_swap",[&] { swap(out); });
     run("crossing_detours_at_rank_slots",crossing_detours_at_rank_slots);
     run("independent_slot_approaches",independent_slot_approaches);
