@@ -35,6 +35,24 @@ victory occurred at 4,456 in a recording ending at 4,512. The AI won at
 3,227. Both restart checks passed. The match verifier now reports the
 first outcome tick separately so the recorded tail is visible.
 
+The two-client contested match reached victory at 7,217 and hash
+`88e2c0fca0dadddd`. Both players returned offline. The audit matched
+22 full playbacks and 120 prefixes. The live ridge re-enactments,
+22 native and six packaged transport cases, and terminal disconnect
+and rematch checks passed. Commands, limits and receipts are in
+`TESTING.md`.
+
+At 1080p the development PC's frame p99 was 20.781 ms at 200 walkers
+and 69.096 ms at 500. Opposing streams still delivered zero units by
+tick 4,000 at both sizes. Human play, reference hardware, production
+presentation, balance and physical network acceptance remain open.
+
+Next, fix the Glass Reach miner that stops at 474 and collects nothing
+through 1,800. Moving via an intermediate point delivers ten salvage at
+1,234 on both starts. A second set of recordings isolates a 26-tick
+orbit between two walkers. See the December 2 roadmap entry and the
+eight current-content VFRs.
+
 ## 2026-12-01 21:00 America/Los_Angeles — current-position orders
 
 Started from clean `dev` at `660f8e6`. On the recorded Foundry approach,

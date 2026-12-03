@@ -76,6 +76,62 @@ optional recruited-worker debit-and-delivery check found no qualifying
 delivery in the defeat recording. The full outcome and economy audit is
 in `artifacts/ridge-{victory,defeat}-final-audit-2026-12-02`.
 
+**Live ridge commands.** Two separate Windows processes reenacted each
+start in both rulesets. Moving the two initial orders from tick 0 to 4
+allowed the input buffer to fill. The destination order stayed at 150.
+All four sessions confirmed 320 ticks. In the final sessions, each
+traveler stopped at its exact destination at 247 and stayed there through
+320. The independent reviewer also gave the host an empty input file
+and reconstructed all three guest commands over UDP. Both archives and
+all state hashes matched. Four mixed-version peer pairs rejected the
+content mismatch before advancing. See `artifacts/ridge-runtime-2026-12-02`
+and the independent receipts in `artifacts/ridge-runtime-review-2026-12-02`.
+
+The 22 native transport cases covered 15 completions and seven expected
+failures. Each successful case ran 120 ticks. In the 240-tick packaged
+test at 80 ms simulated RTT, three software inputs per player gave p95
+execution at 141.793/141.825 ms, first presentation at 153.120/153.179 ms
+and local feedback at 3.553/3.654 ms. The disconnect archives retained
+52 matching ticks. The separate terminal-loss fixture played two capped
+rounds, replayed eight archives and observed guest EOF at tick 64 with
+63 ticks confirmed. Physical networks, a 30-minute complete match and
+human responsiveness remain open.
+
+**Contested match.** Two rendered processes in the named export issued
+44 canonical orders, completed production and combat, and confirmed
+the host's victory at 7,217 with hash `88e2c0fca0dadddd`. Their archives
+were byte-identical. The audit verified 22 full native playbacks,
+120 prefixes, 82 phase snapshots, 32 cargo views and ten offline-return
+playbacks. It rejected 39 deliberate corruptions. At the guest's outcome
+the banner identifies the lost anchor while the camera faces fog. The
+six-unit queued combat view shows overlapping hulls and waypoint lines.
+See `artifacts/ridge-contested-audit-2026-12-02/summary.json`.
+
+**Scale128.** The 4,000-tick opposing-stream profiles still ended with
+zero arrivals and all walkers alive at both sizes. Native simulation
+step p95/p99 was 2.137/2.461 ms at 200 and 2.952/3.164 ms at 500.
+The 1080p Windows client was measured separately, in serial runs on the
+RTX 2070 SUPER development host after the match and replay checks.
+Each hidden-window run used 60 warmup frames and 300 measured frames.
+
+| Walkers | Frame interval p95 | Frame interval p99 | Frames over 16.67 ms | Peak resident bytes |
+| ---: | ---: | ---: | ---: | ---: |
+| 200 | 19.494 ms | 20.781 ms | 185/300 | 245,276,672 |
+| 500 | 66.560 ms | 69.096 ms | 300/300 | 287,064,064 |
+
+The verified raw captures are `artifacts/ridge-frame{200,500}-2026-12-02.json`.
+The frame budget remains open on representative hardware. The 2,420 ridge
+arrivals cover a different geometry from the opposing streams.
+
+**Next recordings.** Both native configurations verified the
+three-command Glass Reach mining stall at 474, and a control that banks
+ten salvage at 1,234. Twelve recordings covered 21,600 paired tick hashes
+and 158 prefix snapshots. The Foundry pair-orbit witness repeats from
+229 every 26 ticks. A one-unit post pulse at 240 changes the pair's
+arrivals to 261 and 265 on both starts. The four miner and four orbit
+VFRs stamped with this content are in `.voidfront-agent/replays`.
+The roadmap gives the ordinary orders and the intermediate controls.
+
 ## 2026-12-01 — reached orders, firing on the death tick and neighboring formations
 
 **Foundry duel.** The November 30 Move and Stop files contain two orders.

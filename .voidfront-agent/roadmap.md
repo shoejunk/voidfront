@@ -1,5 +1,40 @@
 # Continuing roadmap
 
+## 2026-12-02 — a parked enemy worker prevents a salvage delivery
+
+On current content `ef75e665c96d74fe`, play
+`2026-12-02-parked-miner-{plain,via}-p{0,1}.vfr` from
+`.voidfront-agent/replays`. In the three-command ordinary case on
+Glass Reach, the enemy worker parks at (14247,10331), the miner stages at
+(13696,10624) and Gather targets the enemy salvage at (14464,10368) on
+tick 457. Coordinates here are for the first viewpoint. The service
+position is (14464,10144). Last motion is at 474. The miner collects
+and deposits zero salvage through 1,800 on both spawns. Repeating
+Gather also fails. In the manual control, Move at 587 via (14119,10180)
+and Gather at 627 yield a full 10-salvage deposit at 1,234 while the
+enemy worker stays parked. With no post, first payment is at 1,068.
+
+Inspect Gather routing from 474 and the first failed local detour.
+The wider intermediate-leg experiment reached the service position at
+491 and banked 10 at 1,086. It changed eight historical guard traces,
+including an enemy-worker encounter in which service actually improved.
+Trace the first behavioral difference in each affected game, preserve
+ownership, combat, visibility, exact costs and clearance, and measure
+actual delivery. Keep the bounded search and the 2,420 ridge arrivals.
+The source recordings, payment checks and both native readers are in
+`artifacts/ridge-review-2026-12-02/final/economic`.
+
+The other isolated failure is a pair circling a third walker. Replay
+`2026-12-02-orbit-{plain,pulse240}-p{0,1}.vfr`. After the orders at
+160 the pair repeats a 26-tick cycle from 229 through tick 12,000 in
+the extended recording. Moving the parked ally one coordinate unit at
+240 and back at 241 permits arrivals at 261 and 265. On 241 its z=2952
+falls exactly on the inclusive third-body test. Pulses one tick earlier
+or later fail. Evaluate whether it can interfere with either walker's
+swept approach before changing that test. The long recordings, nearby
+timing controls and instrumented traces are in
+`artifacts/ridge-sim-2026-12-02/next-pulse`.
+
 ## 2026-12-01 — a parked walker covers the first waypoint around a ridge
 
 Replay `2026-12-01-corner-post-{plain,via}-p{0,1}.vfr` from
