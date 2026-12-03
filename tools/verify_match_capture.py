@@ -317,7 +317,9 @@ def audit(report, commands):
             'expected anchor outcome missing')
     require(damage_ticks > 0 and dead, 'no executed building combat')
     require(all(any(u['player'] == p and u['kind'] in (0, 2) for u in final['units']) for p in (0, 1)), 'missing paid production')
-    return dict(ticks=final['tick'], unit_rows=unit_rows, damage_ticks=damage_ticks, damaged_structures=sorted(damaged),
+    first_outcome_tick = next(row['tick'] for row in rows if row['winner'] == expected_winner)
+    return dict(ticks=final['tick'], first_outcome_tick=first_outcome_tick,
+                unit_rows=unit_rows, damage_ticks=damage_ticks, damaged_structures=sorted(damaged),
                 destroyed_structures=sorted(dead), conserved_resources=total, forfeited_resources=forfeited,
                 final_hash=final['hash'], winner=final['winner'])
 

@@ -44,9 +44,12 @@ when starting outside the folder that contains it.
 Player 0 is the default viewpoint. Economy replays show that player's
 fog of war. Space pauses or resumes. While paused, press N to advance
 one simulation tick (50 ms) and inspect the walkers at their recorded
-positions. Select one unit with a Move or Attack Move order to see
-its destination while paused. R restarts playback. Selection, pan, minimap navigation and
-zoom are available throughout the recording.
+positions. Select one unit to read its order. For Move and Attack Move,
+the readout shows whether the unit moved on the displayed tick. A white
+border marks the selected unit's health bar. While paused, its single
+destination appears as a ring. Numbered markers show queued destinations
+in order. R restarts playback. Selection, pan, minimap navigation and zoom
+are available throughout the recording.
 At the last recorded tick the camera stays active for inspection.
 The viewer accepts the same VFR files as the native reader. Protocols
 must match, and VFR2 and VFR3 also require a matching content ID.
@@ -97,6 +100,12 @@ commands again with the same new session number. This is an experimental combat
 skirmish, with no LAN/Internet support or complete RTS match content yet.
 
 From source, run `./tools/build.ps1 -Configuration Debug`, then `./tools/run.ps1`. Rebuild assets with `./tools/export_assets.ps1`. Produce the release package with `./tools/package.ps1`. Tool paths and dependency revision are pinned in tools/toolchain.json; build instructions and evidence are in TESTING.md.
+
+To keep a particular Windows build, run `./tools/package.ps1 -Name ridge-build`.
+The six distribution files appear together in `artifacts/ridge-build` after
+the export finishes. Choose a new name for each build. To run the two-client
+network checks against that copy, use
+`python tools/verify_client_network.py --package artifacts/ridge-build`.
 
 Movement verification from source: `./tools/capture.ps1 -Packaged -Movement -Ticks 400 -Name packaged-movement` exercises actual selection/orders, exact oblique arrival, a ridge detour, Stop and live retarget. Add `-Movie` for a recording. Rebuild the package first. Simulation compatibility changed for this movement increment; older recordings and old-build network peers are rejected rather than reinterpreted.
 - Two cyan flux deposits lie on the dark central crossing. Scout them (units reveal fog), then right click one with workers to mine flux; it is banked separately from salvage. Select your Foundry and press G to spend 50 flux on Hardened Plating (200 ticks): every Strider gains +50 hp.

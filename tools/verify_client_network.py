@@ -32,7 +32,7 @@ def percentile(values, fraction=.95):
     return sorted(values)[math.ceil(len(values) * fraction) - 1] if values else None
 
 
-def run_case(out, name, ticks, rtt=0, delay=2, fault=None):
+def run_case(out, name, ticks, rtt=0, delay=2, fault=None, *, package=ROOT / "artifacts/package"):
     allowed()
     folder = out / name
     folder.mkdir()
@@ -61,7 +61,7 @@ def run_case(out, name, ticks, rtt=0, delay=2, fault=None):
         env["APPDATA"] = str(ROOT / "artifacts/godot-profile")
         for player in range(2):
             prefix = folder / f"peer{player}"
-            args = [str(ROOT / "artifacts/package/Voidfront.exe"),
+            args = [str(package / "Voidfront.exe"),
                     "--resolution", "1280x720", "--max-fps", "120",
                     "--log-file", str(prefix.with_suffix(".engine.log")), "--",
                     "--network", "--network-smoke", f"--player={player}",
@@ -288,14 +288,17 @@ def verify_repeats(out, summary):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--package", type=Path, default=ROOT / "artifacts/package",
+                        help="Windows package directory containing Voidfront.exe, its PCK and bridge")
     parser.add_argument("--ticks", type=int, default=240)
     parser.add_argument("--case", choices=("clean", "rtt80", "rtt160", "held-frame", "delay-mismatch", "disconnect"))
     args = parser.parse_args()
     allowed()
     out = (args.out or ROOT / "artifacts" / datetime.now(timezone.utc).strftime("client-network-%Y%m%dT%H%M%S%fZ")).resolve()
     out.mkdir(parents=True, exist_ok=False)
-    files = [ROOT / "artifacts/package" / f for f in ("Voidfront.exe", "Voidfront.pck")]
-    files += list((ROOT / "artifacts/package").rglob("*.dll"))
+    package = args.package.resolve()
+    files = [package / f for f in ("Voidfront.exe", "Voidfront.pck")]
+    files += list(package.rglob("*.dll"))
     files += [ROOT / "build/windows/sim" / cfg / "voidfront_headless.exe" for cfg in ("Debug", "Release")]
     summary = dict(started_utc=datetime.now(timezone.utc).isoformat(),
                    fingerprints={str(p): digest(p) for p in files}, cases=[])
@@ -307,7 +310,7 @@ def main():
         if args.case and args.case != name:
             continue
         print(f"START {name}", flush=True)
-        result = run_case(out, name, args.ticks, rtt, delay, fault)
+        result = run_case(out, name, args.ticks, rtt, delay, fault, package=package)
         summary["cases"].append(result)
         summary["completed_utc"] = datetime.now(timezone.utc).isoformat()
         (out / "summary.json").write_text(json.dumps(summary, indent=2))

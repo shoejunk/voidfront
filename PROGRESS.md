@@ -28,6 +28,13 @@ outline distinguished the traveler from the parked walker when their
 hulls overlapped. Both exported viewpoints matched the native Debug
 and Release readers for all 1,800 ticks.
 
+The Windows export is `artifacts/ridge-windows-2026-12-02/Voidfront.exe`.
+Named snapshots now publish only when all six distribution files are
+present and the bridge matches the Release build. The packaged offline
+victory occurred at 4,456 in a recording ending at 4,512. The AI won at
+3,227. Both restart checks passed. The match verifier now reports the
+first outcome tick separately so the recorded tail is visible.
+
 ## 2026-12-01 21:00 America/Los_Angeles — current-position orders
 
 Started from clean `dev` at `660f8e6`. On the recorded Foundry approach,

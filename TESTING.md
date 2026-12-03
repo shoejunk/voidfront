@@ -49,6 +49,33 @@ retained Blizzard mineral-line image shows more visible team-colored
 panels and dark joints at this scale. The HUD test and footage cover
 recorded playback. Physical input response and production art remain open.
 
+**Build and package.** Pinned Godot 4.7.2, templates and godot-cpp
+`05057de7` passed the toolchain checks. Final MSVC Debug and Release
+each passed all 12 CTests in both the standalone and client build
+layouts. `tools/verify.ps1` compared 2,000 ticks across configurations
+and ten repeat playbacks. Its first sandboxed attempt encountered MSVC
+C1902 in godot-cpp. The final Windows log is
+`artifacts/ridge-runtime-2026-12-02/final-windows.log`.
+
+The previous shared export directory retained two Godot temporary files.
+`tools/package.ps1 -Name ridge-windows-2026-12-02` staged the export
+in a fresh directory and published precisely the six distribution files
+after verifying the Release bridge. An existing snapshot name was
+rejected before build, with its PCK hash preserved. The six current
+payload files also match those in `artifacts/package`. All six packaged
+transport cases ran against the named copy using
+`tools/verify_client_network.py --package artifacts/ridge-windows-2026-12-02`.
+
+**Offline outcomes.** The scripted player destroyed the enemy anchor at
+4,456. The victory recording continued to 4,512, including 56 terminal
+ticks. The economic AI won its real-time match at 3,227. Both games
+restarted and advanced another 80 ticks. `verify_match_capture.py` now
+reports the first outcome tick separately from recording length. Both
+audits compared every hash over eleven native playbacks each. The
+optional recruited-worker debit-and-delivery check found no qualifying
+delivery in the defeat recording. The full outcome and economy audit is
+in `artifacts/ridge-{victory,defeat}-final-audit-2026-12-02`.
+
 ## 2026-12-01 — reached orders, firing on the death tick and neighboring formations
 
 **Foundry duel.** The November 30 Move and Stop files contain two orders.
