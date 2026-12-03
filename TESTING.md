@@ -32,6 +32,23 @@ finished the ridge trips but changed eight guard traces. In one case a
 miner reached its service goal sooner around an enemy worker. The final
 condition confines the change to the footprint near the terrain bend.
 
+**Windows replay playback.** At 720p the selected traveler's bar had
+109 light outline pixels at 178 while the post had none. Selecting the
+post at 179 transferred the border. The 1080p mirrored view also
+distinguished the two units. The HUD reads the snapshot's movement flag
+even at a paused or final tick. The exported step and guard tests cover
+moving, stationary, Stop, Hold, Attack Move, queued orders and a replay
+that ends mid-stride. The two unmodified exported EXE views matched
+both standalone readers for all 1,800 ticks on old and final rules.
+See `artifacts/ridge-client-2026-12-02` for the scene receipts, both
+`final-package-p*/audit` folders and the 6.9-second `ridge-passage.mp4`.
+
+In the side-by-side film the revised traveler separates from the post
+and crosses the ridge. Both pale hulls still merge on approach. The
+retained Blizzard mineral-line image shows more visible team-colored
+panels and dark joints at this scale. The HUD test and footage cover
+recorded playback. Physical input response and production art remain open.
+
 ## 2026-12-01 — reached orders, firing on the death tick and neighboring formations
 
 **Foundry duel.** The November 30 Move and Stop files contain two orders.

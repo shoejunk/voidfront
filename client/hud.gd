@@ -19,6 +19,12 @@ var message_actions: Label
 var minimap_obstacles: MultiMesh
 var drawn_health_bars: Dictionary[int, Rect2] = {}
 var command_card := preload("res://command_card.gd").new()
+const UnitAction = preload("res://command_card.gd").Action
+const REPLAY_ORDERS := {
+	UnitAction.STOP: "Stop", UnitAction.MOVE: "Move", UnitAction.ATTACK: "Attack-move",
+	UnitAction.HOLD: "Hold", UnitAction.GATHER: "Gather", UnitAction.RETURN_CARGO: "Return to anchor",
+	UnitAction.BUILD: "Build Foundry",
+}
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -119,6 +125,7 @@ func _process(_delta: float) -> void:
 	tip.position.y = view.y - (120 if game.economy else 88)
 	if not game.economy:
 		selection.text = "%02d  /  CAIRN STRIDERS" % game.selected.size()
+		if game.replay_playback and game.selected.size() == 1: selection.text = "Cairn Strider"
 		status.text = "THE GLASS REACH   /   FIELD TRIAL 01     •     %02d:%02d" % [int(game.current.tick / 1200), int(game.current.tick / 20) % 60]
 	if game.scale128:
 		status.text = "SCALE FIELD   /   128 × 128   /   %d STRIDERS     •     %02d:%02d" % [game.current.units.size(), int(game.current.tick / 1200), int(game.current.tick / 20) % 60]
@@ -225,12 +232,19 @@ func _process(_delta: float) -> void:
 						selection.text += "   /   %s %d%%" % [unit_name, int(float(entity.production_ticks) / game.current.train_ticks * 100)]
 					if entity.spawn_blocked: selection.text += "   /   EXIT BLOCKED: MOVE UNITS"
 		tip.text = "F1  workers    F2  army    LMB / drag  select    RMB  move / gather / work / attack building    Shift+RMB queue (4)\nB + click  Foundry (%d)    T  Strider (%d)    L  Lancer (%d+%d flux, needs plating)    X  refund last    G  Hardened Plating (%d flux)    A + click  attack-move    S  stop    H  hold\nCtrl+0-9  save / 0-9  recall    Arrows  pan (Shift fast)    MMB / minimap  pan    Home  base    Wheel  zoom    R  restart\n" % [cost, game.current.strider_cost, game.current.lancer_cost, game.current.lancer_flux_cost, game.current.research_cost] + game.economy_notice
+	var inspected_unit: bool = game.replay_playback and game.selected.size() == 1
+	if inspected_unit:
+		var unit: Dictionary = game.current.units[game.selected[0] - 1]
+		selection.text += "   ·   " + REPLAY_ORDERS[unit.order]
+		if unit.order in [UnitAction.MOVE, UnitAction.ATTACK]:
+			selection.text += " (moving)" if unit.moving else " (stationary)"
 	var paths: Array[Dictionary] = game._order_paths()
 	if not paths.is_empty():
 		var pending := 0
 		for path in paths: pending = maxi(pending, path.points.size() - 1)
 		if pending > 0:
-			selection.text += "   /   UP TO %d/%d WAYPOINTS%s" % [pending, game.current.order_queue_limit, " (FULL)" if pending == game.current.order_queue_limit else ""]
+			var qualifier := "" if inspected_unit else "UP TO "
+			selection.text += "   /   %s%d/%d WAYPOINTS%s" % [qualifier, pending, game.current.order_queue_limit, " (FULL)" if pending == game.current.order_queue_limit else ""]
 	if game.network:
 		var state := str(game.network_state.get("state", ""))
 		if state == "complete":
@@ -405,6 +419,8 @@ func _draw() -> void:
 		var color := Color("64e5df") if u.player == 0 else Color("fda06d")
 		draw_rect(bar, Color("102128"))
 		draw_rect(Rect2(bar.position, Vector2(bar_width * clampf(float(u.hp) / float(u.max_hp), 0, 1), 3)), color)
+		if game.replay_playback and game.selected.size() == 1 and selected_ids.has(u.id):
+			draw_rect(bar.grow(2), Color("eaf1e9"), false, 1.5)
 	if game.economy:
 		var corners := PackedVector2Array()
 		for screen in [Vector2.ZERO, Vector2(view.x, 0), view, Vector2(0, view.y), Vector2.ZERO]:
@@ -512,14 +528,18 @@ func _draw_order_paths() -> void:
 		if not game.actors.has(path.id): continue
 		var origin: Vector3 = game.actors[path.id].root.position
 		var previous_screen: Vector2 = game.camera.unproject_position(origin)
-		var previous_visible: bool = not game.camera.is_position_behind(origin)
+		# A lone inspected destination has no recorded waypoints. A straight
+		# connector from the walker would cut through intervening terrain.
+		var previous_visible: bool = path.points.size() > 1 and not game.camera.is_position_behind(origin)
 		for index in path.points.size():
 			var point: Dictionary = path.points[index]
 			var world := Vector3(point.x / 256.0, 0.1, point.z / 256.0)
 			var screen: Vector2 = game.camera.unproject_position(world)
 			var visible: bool = not game.camera.is_position_behind(world)
 			var color := Color("f2b86d") if point.order == 2 else Color("64e5df")
-			if previous_visible and visible: draw_dashed_line(previous_screen, screen, color, 1.5, 8.0, true)
+			if previous_visible and visible:
+				var start := previous_screen if index == 0 else previous_screen.move_toward(screen, 10.0)
+				if start != screen: draw_dashed_line(start, screen, color, 1.5, 8.0, true)
 			if visible:
 				draw_circle(screen, 9.0, Color("12252c"))
 				draw_arc(screen, 9.0, 0, TAU, 24, color, 1.5, true)

@@ -21,6 +21,13 @@ Move trips. All 18 previous guard games kept their tick hashes. A wider
 condition also changed a miner's approach to an enemy worker on Glass
 Reach. That behavior is recorded separately for investigation.
 
+In replay playback, the selected unit now has an outlined health bar
+and an order readout. A paused single Move shows the goal ring. Queued
+orders keep their numbered markers. At 720p and 1080p the readout and
+outline distinguished the traveler from the parked walker when their
+hulls overlapped. Both exported viewpoints matched the native Debug
+and Release readers for all 1,800 ticks.
+
 ## 2026-12-01 21:00 America/Los_Angeles — current-position orders
 
 Started from clean `dev` at `660f8e6`. On the recorded Foundry approach,

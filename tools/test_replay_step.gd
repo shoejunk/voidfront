@@ -117,7 +117,7 @@ func run() -> void:
 	var unit: Dictionary = live.snapshot().units[0]
 	var hashes := [live.snapshot().hash]
 	check(live.issue(1, PackedInt32Array([unit.id]), unit.x + 2048, unit.z), "record Move")
-	for i in 32:
+	for i in 34:
 		match i:
 			6: check(live.issue(3, [unit.id], 0, 0), "record Hold")
 			8: check(live.issue(2, [unit.id], unit.x + 2048, unit.z), "record AttackMove")
@@ -126,6 +126,7 @@ func run() -> void:
 			17:
 				var now: Dictionary = live.snapshot().units[0]
 				check(live.issue(1, [unit.id], now.x + 64, now.z), "record short Move")
+			33: check(live.issue(1, [unit.id], unit.x + 2048, unit.z), "end replay during a Move")
 		live.advance()
 		hashes.append(live.snapshot().hash)
 	var recording := FileAccess.create_temp(FileAccess.READ_WRITE, "voidfront-step", "vfr")
@@ -158,6 +159,7 @@ func run() -> void:
 	var phase := animation.current_animation_position
 	for frame in 6: await process_frame
 	check(game.current.tick == tick and animation.current_animation_position == phase, "pose frozen")
+	check("Move (moving)" in game.hud.selection.text, "paused inspector keeps the recorded movement")
 	key(KEY_N, true)
 	check(game.current.tick == tick, "key repeat ignored")
 	key(KEY_N)
@@ -187,6 +189,10 @@ func run() -> void:
 			check(is_equal_approx(animation.current_animation_position, game.STEP), "existing idle clip advances one tick")
 		if next_tick in [7, 15, 32]:
 			check(paths.is_empty(), "Hold, Stop or arrival at %d" % next_tick)
+			await process_frame
+			await process_frame
+			var order_label := "Hold" if next_tick == 7 else "Stop"
+			check(game.hud.selection.text.ends_with(order_label), "inspected %s at %d" % [order_label, next_tick])
 		elif next_tick in [9, 12]:
 			var points := [{"order": walker.order, "x": walker.goal_x, "z": walker.goal_z}]
 			points.append_array(walker.order_queue)
@@ -195,11 +201,13 @@ func run() -> void:
 			await process_frame
 			await process_frame
 			check(("WAYPOINTS" in game.hud.selection.text) == (next_tick == 12), "waypoint count at %d" % next_tick)
+			check("Attack-move (moving)" in game.hud.selection.text, "inspected attack-move at %d" % next_tick)
 	for frame in 6: await process_frame
 	key(KEY_N)
 	key(KEY_SPACE)
 	check(game.replay_paused and game.current.hash == hashes[-1] and "Finished" in game.hud.status.text,
 		"finished replay remains at its endpoint")
+	check("Move (moving)" in game.hud.selection.text, "finished inspector keeps the last tick's movement")
 	key(KEY_R)
 	check(not game.replay_paused and game.current.tick == 0 and game.current.hash == hashes[0], "restart")
 	key(KEY_ESCAPE)
