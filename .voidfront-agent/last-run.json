@@ -1,173 +1,174 @@
 {
-  "run": "2026-12-02-parked-ridge-turn",
-  "checkpoint_utc": "2026-12-03T05:22:07.498132+00:00",
+  "run": "2026-12-03-glass-reach-mining",
+  "checkpoint_utc": "2026-12-04T05:45:44.144133+00:00",
   "branch": "dev",
-  "baseline_commit": "f10288ddf460ee1df1af3382278fa95f2ff15361",
-  "source_commit": "5a71da1549ebd980ab8bead5410de7f99b48984a",
-  "content_id": "ef75e665c96d74fe",
+  "baseline_commit": "66407757495fa291465d685d78378b7dc70aed44",
+  "source_commit": "02d26b9f19e08395f9c9761cf645d57000ccdd7d",
+  "content_id": "99fdf3674c079b79",
   "protocol": 14,
-  "package": "C:\\dev\\voidfront\\artifacts\\ridge-windows-2026-12-02\\Voidfront.exe",
+  "package": "C:\\dev\\voidfront\\artifacts\\delivery-windows-2026-12-03\\Voidfront.exe",
   "distribution_sha256": {
-    "glass-reach-opening.vfr": "ae3e7b237134382e467d74d82d5ef906c47bd6657c4a11c5e39ffe161a99c1b3",
+    "voidfront_bridge.dll": "2105e9c9748060e4df9c180924f944dfaf8c66de015b23b59b62944ed117e3cc",
+    "glass-reach-opening.vfr": "171112afec4809f06f94953b495d568e8448e0673b8a8ecc246717293d80f383",
     "GODOT_CPP_LICENSE.md": "26a5b210d90760156ce886267ce9df235787dcc6cebfd7ecd95ef5b6fdcc95bf",
-    "PLAY.md": "5fc14294327f2a9f92a75b4c1fcfb5af1f4417666170e8f47c776d34902b34ac",
     "Voidfront.exe": "d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562",
-    "Voidfront.pck": "24b219cd13a2afe1d916618d59068569a8c3597527c8e35b83ac741499151528",
-    "voidfront_bridge.dll": "f0488e35f5b954dbed1a97ba50639e625d848209fc5c905d6cb7022f0944886a"
+    "Voidfront.pck": "05abe9b164c77680d9a2643bd713305c85933dea98f4c446087f2b1f2b1e4ad0",
+    "PLAY.md": "0f5f15ca9ab2d6dc8731f521fdf6b7ce611d7e291ab5a5018b75bb1e9a19e0d9"
   },
-  "comparison_film": "C:\\dev\\voidfront\\artifacts\\ridge-client-2026-12-02\\ridge-passage.mp4",
-  "ridge": {
-    "old_last_motion": 177,
-    "arrivals": [
-      247,
-      247
-    ],
-    "previous_arrivals": 1574,
-    "arrivals_in_sweep": 2420,
-    "occupied_destinations": 20,
-    "path_ratio_median": 1.0195392508077836,
-    "path_ratio_p95": 1.1144544843879907,
-    "path_ratio_worst": 1.1961697343362623,
-    "beyond_static_tolerance": 1312,
-    "guard_ticks": 571781,
-    "neighboring_formation_ticks": 628800,
-    "independent_review": "C:\\dev\\voidfront\\artifacts\\ridge-review-2026-12-02\\review.md"
-  },
-  "live_ridge": [
-    {
-      "ticks": 320,
-      "requested_ticks": 320,
-      "commands": [
-        3,
-        0
-      ],
-      "processes": [
-        16836,
-        33936
-      ],
-      "input_delay": 2,
-      "ports": [
-        62593,
-        62595
-      ],
-      "hash": "16649367940105645377",
-      "source_sha256": "94d5c710759c1df294b9401ae7a0ca7fbd1a2ead3b892ac63cb57102d2a89b55",
-      "applied_sha256": "a21c01cedfbbb6a810a8afe77f045225fa374228dd020a20ef15b29c6271e990",
-      "binary_sha256": {
-        "sim\\Debug\\voidfront_headless.exe": "595dbdd6e2d8c7e56391a0b1d4c3de48858d6709b87345ff7b790b8a5d59ed77",
-        "Debug\\voidfront_peer.exe": "f15deb387687953ab7705722afb123547decdf42ec98998b0f190bb13aa4c239",
-        "sim\\Release\\voidfront_headless.exe": "bd7117d5318ec08e8a0d42c803db28467ae3ce4aabc654f5291a1c0870c8c64f",
-        "Release\\voidfront_peer.exe": "4a048add77ba7b2388e6dbfef22094c899a70fec681b9b28939e2bcc31a6afeb"
-      }
-    },
-    {
-      "ticks": 320,
-      "requested_ticks": 320,
-      "commands": [
-        0,
-        3
-      ],
-      "processes": [
-        30036,
-        31184
-      ],
-      "input_delay": 2,
-      "ports": [
-        62594,
-        62596
-      ],
-      "hash": "7485726738355920085",
-      "source_sha256": "e38d4d833e6fae057e71899d5f35fdd60cb0c714d0db11aa6ed89f1c3a65928f",
-      "applied_sha256": "0b634b1ac10c34b8df6c0e606e4c780f4ec7b00d93454b07abaf0c04a31f238f",
-      "binary_sha256": {
-        "sim\\Debug\\voidfront_headless.exe": "595dbdd6e2d8c7e56391a0b1d4c3de48858d6709b87345ff7b790b8a5d59ed77",
-        "Debug\\voidfront_peer.exe": "f15deb387687953ab7705722afb123547decdf42ec98998b0f190bb13aa4c239",
-        "sim\\Release\\voidfront_headless.exe": "bd7117d5318ec08e8a0d42c803db28467ae3ce4aabc654f5291a1c0870c8c64f",
-        "Release\\voidfront_peer.exe": "4a048add77ba7b2388e6dbfef22094c899a70fec681b9b28939e2bcc31a6afeb"
-      }
-    }
-  ],
-  "official_builds": {
+  "comparison_film": "C:\\dev\\voidfront\\artifacts\\miner-client-2026-12-03\\miner-delivery-final.mp4",
+  "film_sha256": "98ca432b45ce835d928fc832416a8950adc221d6897c66c6b98e6fb50c5fec88",
+  "builds": {
     "windows": {
       "suites": 2,
       "tests_per_suite": 12,
-      "log": "C:\\dev\\voidfront\\artifacts\\ridge-runtime-2026-12-02\\final-windows.log"
+      "log": "C:\\dev\\voidfront\\artifacts\\miner-runtime-2026-12-03\\combined-windows.log"
     },
-    "headless_debug": {
+    "standalone_release": {
       "suites": 1,
       "tests_per_suite": 12,
-      "log": "C:\\dev\\voidfront\\artifacts\\ridge-runtime-2026-12-02\\final-headless-debug.log"
+      "log": "C:\\dev\\voidfront\\artifacts\\miner-runtime-2026-12-03\\combined-headless-Release.log"
     },
-    "headless_release": {
+    "standalone_debug": {
       "suites": 1,
       "tests_per_suite": 12,
-      "log": "C:\\dev\\voidfront\\artifacts\\ridge-runtime-2026-12-02\\final-headless-release.log"
+      "log": "C:\\dev\\voidfront\\artifacts\\miner-runtime-2026-12-03\\combined-headless-Debug.log"
     }
+  },
+  "mining": {
+    "before": 700,
+    "after": 858,
+    "total": 858,
+    "original_first_payment_tick": 1086,
+    "old_stall_tick": 474,
+    "ridge_preserved": 2420,
+    "field_steps": 7643580,
+    "field_relative_sweeps": 19108950,
+    "previous_games": 18,
+    "changed_traces": 8,
+    "earlier_service_ticks": [
+      191,
+      323
+    ],
+    "prior_winners_and_outcome_ticks_preserved": true,
+    "review": "C:\\dev\\voidfront\\artifacts\\miner-review-2026-12-03\\review.md",
+    "presentation_review": "C:\\dev\\voidfront\\artifacts\\miner-client-2026-12-03\\review.md"
+  },
+  "live_mining": {
+    "miner": [
+      {
+        "side": 0,
+        "ticks": 1300,
+        "first_payment": 1087,
+        "hash": "10795058515779640208",
+        "commands": [
+          2,
+          1
+        ],
+        "receipt": "C:\\dev\\voidfront\\artifacts\\miner-runtime-2026-12-03\\combined-miner-p0"
+      },
+      {
+        "side": 1,
+        "ticks": 1300,
+        "first_payment": 1087,
+        "hash": "9743123544175455397",
+        "commands": [
+          1,
+          2
+        ],
+        "receipt": "C:\\dev\\voidfront\\artifacts\\miner-runtime-2026-12-03\\combined-miner-p1"
+      }
+    ],
+    "direct": [
+      {
+        "side": 0,
+        "ticks": 1300,
+        "first_payment": 1105,
+        "hash": "3306931096517927529",
+        "commands": [
+          2,
+          1
+        ],
+        "receipt": "C:\\dev\\voidfront\\artifacts\\miner-runtime-2026-12-03\\combined-direct-p0"
+      },
+      {
+        "side": 1,
+        "ticks": 1300,
+        "first_payment": 1105,
+        "hash": "13808840213480941340",
+        "commands": [
+          1,
+          2
+        ],
+        "receipt": "C:\\dev\\voidfront\\artifacts\\miner-runtime-2026-12-03\\combined-direct-p1"
+      }
+    ]
   },
   "native_transport_cases": 22,
   "packaged_transport_cases": 6,
   "terminal_loss": true,
   "offline": {
     "victory": {
+      "ticks": 4512,
+      "first_outcome_tick": 4469,
       "winner": 0,
-      "first_outcome_tick": 4456,
-      "recorded_ticks": 4512,
-      "hash": "cce09575f7337c52",
-      "timing": "accelerated_eight_ticks_per_frame",
-      "native_playbacks": 11,
-      "rejected_corruptions": 13
+      "final_hash": "ba108f70f9684049",
+      "timing_mode": "accelerated_eight_ticks_per_frame",
+      "replays": 11,
+      "corruptions_rejected": 13,
+      "restart_tick": 80
     },
     "defeat": {
-      "winner": 1,
+      "ticks": 3227,
       "first_outcome_tick": 3227,
-      "recorded_ticks": 3227,
-      "hash": "50dc9ed1db49fd4f",
-      "timing": "real_time_20hz",
-      "native_playbacks": 11,
-      "rejected_corruptions": 11
+      "winner": 1,
+      "final_hash": "1d26262478a7fce3",
+      "timing_mode": "real_time_20hz",
+      "replays": 11,
+      "corruptions_rejected": 11,
+      "restart_tick": 80
     }
   },
   "contested": {
+    "ticks": 7205,
+    "first_outcome_tick": 7205,
+    "hash": "7dadc23af13151cb",
     "winner": 0,
-    "first_outcome": 7217,
-    "ticks": 7217,
-    "hash": "88e2c0fca0dadddd",
     "playbacks": 22,
     "prefixes": 120,
     "phases": 82,
     "offline_returns": 10,
-    "rejected_corruptions": 39
+    "corruptions_rejected": 39
   },
   "development_host_1080p": {
     "200": {
       "frames": 300,
       "focused": 300,
-      "p95_ms": 19.494,
-      "p99_ms": 20.781,
-      "peak_resident_bytes": 245276672,
-      "over_16_67ms": 185,
-      "opposing_arrivals_at_4000": 0
+      "p95_ms": 20.208,
+      "p99_ms": 21.291,
+      "over_16_67ms": 300,
+      "resident_peak_bytes": 240971776,
+      "opposing_exact_arrivals": 0,
+      "opposing_sim_step_p95_ms": 2.6045,
+      "opposing_sim_step_p99_ms": 2.7993
     },
     "500": {
       "frames": 300,
       "focused": 300,
-      "p95_ms": 66.56,
-      "p99_ms": 69.096,
-      "peak_resident_bytes": 287064064,
+      "p95_ms": 69.526,
+      "p99_ms": 71.034,
       "over_16_67ms": 300,
-      "opposing_arrivals_at_4000": 0
+      "resident_peak_bytes": 278138880,
+      "opposing_exact_arrivals": 0,
+      "opposing_sim_step_p95_ms": 3.6962,
+      "opposing_sim_step_p99_ms": 4.0809
     }
   },
   "next_run_replays": {
-    "2026-12-02-orbit-plain-p0.vfr": "812b94e8b829d337736c2231e2830ece9dc698569717eb16aff32c6d20958aa3",
-    "2026-12-02-orbit-plain-p1.vfr": "20cbf48ea561a614a4d4720f3748a6d9c17161ac252474709716807a8cf39591",
-    "2026-12-02-orbit-pulse240-p0.vfr": "c1a78998d0250af29cd2ec229884c14b8109d5bdb16935dcdc1de2b467cf2d54",
-    "2026-12-02-orbit-pulse240-p1.vfr": "b959f3f694fddf938e4107539df188e6203e5a52b82306c4255a0724c6703c22",
-    "2026-12-02-parked-miner-plain-p0.vfr": "2bd46cf403b08c0beeabb4934179ad1cb2d9bcc5b42ebea7aef7e4302c9862cf",
-    "2026-12-02-parked-miner-plain-p1.vfr": "9e3c8d80ec0d382c0510766304ad301abf7c0ae9683fc6980aad1a56e07fa7ca",
-    "2026-12-02-parked-miner-via-p0.vfr": "c6b3a3c0efc8660debd60f9ba8d575ddcabab4677fc9fe5488a80335be8a813c",
-    "2026-12-02-parked-miner-via-p1.vfr": "c64400ffa9d3d417b4247aba1dd44498483c4d3576b8f967774e149fb0fada95"
+    "2026-12-03-anchor-return-plain-p0.vfr": "51ee3f1ff82ffd6ce592a92181c5bd83f3d9677a84a77c88b44a2f437dbcaba1",
+    "2026-12-03-anchor-return-plain-p1.vfr": "b0564398db9e9d6e567281d18cc39594519ab443d739f94c385df6977643ebd3",
+    "2026-12-03-anchor-return-via-p0.vfr": "d0975fc0bbd7378c8dc77394127ef29acf42026a83ef6f5ee95acdec487d6f8f",
+    "2026-12-03-anchor-return-via-p1.vfr": "ae6b04dea7413369cece09f6c59f889e4f34791210c8de8fc19274b15674029e"
   },
-  "next": "Glass Reach miner misses its service approach beside a parked enemy. Three ordinary orders deliver zero at 1800; manual via delivers 10 at 1234. Secondary: the 26-tick walker pair orbit.",
-  "open_gates": "Opposing crowds, route cost, reference frame time, human play and balance, physical networking, production art, audio, content and shipping review."
+  "next": "Loaded home return. 876 of 924 pay. At (827,2942) a safe two-unit tangent to (827,2944) reaches the anchor. The normal order never requests that route.",
+  "open_gates": "Home return, dense opposing crowds, dynamic route cost, reference frame times, human play, physical networks and 30-minute complete matches, production art/audio/content, balance, shipping review."
 }

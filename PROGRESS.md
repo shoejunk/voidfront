@@ -54,6 +54,21 @@ Packaged capture receipts now record the selected executable, resolution
 and hashes of EXE, PCK and bridge, with the hashes checked again after the
 process exits. This identifies the exact build for offline outcome tests.
 
+The named export reached a scripted offline victory at 4,469 and an AI
+victory at 3,227. Both restarted to tick 80. Two rendered clients on the
+same PC confirmed a contested victory at 7,205, hash `7dadc23af13151cb`.
+The development PC still missed the 16.67 ms frame budget at both sizes,
+with p99 at 21.291 ms for 200 units and 71.034 ms for 500. Opposing
+streams had zero exact arrivals after 4,000 ticks. Physical networking,
+human play, production assets and reference hardware remain open.
+
+Next, replay the four `2026-12-03-anchor-return` files. A miner carrying
+ten stalls two coordinate units short of a legal turn beside its home
+anchor. The unchanged Gather order never pays. A three-unit Move and
+Gather pay at 375, then the second full load stalls at 574. The existing
+local search can find both legal segments when called. The roadmap records
+the coordinates, controls and 876/924 home-return baseline.
+
 ## 2026-12-02 20:57 America/Los_Angeles — parked walker at the ridge
 
 Started from clean `dev` at `f10288d`. In both recorded starts a parked

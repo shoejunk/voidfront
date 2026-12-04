@@ -1,5 +1,137 @@
 # Verification ledger
 
+## 2026-12-03 — salvage collection past a parked worker
+
+On Glass Reach the ordinary three-command recordings from December 2
+failed on both starts under content `ef75e665c96d74fe`. The worker last
+moved at tick 474. At 1,800 the salvage reserve, hold and bank showed zero
+extraction or delivery. Reissuing Gather or sending the miner directly to
+its assigned slot also failed. The manual alignment control paid at 1,234,
+the moving-post control at 1,201, and the absent-post control at 1,068.
+The independent baseline covers 12 recordings of 1,800 ticks in both
+native readers. See `artifacts/miner-review-2026-12-03/baseline/proof`.
+
+**Movement and the economy.** The intermediate-turn change, content
+`4acd3c407e1a5205`, brought the original miner to the service slot at
+491, extracted at 501, filled the tenth unit at 591 and deposited at
+1,086. It served 832 of 858 ordinary near-deposit placements, up from
+700. In the 26 remaining placements a different slot required a direct
+approach close to both the stationary worker and the deposit. The
+combined version, `99fdf3674c079b79` on protocol 14, uses the existing
+bounded group search for that close final approach. All 858 ordinary
+trips now pay. All 700 originally successful trips kept their first
+payment tick. The 26 new direct approaches reach the slot at 510–512
+and first pay at 1,103–1,106 on the canonical replay clock.
+
+The representative intermediate approach traveled 979.533 coordinate
+units against a 946.812 shortest continuous path. For the final 26
+direct approaches, executed length was 1.00035–1.04259 times the
+independent shortest path. Six met the static 1% plus two-coordinate-unit
+yardstick. General dynamic route quality remains open.
+See `artifacts/miner-sim-2026-12-03/final-lengths/results.json`.
+
+Ten of 18 complete historical guard games kept their baseline tick hashes.
+In the other eight the first difference at 14,399 or 14,421 was a miner
+routing change. The miner reached its service point 191–323 ticks sooner
+and still carried ten at the original match endpoint. Balances, HP,
+combat targets, cooldowns, production, winner and outcome tick agreed
+through the differing suffixes. The new path changed local vision. In
+one mirrored pair a friendly Strider yielded a step to the returning
+worker at 14,792. The final-leg change preserved all 571,781 guard ticks
+from the intermediate build. Both candidates also preserved the 628,800
+neighboring-formation ticks. See the review's `trial/semantics.json`
+and `artifacts/miner-sim-2026-12-03/near-face`.
+
+**Recorded worker activity.** Select the miner and press F to follow its
+rendered position, including while stepping with N. A manual pan, minimap
+click or Home releases the camera. The viewer also shows the worker's
+activity and latest delivery. The first export simultaneously displayed
+“Returning 10 salvage to anchor” and “Gather (mining)” on the extraction
+that filled the hold. The corrected export says “Gather (load collected)”
+on that tick. The next tick shows the return journey. A second recorded
+miner exhausted a deposit on pickup of its ninth salvage at 41,337 and
+paid nine at 41,390. Both native readers agreed through all 41,390 ticks.
+The replay tests also checked a three-flux manual return, reissued Gather
+with equal adjacent work counters, reselection, restart and camera release.
+
+Both viewpoints in the unmodified corrected EXE agreed with standalone
+Debug and Release on all 1,800 ticks. Final hashes were `355e57ea8d906318`
+and `1879653ae39fabe3`. The selected-worker captures at 720p and 1080p
+included 38 native prefix checks per viewpoint. The edited 9.8-second
+film is `artifacts/miner-client-2026-12-03/miner-delivery-final.mp4`,
+cut from 1600×900 playback. The selection outline and individual receipt
+are legible. At closest approach the two pale hulls overlap each other
+and the salvage pile. See the same-scale SC2 mineral-line comparison in
+the client review and the independently decoded transition frames in
+`artifacts/miner-review-2026-12-03/final/visual`.
+
+**Live commands.** Separate Debug and Release UDP processes each received
+one owner's input file. Live sessions moved the two opening Move orders
+from tick 0 to 4 for startup buffering. On both spawns the original bend
+case paid at 1,087 and the direct approach at 1,105. On the last tick
+before payment the miner held ten and the bank was zero. Immediately
+afterwards cargo was zero and the bank ten. Both peers reconstructed all
+three commands and confirmed all 1,300 ticks in each of four sessions.
+Playing a single owner's inputs alone diverged at tick 5. Four pairs of
+old and current peers rejected the content mismatch before advancing.
+See `artifacts/miner-runtime-2026-12-03/combined-{miner,direct}-p{0,1}`
+and `mixed-versions` alongside them.
+
+The native fault suite passed all 22 cases. Eight ordinary successes
+ran 120 ticks. Seven successful fault cases ran 100. The remaining
+seven exercised expected failures. The verifier now records the requested
+limit and each failed peer's executed tick count. The earlier December 2
+ledger's blanket 120-tick description of successful fault cases was
+incorrect. See `artifacts/miner-transport-2026-12-03/summary.json`.
+
+**Build and match checks.** MSVC Debug and Release each passed all 12
+CTests in both the standalone and client builds. The two configurations
+and ten repeated playbacks agreed across 2,000 ticks. The sandboxed
+Debug attempt reported MSVC C1902 and the first Godot export failed a
+safe save. The pinned Windows toolchain completed both after rerunning
+with access to the compiler's PDB service and Godot's export files.
+The final six-file export is `artifacts/delivery-windows-2026-12-03`.
+Each of the six generated default distribution files in
+`artifacts/package` matches its named counterpart byte for byte.
+
+On this export the accelerated offline player won at 4,469 in a 4,512-tick
+recording. The economic AI won its real-time game at 3,227. Both matches
+restarted and advanced another 80 ticks. Each full command recording
+matched eleven native playbacks. SHA256 receipts in both capture host
+files identify the executable, PCK and DLL before and after play.
+The earlier package's defeat screenshot looked into fog and missed the
+attack on the player's anchor. No direct human playtest was performed.
+
+The corrected EXE passed six packaged transport cases. At 80 ms simulated
+RTT, three software inputs per peer gave p95 execution of 137.333 and
+137.104 ms, first display of 161.479 and 168.415 ms, and local feedback
+of 15.764 and 15.528 ms. Other scripted clients were running on the host.
+Separate terminal-loss verification played two capped rounds and
+replayed eight archives. The guest saw EOF at 64 with 63 ticks confirmed.
+The results are loopback evidence only.
+
+Two processes running the corrected named package used 44 player
+commands in the contested Glass Reach fixture. Both confirmed victory
+for the host at tick 7,205, hash `7dadc23af13151cb`, and returned to
+offline play. The audit matched their byte-identical archives to 22 full
+native playbacks, 120 replay prefixes and 82 phase snapshots, checked
+ten offline-return playbacks and rejected 39 deliberately corrupted
+inputs or observations. The guest's result banner identifies its lost
+anchor while the camera faces fog. See
+`artifacts/delivery-contested-audit-2026-12-03/summary.json`.
+
+**Scale.** The development PC's serial 1080p frame profiles used 60 warmup
+and 300 measured frames per size. At 200 and 500 units respectively the
+wall frame p95 was 20.208 and 69.526 ms, and p99 was 21.291 and 71.034 ms.
+All 600 measured intervals exceeded 16.67 ms. Peak process resident memory
+was 240,971,776 and 278,138,880 bytes. The independent native 4,000-tick
+opposing-stream runs took 2.799 and 4.081 ms at p99 per simulation step.
+Both streams still had zero exact arrivals. The host is the Ryzen 7 3700X
+with RTX 2070 SUPER. These captures record neither reference-hardware
+performance nor physically displayed input latency.
+See `artifacts/delivery-frame{200,500}-2026-12-03.json` and
+`artifacts/miner-review-2026-12-03/final/frame-independent.json`.
+
 ## 2026-12-02 — a parked walker at a Foundry ridge turn
 
 The previous Debug and Release readers on content `7ff4fd1ffafd33c9`
