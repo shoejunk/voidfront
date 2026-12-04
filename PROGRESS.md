@@ -1,5 +1,23 @@
 # Voidfront progress
 
+## 2026-12-03 21:05 America/Los_Angeles — Glass Reach salvage approach
+
+Started from clean `dev` at `6640775`. On both recorded starts a parked
+enemy worker blocks the approach to salvage. An ordinary Gather produces
+no income through tick 1,800. An intermediate Move followed by Gather
+pays ten at 1,234. Reproduce the failure, repair the approach, and verify
+collection and deposit in replay and the Windows client. Check how the
+change affects ridge travel and earlier paid-guard games.
+
+The first fix routes around a parked unit whose footprint overlaps the
+obstacle at the next terrain turn. Both original miners reached the slot
+at 491, took their first salvage at 501, filled at 591 and paid at 1,086.
+With separate Debug and Release UDP peers the opening Move orders were
+buffered until tick 4. Both games paid at 1,087 with matching archives.
+Standalone MSVC Debug and Release passed all 12 CTests. In a nearby
+placement sweep, payments increased from 700 to 832 of 858. The 26
+remaining cases approach another slot along a direct final leg.
+
 ## 2026-12-02 20:57 America/Los_Angeles — parked walker at the ridge
 
 Started from clean `dev` at `f10288d`. In both recorded starts a parked

@@ -137,7 +137,7 @@ bool separated_final_moves(const Unit& mover,const Unit& other,nav::Point other_
     return a.max_x+pad<b.min_x || b.max_x+pad<a.min_x || a.max_z+pad<b.min_z || b.max_z+pad<a.min_z;
 }
 
-std::vector<nav::Rect> stationary_group(const SpatialIndex& spatial,
+std::vector<nav::Rect> stationary_group(const nav::World& terrain,const SpatialIndex& spatial,
         const std::vector<Unit>& units,const std::vector<nav::Point>& tick_start,
         const Unit& mover,const Unit& obstacle,nav::Point goal,bool replacing_maneuver,bool& has_traffic) {
     std::vector<uint32_t> nearby;
@@ -192,13 +192,13 @@ std::vector<nav::Rect> stationary_group(const SpatialIndex& spatial,
     if (blockers.size()<2) {
         if (blockers.empty() || mover.path.size()<2 ||
             tick_start[obstacle.id-1]!=nav::Point{obstacle.x,obstacle.z}) return {};
-        // A parked walker can cover a ridge turn or leave a slit too narrow
-        // for the padded-corner maneuver. Route past that turn when its
-        // approach crosses the footprint and the turn is inside the padding.
+        // The parked footprint can cover the turn itself or join the same
+        // terrain obstacle farther along its edge. The far corners of the
+        // parked unit may then lie inside terrain. Plan around both together.
         const auto turn=mover.path.front();
         const int distance=std::max(std::abs(turn.x-obstacle.x),std::abs(turn.z-obstacle.z));
-        if (distance>clearance+detour_padding ||
-            nav::segment_clear({mover.x,mover.z},turn,blockers.front())) return {};
+        if (nav::segment_clear({mover.x,mover.z},turn,blockers.front()) ||
+            (distance>clearance+detour_padding && !terrain.overlaps_at_turn(turn,blockers.front()))) return {};
     }
     return blockers;
 }
@@ -711,7 +711,7 @@ void Sim::step() {
                 if (holds_position(obstacle) &&
                     (best.empty() || !nav::segment_clear(best.back(),destination,exact))) {
                     bool has_traffic=false;
-                    auto blockers=stationary_group(spatial,units_,tick_start,u,obstacle,goal,!best.empty(),has_traffic);
+                    auto blockers=stationary_group(navigation_,spatial,units_,tick_start,u,obstacle,goal,!best.empty(),has_traffic);
                     if (!blockers.empty()) {
                         if (has_traffic && wait_for_passing_units(u,tick_,units_.size())) {
                             if (!u.detour.empty()) {

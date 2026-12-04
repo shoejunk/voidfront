@@ -165,6 +165,46 @@ std::array<uint32_t,2> gather_across_flux(uint8_t player) {
     }
     return deliveries;
 }
+std::array<uint32_t,2> gather_past_parked_worker(uint8_t player) {
+    Sim sim(42,3,Map::Economy);
+    const auto rotate=[&](nav::Point p) {
+        return player?nav::Point{sim.width()*kScale-p.x,sim.height()*kScale-p.z}:p;
+    };
+    const auto& miner=sim.units()[3*player];
+    const auto& guard=sim.units()[5-3*player];
+    const auto& field=sim.deposits()[1-player];
+    const auto& anchor=sim.structures()[player];
+    const auto stage=rotate({13696,10624}),post=rotate({14247,10331});
+    const auto slot=rotate({14464,10144});
+    const auto home=sim.service_slots(miner,{anchor.x,anchor.z},kScale).front();
+    check(sim.submit({0,1,player,Order::Move,{miner.id},stage.x,stage.z}),"miner staging order rejected");
+    check(sim.submit({0,1,guard.player,Order::Move,{guard.id},post.x,post.z}),"guard staging order rejected");
+    step(sim,457);
+    check(nav::Point{guard.x,guard.z}==post && nav::Point{miner.x,miner.z}==stage,"mining approach setup incomplete");
+    check(sim.visibility(player,field.x/kScale,field.z/kScale)==2,"contested deposit hidden at Gather");
+    check(sim.submit({sim.tick(),2,player,Order::Gather,{miner.id},field.x,field.z}),"contested Gather rejected");
+    const auto world=stationary_clearance(sim,miner);
+    const int reserve=field.remaining;
+    uint32_t arrival=0;
+    while (sim.salvage(player)==0 && sim.tick()<1800) {
+        const nav::Point before{miner.x,miner.z};
+        const auto cargo=miner.cargo;
+        sim.step();
+        const nav::Point after{miner.x,miner.z};
+        const int dx=after.x-before.x,dz=after.z-before.z;
+        check(dx*dx+dz*dz<=32*32 && world.clear(before,after),"miner crossed terrain or parked footprint");
+        check(guard.order==Order::Stop && nav::Point{guard.x,guard.z}==post,"miner displaced parked enemy");
+        check(miner.order==Order::Gather && miner.resource_id==field.id,"obstructed Gather lost its target");
+        if (after==slot && !arrival) arrival=sim.tick();
+        if (miner.cargo>cargo) check(after==slot && miner.cargo==cargo+1,"miner extracted outside service slot");
+        check(field.remaining+miner.cargo+sim.salvage(player)==reserve,"contested salvage failed conservation");
+        if (sim.salvage(player)>0)
+            check(after==home && cargo==kCargoCapacity && miner.cargo==0,"miner deposited outside its anchor service slot");
+    }
+    check(arrival && sim.salvage(player)==kCargoCapacity && sim.salvage(guard.player)==0,
+          "one Gather failed to deliver past the parked enemy");
+    return {arrival,sim.tick()};
+}
 uint32_t pass_held_workers(uint8_t player) {
     Sim sim(42,3,Map::Economy);
     const auto rotate=[&](nav::Point p) {
@@ -611,6 +651,8 @@ int main() {
         validation(); interruption_and_depletion(); construction_and_routes(); occupied_service_goal(); competing_purchases(); replay_and_apply_time();
         const auto deliveries=gather_across_flux(0);
         check(gather_across_flux(1)==deliveries,"cross-field salvage delivery timings differed by spawn");
+        const auto contested=gather_past_parked_worker(0);
+        check(gather_past_parked_worker(1)==contested,"parked enemy changed delivery timings by spawn");
         const auto travel=pass_held_workers(0);
         check(pass_held_workers(1)==travel,"two-holder journey timings differed by spawn");
         worker_replacement(0,0,kWorkerCost);

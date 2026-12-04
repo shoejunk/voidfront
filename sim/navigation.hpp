@@ -39,6 +39,9 @@ public:
     World(Rect bounds, std::vector<Rect> obstacles, std::int32_t clearance);
     bool valid(Point p) const;
     bool clear(Point a, Point b) const;
+    // Does the already-expanded footprint overlap the interior of a static
+    // obstacle whose boundary contains this terrain waypoint?
+    bool overlaps_at_turn(Point turn, Rect footprint) const;
 
     // Excludes start and includes the exact goal. Empty means invalid,
     // unreachable, or start==goal. Edge cost is ceil(Euclidean length) in

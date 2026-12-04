@@ -159,6 +159,18 @@ bool World::clear(Point a, Point b) const {
     return true;
 }
 
+bool World::overlaps_at_turn(Point turn, Rect footprint) const {
+    for (const auto rect : obstacles_) {
+        if (turn.x < rect.min_x || turn.x > rect.max_x ||
+            turn.z < rect.min_z || turn.z > rect.max_z) continue;
+        if (turn.x != rect.min_x && turn.x != rect.max_x &&
+            turn.z != rect.min_z && turn.z != rect.max_z) continue;
+        if (footprint.min_x < rect.max_x && rect.min_x < footprint.max_x &&
+            footprint.min_z < rect.max_z && rect.min_z < footprint.max_z) return true;
+    }
+    return false;
+}
+
 std::vector<Point> World::route(Point start, Point goal) const {
     if (!valid(start) || !valid(goal) || start == goal) return {};
     if (clear(start, goal)) return {goal};

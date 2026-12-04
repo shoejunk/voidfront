@@ -21,6 +21,9 @@ void static_routes() {
     check(box.clear({1436, 64}, {1436, 4032}), "tangency rejected");
     check(!box.clear({1437, 64}, {1437, 4032}), "one-unit penetration accepted");
     check(!box.clear({512, 2048}, {3584, 2048}), "obstructed segment accepted");
+    check(box.overlaps_at_turn({1436,936},{1400,1100,1437,1200}), "missed footprint joining turn obstacle");
+    check(!box.overlaps_at_turn({1436,936},{1400,1100,1436,1200}), "tangent footprint treated as overlapping");
+    check(!box.overlaps_at_turn({1435,936},{1400,1100,1437,1200}), "unrelated turn accepted for footprint");
     const auto path = box.route({512, 2048}, {3584, 2048});
     check(!path.empty() && path.back() == Point{3584, 2048}, "box detour absent");
     auto prev = Point{512, 2048};
