@@ -1,0 +1,99 @@
+extends SceneTree
+
+const Action = preload("res://command_card.gd").Action
+var failures: Array[String] = []
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func check(ok: bool, reason: String) -> void:
+	if not ok and reason not in failures: failures.append(reason)
+
+func key(code: Key) -> void:
+	for pressed in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = code
+		event.physical_keycode = code
+		event.pressed = pressed
+		root.push_input(event, true)
+
+func run() -> void:
+	var live: RefCounted = ClassDB.instantiate("VoidfrontBridge")
+	live.reset_economy(42, false)
+	var initial: Dictionary = live.snapshot()
+	var salvage: Dictionary = initial.deposits[0]
+	var flux: Dictionary = initial.deposits[2]
+	check(live.issue(Action.GATHER, [1], salvage.x, salvage.z), "order salvage")
+	check(live.issue(Action.GATHER, [2], flux.x, flux.z), "order flux")
+	var payments := {}
+	var reissued_at := -1
+	for tick in 2000:
+		var prior: Dictionary = live.snapshot()
+		if reissued_at < 0 and prior.units[0].work_ticks == 1:
+			check(live.issue(Action.GATHER, [1], salvage.x, salvage.z), "reissue at the working slot")
+			reissued_at = prior.tick + 1
+		if prior.units[1].cargo == 3 and not prior.units[1].returning:
+			check(live.issue(Action.RETURN_CARGO, [2], 0, 0), "recall partial flux")
+		live.advance()
+		var now: Dictionary = live.snapshot()
+		for resource in ["salvage", "flux"]:
+			var credited: int = now[resource][0] - prior[resource][0]
+			if credited > 0:
+				var worker_id := 1 if resource == "salvage" else 2
+				payments[worker_id] = {"amount": credited, "resource": resource, "tick": now.tick}
+				if worker_id == 1: live.issue(Action.STOP, [1], 0, 0)
+		if payments.size() == 2: break
+	if payments.size() != 2 or payments[1].amount != 10 or payments[2].amount != 3:
+		printerr("Missing full salvage and partial flux payments: ", payments)
+		quit(2)
+		return
+	live.advance()
+	var recording := FileAccess.create_temp(FileAccess.READ_WRITE, "voidfront-deliveries", "vfr")
+	if not recording or not recording.store_buffer(live.replay_bytes()):
+		quit(2)
+		return
+	recording.flush()
+	change_scene_to_file("res://main.tscn")
+	await scene_changed
+	key(KEY_P)
+	var picker: FileDialog = current_scene.replay_picker
+	picker.hide()
+	picker.file_selected.emit(recording.get_path_absolute())
+	await scene_changed
+	var game = current_scene
+	key(KEY_SPACE)
+	check(game.replay_paused, "paused viewer")
+	var phases := {}
+	for tick in game.replay_ticks:
+		var prior: Dictionary = game.current
+		key(KEY_N)
+		for id in [1, 2]:
+			game.selected.assign([id])
+			game.hud._process(0.0)
+			var unit: Dictionary = game.current.units[id - 1]
+			var old: Dictionary = prior.units[id - 1]
+			if unit.order == Action.GATHER:
+				var mined: bool = unit.work_ticks > old.work_ticks or unit.cargo > old.cargo
+				if id == 1 and game.current.tick == reissued_at:
+					check(old.work_ticks == 1 and unit.work_ticks == 1, "reissued Gather restarts the work timer")
+					mined = true
+				var phase := "mining" if mined else ("moving" if unit.moving else "stationary")
+				if mined and unit.returning: phase = "load collected"
+				check(game.hud.selection.text.ends_with("Gather (%s)" % phase), "Gather " + phase)
+				phases[phase] = true
+			var paid: Dictionary = payments[id]
+			var receipt := "Last delivery by this worker: %d %s at tick %d" % [paid.amount, paid.resource, paid.tick]
+			if game.current.tick >= paid.tick:
+				check(game.hud.connection.text.ends_with(receipt), "credit for selected " + str(id))
+			else:
+				check("Last delivery" not in game.hud.connection.text, "no credit before delivery")
+	check(phases.size() == 4, "observed moving, stationary, mining and the loaded return")
+	game.selected.assign([1, 2])
+	game.hud._process(0.0)
+	check("Last delivery" not in game.hud.connection.text, "group selection clears individual credit")
+	key(KEY_R)
+	game.selected.assign([1])
+	game.hud._process(0.0)
+	check(game.current.tick == 0 and "Last delivery" not in game.hud.connection.text, "restart clears delivery history")
+	print("REPLAY GATHER ", "passed" if failures.is_empty() else str(failures), " ", payments)
+	quit(0 if failures.is_empty() else 1)

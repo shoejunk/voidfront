@@ -153,8 +153,14 @@ func run() -> void:
 	check(game.replay_paused and positions_match(game), "pause at exact positions")
 	key(KEY_F2)
 	check(game.selected.size() == 2 and game._order_paths().is_empty(), "group without queued orders")
+	key(KEY_F)
+	check(game.replay_follow_id == 0, "group selection leaves the camera free")
 	click_actor(game, unit.id)
 	check(game.selected == [unit.id] and game._order_paths().size() == 1, "inspect one moving walker")
+	key(KEY_F)
+	key(KEY_F, true)
+	check(game.replay_follow_id == unit.id and game.camera_focus == game.actors[unit.id].root.position,
+		"follow centers the selected actor and ignores key repeat")
 	var animation: AnimationPlayer = game.actors[unit.id].animation
 	var phase := animation.current_animation_position
 	for frame in 6: await process_frame
@@ -165,6 +171,7 @@ func run() -> void:
 	key(KEY_N)
 	tick += 1
 	check(game.replay_paused and game.current.hash == hashes[tick] and positions_match(game), "one tick")
+	check(game.camera_focus == game.actors[unit.id].root.position, "follow a paused step")
 	check(not is_equal_approx(phase, animation.current_animation_position), "step animates the moving walker")
 	phase = animation.current_animation_position
 	for frame in 6: await process_frame
@@ -208,8 +215,24 @@ func run() -> void:
 	check(game.replay_paused and game.current.hash == hashes[-1] and "Finished" in game.hud.status.text,
 		"finished replay remains at its endpoint")
 	check("Move (moving)" in game.hud.selection.text, "finished inspector keeps the last tick's movement")
+	check(game.replay_follow_id == unit.id and game.camera_focus == game.actors[unit.id].root.position,
+		"follow the selected actor to the final recorded position")
+	var minimap := InputEventMouseButton.new()
+	minimap.button_index = MOUSE_BUTTON_LEFT
+	minimap.pressed = true
+	minimap.position = game.hud.minimap_rect().get_center()
+	root.push_input(minimap, true)
+	minimap.pressed = false
+	root.push_input(minimap, true)
+	check(game.replay_follow_id == 0 and game.camera_focus != game.actors[unit.id].root.position,
+		"a minimap click releases the camera at the end of playback")
+	key(KEY_F)
+	key(KEY_F)
+	check(game.replay_follow_id == 0, "F releases a followed actor")
+	key(KEY_F)
 	key(KEY_R)
 	check(not game.replay_paused and game.current.tick == 0 and game.current.hash == hashes[0], "restart")
+	check(game.replay_follow_id == 0, "restart restores the spawn camera")
 	key(KEY_ESCAPE)
 	await scene_changed
 	check(current_scene.setup_open, "return to setup")

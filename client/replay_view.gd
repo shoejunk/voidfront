@@ -4,6 +4,8 @@ var trace: FileAccess
 var report_directory := ""
 var recording_digest := ""
 var effects: Dictionary[Node3D, Tween] = {}
+var mining_workers: Dictionary[int, bool] = {}
+var last_deliveries: Dictionary[int, Dictionary] = {}
 
 func open(game, path: String, report: String) -> String:
 	if not game.replay_from_setup:
@@ -34,7 +36,9 @@ func track_effect(beam: Node3D, lifetime: Tween) -> void:
 func _forget_effect(beam: Node3D) -> void:
 	effects.erase(beam)
 
-func clear_effects() -> void:
+func reset() -> void:
+	mining_workers.clear()
+	last_deliveries.clear()
 	for beam in effects:
 		effects[beam].kill()
 		beam.queue_free()
@@ -65,8 +69,27 @@ func advance_tick(game) -> bool:
 		return false
 	game.previous = game.current
 	game.current = game.bridge.snapshot()
+	if game.economy: _record_worker_activity(game)
 	if trace: trace.store_line("%d %s" % [game.current.tick, game.current.hash])
 	return true
+
+func _record_worker_activity(game) -> void:
+	mining_workers.clear()
+	# Pausing settles both display poses to the current tick. Compare the two
+	# authoritative snapshots here, while the preceding tick is still available.
+	for worker in game.previous.units:
+		if worker.kind != 1 or worker.player != game.local_player: continue
+		var now: Dictionary = game.current.units[worker.id - 1]
+		# Work is performed before movement. Reissuing Gather at the deposit
+		# can reset its timer and earn the same first work tick twice.
+		var worked_at_goal: bool = (game.previous.winner == -1 and now.order == game.Action.GATHER
+			and not now.returning and now.work_ticks > 0 and worker.x == now.goal_x and worker.z == now.goal_z)
+		if worked_at_goal or now.cargo > worker.cargo:
+			mining_workers[worker.id] = true
+		# The simulation empties a loaded worker's hold when it credits its anchor.
+		# Team reserves alone can also change through purchases and other workers.
+		if worker.cargo > 0 and now.cargo == 0:
+			last_deliveries[worker.id] = {"tick": game.current.tick, "amount": worker.cargo, "kind": worker.cargo_kind}
 
 func step(game) -> void:
 	if not advance_tick(game): return

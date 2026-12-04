@@ -17,6 +17,7 @@ var replay_playback := false
 var replay_from_setup := false
 var replay_paused := false
 var replay_ticks := 0
+var replay_follow_id := 0
 var replay_view: RefCounted
 var bridge: RefCounted
 var camera: Camera3D
@@ -638,6 +639,7 @@ func _setup_world() -> void:
 				child.material_overlay = fog_material
 
 func _focus_replay_spawn() -> void:
+	replay_follow_id = 0
 	if economy:
 		_home_camera()
 		return
@@ -650,7 +652,7 @@ func _focus_replay_spawn() -> void:
 func _reset() -> void:
 	if replay_playback:
 		if bridge.restart_replay():
-			replay_view.clear_effects()
+			replay_view.reset()
 			option_error = ""
 			replay_paused = false
 			_refresh_match()
@@ -1246,6 +1248,17 @@ func _present(alpha: float, delta: float) -> void:
 		entry.flash -= delta
 		entry.hp = unit.hp
 		entry.cooldown = unit.cooldown
+	if replay_follow_id:
+		_follow_replay_unit()
+
+func _follow_replay_unit() -> void:
+	if selected.size() != 1 or selected[0] != replay_follow_id or current.units[replay_follow_id - 1].hp <= 0:
+		replay_follow_id = 0
+		return
+	var at: Vector3 = actors[replay_follow_id].root.position
+	if not at.is_equal_approx(camera_focus):
+		camera_target = at
+		_update_camera()
 
 func _beam(entry: Dictionary, target: Vector3, player: int) -> void:
 	var rig: Skeleton3D = entry.model.get_node("CairnWalker/Skeleton3D")
@@ -1274,6 +1287,7 @@ func _update_camera() -> void:
 	_frame_camera()
 
 func _pan_camera(displacement: Vector3) -> void:
+	replay_follow_id = 0
 	# Pan from the visible frame so reversing away from an edge responds at once.
 	# Keep the requested focus on any axis that the player did not pan.
 	var requested := camera_focus
@@ -2039,6 +2053,7 @@ func _update_fog() -> void:
 	else: fog_texture.update(image)
 
 func _home_camera() -> void:
+	replay_follow_id = 0
 	for building in current.get("structures", []):
 		if building.player == local_player and building.kind == 0:
 			var inward_offset := 5.5 if local_player == 0 else -5.5
@@ -2052,10 +2067,16 @@ func _minimap_world(point: Vector2) -> Vector3:
 	return Vector3(position_on_map.x, 0, position_on_map.y)
 
 func _minimap_camera(point: Vector2) -> void:
+	replay_follow_id = 0
 	camera_target = _minimap_world(point)
 	_update_camera()
 
 func _camera_input(event: InputEvent) -> bool:
+	if replay_playback and event is InputEventKey and event.pressed and event.physical_keycode == KEY_F:
+		if not event.echo and selected.size() == 1:
+			replay_follow_id = 0 if replay_follow_id == selected[0] else selected[0]
+			if replay_follow_id: _follow_replay_unit()
+		return true
 	if event is InputEventKey and event.pressed and event.physical_keycode == KEY_HOME:
 		_home_camera()
 		return true

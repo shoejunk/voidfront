@@ -25,6 +25,12 @@ $out = Join-Path $Repo 'artifacts'
 New-Item -ItemType Directory -Force $out | Out-Null
 if (-not $Packaged -and $PSBoundParameters.ContainsKey('PackagePath')) { throw 'PackagePath requires Packaged.' }
 $executable = if ($Packaged) { (Resolve-Path -LiteralPath ([IO.Path]::Combine($Repo, $PackagePath))).Path } else { $Toolchain.godot_console }
+$payload = @{}
+if ($Packaged) {
+    foreach ($file in @($executable, [IO.Path]::ChangeExtension($executable, 'pck'), (Join-Path (Split-Path $executable) 'voidfront_bridge.dll'))) {
+        $payload[$file] = (Get-FileHash -LiteralPath $file -ErrorAction Stop).Hash.ToLowerInvariant()
+    }
+}
 $arguments = @('--log-file',"$out/$Name-engine.log",'--resolution',$Resolution)
 if (-not $Packaged) { $arguments += @('--path',"$Repo/client") }
 if ($Movie) { $arguments += @('--write-movie',"$out/$Name.avi",'--fixed-fps','60') }
@@ -65,15 +71,15 @@ try {
     }
     $process.WaitForExit() # populate ExitCode reliably after the polling loop
     $hostData = @{ wall_seconds=$timer.Elapsed.TotalSeconds; peak_resident_bytes=$peakResident; movie=[bool]$Movie; source='Windows process PeakWorkingSet64 sampled once per second' }
-    if ($CameraEdge) {
-        $hostData.requested_resolution = $Resolution
-        $hostData.executable = $executable
-        if ($Packaged) {
-            $hostData.package = @{}
-            foreach ($file in @($executable, [IO.Path]::ChangeExtension($executable, 'pck'), (Join-Path (Split-Path $executable) 'voidfront_bridge.dll'))) {
-                $hostData.package[$file] = (Get-FileHash -LiteralPath $file).Hash.ToLowerInvariant()
+    $hostData.requested_resolution = $Resolution
+    $hostData.executable = $executable
+    if ($Packaged) {
+        foreach ($file in $payload.Keys) {
+            if ((Get-FileHash -LiteralPath $file -ErrorAction Stop).Hash -ne $payload[$file]) {
+                throw "Packaged file changed during capture: $file"
             }
         }
+        $hostData.package = $payload
     }
     $hostData | ConvertTo-Json | Set-Content "$out/$Name-host.json"
     if ($process.ExitCode -ne 0) { throw "Runtime smoke failed ($($process.ExitCode)); inspect artifacts/$Name logs." }

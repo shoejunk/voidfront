@@ -236,7 +236,9 @@ func _process(_delta: float) -> void:
 	if inspected_unit:
 		var unit: Dictionary = game.current.units[game.selected[0] - 1]
 		selection.text += "   ·   " + REPLAY_ORDERS[unit.order]
-		if unit.order in [UnitAction.MOVE, UnitAction.ATTACK]:
+		if unit.order == UnitAction.GATHER and game.replay_view.mining_workers.has(unit.id):
+			selection.text += " (load collected)" if unit.returning else " (mining)"
+		elif unit.order in [UnitAction.MOVE, UnitAction.ATTACK, UnitAction.GATHER, UnitAction.RETURN_CARGO]:
 			selection.text += " (moving)" if unit.moving else " (stationary)"
 	var paths: Array[Dictionary] = game._order_paths()
 	if not paths.is_empty():
@@ -329,6 +331,8 @@ func _show_replay_status() -> void:
 		playback.append("Space  resume    N  next tick" if game.replay_paused else "Space  pause")
 	if not game.replay_view.trace: playback.append("R  restart")
 	var navigation := "Arrows  pan    Wheel  zoom"
+	if game.selected.size() == 1 and game.current.units[game.selected[0] - 1].hp > 0:
+		navigation += "    F  unfollow" if game.replay_follow_id == game.selected[0] else "    F  follow"
 	if game.replay_from_setup:
 		navigation += "    Esc  setup"
 	var divider := "\n" if game.replay_paused and not ended else "    "
@@ -337,6 +341,10 @@ func _show_replay_status() -> void:
 		connection.text += "\nSalvage %d    Flux %d    Population %d / %d" % [
 			game.current.salvage[game.local_player], game.current.flux[game.local_player],
 			game.current.population_used[game.local_player], game.current.population_cap]
+		if game.selected.size() == 1 and game.replay_view.last_deliveries.has(game.selected[0]):
+			var delivery: Dictionary = game.replay_view.last_deliveries[game.selected[0]]
+			connection.text += "\nLast delivery by this worker: %d %s at tick %d" % [
+				delivery.amount, "flux" if delivery.kind == 1 else "salvage", delivery.tick]
 	result.text = ""
 
 func _status_panel_rect(allow_compact := true) -> Rect2:

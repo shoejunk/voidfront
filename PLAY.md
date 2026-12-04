@@ -49,7 +49,12 @@ the readout shows whether the unit moved on the displayed tick. A white
 border marks the selected unit's health bar. While paused, its single
 destination appears as a ring. Numbered markers show queued destinations
 in order. R restarts playback. Selection, pan, minimap navigation and zoom
-are available throughout the recording.
+are available throughout the recording. Select a single unit and press **F**
+to follow it across the map. This works while playing, paused or stepping.
+Press F again, pan, click the minimap or press Home to release the camera.
+For a worker on Gather, the readout distinguishes travel, mining and waiting.
+After a delivery, selecting that worker shows the resource, amount and tick
+of its most recent deposit.
 At the last recorded tick the camera stays active for inspection.
 The viewer accepts the same VFR files as the native reader. Protocols
 must match, and VFR2 and VFR3 also require a matching content ID.

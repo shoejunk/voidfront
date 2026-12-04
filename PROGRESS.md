@@ -38,6 +38,22 @@ cases for 100. Seven cases ended with the expected error. The peer
 receipts are in `artifacts/miner-runtime-2026-12-03` and the full fault
 suite is in `artifacts/miner-transport-2026-12-03`.
 
+In replay, select one worker and press F to follow it from the deposit
+to the anchor. The HUD shows travel, mining, final pickup and the last
+delivery credited to that worker. On the full pickup the first export
+showed both “Returning” and “mining”. The corrected export shows
+“load collected”. The two actual Windows replay views matched Debug and
+Release through all 1,800 ticks. The finite-deposit replay checked a
+last, nine-unit load through payment at 41,390. An independent reviewer
+inspected the corrected frames and film. At the closest pass the pale
+hulls still overlap. `artifacts/delivery-windows-2026-12-03/Voidfront.exe`
+is the tested export. The film is
+`artifacts/miner-client-2026-12-03/miner-delivery-final.mp4`.
+
+Packaged capture receipts now record the selected executable, resolution
+and hashes of EXE, PCK and bridge, with the hashes checked again after the
+process exits. This identifies the exact build for offline outcome tests.
+
 ## 2026-12-02 20:57 America/Los_Angeles — parked walker at the ridge
 
 Started from clean `dev` at `f10288d`. In both recorded starts a parked
