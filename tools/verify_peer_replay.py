@@ -88,12 +88,13 @@ def run(source, build, out, delay):
     ticks = active_ticks if map_id == 2 and winner != -1 else cap
     expected = expected[:ticks]
     applied_blocks = [(owner, block) for owner, block in blocks if struct.unpack_from("<I", block, 8)[0] < ticks]
-    # The host sees the entire game. The guest receives only guest inputs.
-    # Reconstructing the full game requires receiving the other side over UDP.
-    guest = [block for owner, block in blocks if owner == 1]
-    guest_input = out / "guest-input.vfr"
-    guest_input.write_bytes(header[:20] + struct.pack("<I", len(guest)) + header[24:] + b"".join(guest))
-    peers, ports = exchange_inputs(build, (source, guest_input), out, delay, ticks)
+    # Each peer must reconstruct the other player's orders from UDP frames.
+    inputs = (out / "host-input.vfr", out / "guest-input.vfr")
+    for side, path in enumerate(inputs):
+        local = [block for owner, block in blocks if owner == side]
+        path.write_bytes(header[:20] + struct.pack("<I", len(local)) + header[24:] + b"".join(local))
+    local_hashes = [digest(path) for path in inputs]
+    peers, ports = exchange_inputs(build, inputs, out, delay, ticks)
     require(all(proc.returncode == 0 for proc in peers), "peer failed; see peer logs")
     for side in range(2):
         prefix = out / f"peer{side}"
@@ -121,12 +122,13 @@ def run(source, build, out, delay):
         compare(expected, read_trace(opposite_trace, ticks), f"replayed peer {side} archive")
     require(digest(out / "peer0.vfr") == digest(out / "peer1.vfr"), "differing peer archives")
     require(source_hash == digest(source), "source changed during verification")
+    require(local_hashes == [digest(path) for path in inputs], "local inputs changed during verification")
     require(fingerprints == {str(p.relative_to(build)): digest(p) for p in binaries}, "binaries changed during verification")
     summary = {"ticks": ticks, "requested_ticks": cap,
                "commands": [sum(owner == side for owner, _ in applied_blocks) for side in range(2)],
                "processes": [p.pid for p in peers], "input_delay": delay, "ports": ports,
                "hash": expected[-1].split()[1], "source_sha256": source_hash,
-               "applied_sha256": digest(out / "peer0.vfr"),
+               "local_input_sha256": local_hashes, "applied_sha256": digest(out / "peer0.vfr"),
                "binary_sha256": fingerprints}
     (out / "summary.json").write_text(json.dumps(summary, indent=2))
     print(f"PASS {ticks} confirmed ticks with {summary['commands']} local commands")

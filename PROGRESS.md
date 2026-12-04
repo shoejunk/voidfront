@@ -28,6 +28,16 @@ at 1,105 with the buffered opening. The 18 guard games and the previous
 formation and ridge sweeps matched the first checkpoint. Independently
 measured results and remaining route-length errors are in TESTING.md.
 
+The live-replay verifier now gives each peer only its owner's commands.
+For both routes and both spawns each peer reconstructed the complete
+three-command game from UDP and matched both native readers for 1,300
+ticks. A single player's recording diverged at tick 5 in each control.
+The transport report now distinguishes requested limits and executed
+ticks. Eight successful cases ran for 120 ticks and seven bounded fault
+cases for 100. Seven cases ended with the expected error. The peer
+receipts are in `artifacts/miner-runtime-2026-12-03` and the full fault
+suite is in `artifacts/miner-transport-2026-12-03`.
+
 ## 2026-12-02 20:57 America/Los_Angeles — parked walker at the ridge
 
 Started from clean `dev` at `f10288d`. In both recorded starts a parked

@@ -458,7 +458,7 @@ def run_case(case, build, out, ticks):
                 raise AssertionError("withheld initial ACK did not delay explicit readiness")
         else:
             reports = read_peer_reports(case, folder)
-            outcome = {"ticks": ticks}
+            outcome = {"requested_ticks": ticks, "executed_ticks": [r["ticks"] for r in reports]}
             if any(code == 0 for code in codes):
                 raise AssertionError(f"{name}: fault incorrectly succeeded: {codes}")
             diagnostic = " ".join((folder / f"peer{p}.log").read_text() for p in range(2)).lower()
@@ -654,7 +654,7 @@ def main():
             raise AssertionError(f"invalid network replay accepted: {name}")
     summary = {"verified": True, "started_utc": started.isoformat(),
                "completed_utc": datetime.now(timezone.utc).isoformat(), "binary_sha256": fingerprints,
-               "suite": args.suite, "ticks_per_successful_case": args.ticks, "cases": results,
+               "suite": args.suite, "requested_ticks": args.ticks, "cases": results,
                "ten_replays_equal": True, "malformed_replays_rejected": list(malformed),
                "trace_sha256": trace_hashes["2"], "trace_sha256_by_input_delay": trace_hashes,
                "scope": "loopback UDP paced headless skirmish; generated canonical command timing, no human/client latency or 30-minute soak"}

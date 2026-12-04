@@ -18,8 +18,8 @@ To rerun a network recording with the Debug and Release peers and compare
 every applied command and confirmed tick with both standalone readers, run
 `python tools/verify_peer_replay.py match.vfr --out artifacts/peer-playback`.
 Pass the original `--input-delay-ticks` if its opening orders precede the
-default two-tick delay. The verifier gives the guest a file containing only
-the guest's commands and checks both resulting archives.
+default two-tick delay. The verifier gives each peer a file containing only
+its own commands and checks that both peers reconstruct the full archive.
 
 An archive can hold 100,000 commands and 64 MiB including its header.
 If a combined turn would cross either limit, the peer ends the session
