@@ -1,5 +1,32 @@
 # Continuing roadmap
 
+## 2026-12-03 — a loaded worker stalls outside its home anchor
+
+Use `2026-12-03-anchor-return-{plain,via}-p{0,1}.vfr` from
+`.voidfront-agent/replays` on content `99fdf3674c079b79`. For player
+0, a friendly worker parks at (699, 2816) and the miner receives Gather
+on its home salvage at 120. It carries ten at 253, makes its last move
+at 296 and holds (827, 2942) without paying through 1,200. Move three
+coordinate units to (827, 2945) at 360 and reissue Gather at 365. The
+same miner pays its ten at 375, then stalls on another full load at
+574. Both starts reproduce this. A two-unit alignment reaches the
+clearance boundary and also pays. A one-unit move falls short.
+
+Trace the first rejected approach to the anchor slot and test whether
+the worker can align with the edge of the parked footprint under its
+original Gather order. The existing bounded search, called at (827, 2942),
+already returns the clearance-safe path through (827, 2944) to (800, 3200).
+The regular final-leg test skips it. The slot is 384 units from the post
+and all four corners of the post's footprint are legal. See
+`final/handoff/local-solver.txt` in the review. Keep the blocker immobile and require continued
+service after the first payment. The independent home sweep completed
+876 of 924 staged trips. Preserve those deliveries, all 858 field trips,
+the 2,420 ridge trips, the recorded guard outcomes and full-tick collision
+checks. `artifacts/miner-review-2026-12-03/final/handoff` includes the
+ordinary, bypass, absent-post and departing-post controls. Eight official
+native playbacks of the four retained files and 72 prefix checks are in
+`final/official/next.json`.
+
 ## 2026-12-02 — a parked enemy worker prevents a salvage delivery
 
 On current content `ef75e665c96d74fe`, play
