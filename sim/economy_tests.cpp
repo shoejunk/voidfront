@@ -165,7 +165,8 @@ std::array<uint32_t,2> gather_across_flux(uint8_t player) {
     }
     return deliveries;
 }
-std::array<uint32_t,2> gather_past_parked_worker(uint8_t player) {
+struct MiningApproach { nav::Point staging,post,slot; int gather_tick; };
+std::array<uint32_t,2> gather_past_parked_worker(uint8_t player,const MiningApproach& approach) {
     Sim sim(42,3,Map::Economy);
     const auto rotate=[&](nav::Point p) {
         return player?nav::Point{sim.width()*kScale-p.x,sim.height()*kScale-p.z}:p;
@@ -174,12 +175,11 @@ std::array<uint32_t,2> gather_past_parked_worker(uint8_t player) {
     const auto& guard=sim.units()[5-3*player];
     const auto& field=sim.deposits()[1-player];
     const auto& anchor=sim.structures()[player];
-    const auto stage=rotate({13696,10624}),post=rotate({14247,10331});
-    const auto slot=rotate({14464,10144});
+    const auto stage=rotate(approach.staging),post=rotate(approach.post),slot=rotate(approach.slot);
     const auto home=sim.service_slots(miner,{anchor.x,anchor.z},kScale).front();
     check(sim.submit({0,1,player,Order::Move,{miner.id},stage.x,stage.z}),"miner staging order rejected");
     check(sim.submit({0,1,guard.player,Order::Move,{guard.id},post.x,post.z}),"guard staging order rejected");
-    step(sim,457);
+    step(sim,approach.gather_tick);
     check(nav::Point{guard.x,guard.z}==post && nav::Point{miner.x,miner.z}==stage,"mining approach setup incomplete");
     check(sim.visibility(player,field.x/kScale,field.z/kScale)==2,"contested deposit hidden at Gather");
     check(sim.submit({sim.tick(),2,player,Order::Gather,{miner.id},field.x,field.z}),"contested Gather rejected");
@@ -651,8 +651,14 @@ int main() {
         validation(); interruption_and_depletion(); construction_and_routes(); occupied_service_goal(); competing_purchases(); replay_and_apply_time();
         const auto deliveries=gather_across_flux(0);
         check(gather_across_flux(1)==deliveries,"cross-field salvage delivery timings differed by spawn");
-        const auto contested=gather_past_parked_worker(0);
-        check(gather_past_parked_worker(1)==contested,"parked enemy changed delivery timings by spawn");
+        const std::array<MiningApproach,2> contested{{
+            {{13696,10624},{14247,10331},{14464,10144},457}, // Intermediate turn at the deposit.
+            {{13696,10240},{14247,10235},{14240,10368},490}  // Direct final leg to its west slot.
+        }};
+        for (const auto& approach:contested) {
+            const auto delivery=gather_past_parked_worker(0,approach);
+            check(gather_past_parked_worker(1,approach)==delivery,"parked enemy changed delivery timings by spawn");
+        }
         const auto travel=pass_held_workers(0);
         check(pass_held_workers(1)==travel,"two-holder journey timings differed by spawn");
         worker_replacement(0,0,kWorkerCost);

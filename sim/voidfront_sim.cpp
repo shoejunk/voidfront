@@ -190,15 +190,24 @@ std::vector<nav::Rect> stationary_group(const nav::World& terrain,const SpatialI
     // Outside a narrow slot retain the original bucket-wide traffic priority.
     if (fringe_traffic && !narrow_goal) return {};
     if (blockers.size()<2) {
-        if (blockers.empty() || mover.path.size()<2 ||
+        if (blockers.empty() || mover.path.empty() ||
             tick_start[obstacle.id-1]!=nav::Point{obstacle.x,obstacle.z}) return {};
-        // The parked footprint can cover the turn itself or join the same
-        // terrain obstacle farther along its edge. The far corners of the
-        // parked unit may then lie inside terrain. Plan around both together.
-        const auto turn=mover.path.front();
-        const int distance=std::max(std::abs(turn.x-obstacle.x),std::abs(turn.z-obstacle.z));
-        if (nav::segment_clear({mover.x,mover.z},turn,blockers.front()) ||
-            (distance>clearance+detour_padding && !terrain.overlaps_at_turn(turn,blockers.front()))) return {};
+        const auto waypoint=mover.path.front();
+        const auto box=blockers.front();
+        if (nav::segment_clear({mover.x,mover.z},waypoint,box)) return {};
+        const int distance=std::max(std::abs(waypoint.x-obstacle.x),std::abs(waypoint.z-obstacle.z));
+        if (mover.path.size()==1) {
+            // The final slot's clearance box touches or overlaps the post's
+            // clearance box. A corner of the post inside terrain can force
+            // the approach around the opposite end of the combined obstacle.
+            if (distance>touching ||
+                (terrain.valid({box.min_x,box.min_z}) && terrain.valid({box.max_x,box.min_z}) &&
+                 terrain.valid({box.min_x,box.max_z}) && terrain.valid({box.max_x,box.max_z}))) return {};
+        } else if (distance>clearance+detour_padding && !terrain.overlaps_at_turn(waypoint,box)) {
+            // A parked footprint near a bend can cover the waypoint itself
+            // or join the same terrain obstacle farther along its edge.
+            return {};
+        }
     }
     return blockers;
 }

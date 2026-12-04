@@ -18,6 +18,16 @@ Standalone MSVC Debug and Release passed all 12 CTests. In a nearby
 placement sweep, payments increased from 700 to 832 of 858. The 26
 remaining cases approach another slot along a direct final leg.
 
+The second fix recognizes a blocked final segment when the slot and the
+parked unit have touching clearance boxes and terrain covers a corner of
+the parked footprint. All 858 field trips paid on the combined rules,
+including the 26 previously missed. The original 700 successful trips
+kept their delivery tick. Both Debug and Release passed all 12 standalone
+CTests. Both mirrored direct approaches also paid in separate processes
+at 1,105 with the buffered opening. The 18 guard games and the previous
+formation and ridge sweeps matched the first checkpoint. Independently
+measured results and remaining route-length errors are in TESTING.md.
+
 ## 2026-12-02 20:57 America/Los_Angeles — parked walker at the ridge
 
 Started from clean `dev` at `f10288d`. In both recorded starts a parked
