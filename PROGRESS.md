@@ -37,6 +37,26 @@ The UDP verifier now attributes every bank increase to the individual
 full-to-empty cargo transitions. Both current standalone configurations
 passed 12/12 CTests. See TESTING.md for the wider placement sweeps.
 
+The Windows package is `artifacts/anchor-windows-2026-12-04/Voidfront.exe`.
+The comparison film is `artifacts/home-client-2026-12-04/anchor-return.mp4`.
+Both offline outcomes passed their ordinary restart and native replay
+checks. Both packaged 1v1 clients confirmed player 0's victory at 7,205
+and returned to offline play. The viewer's wait and per-worker delivery
+readouts remain legible at the near zoom. At the closest pass the worker
+models visually merge, and the opening's default framing contains mostly
+fog. Human control, reference-hardware performance and shipping remain open.
+
+The 200- and 500-unit development-host runs measured frame p99 of
+20.617 and 71.732 ms. Neither opposing stream reached an assigned
+destination by tick 4,000. All scale budgets and crowd goals in SPEC.md
+stand. TESTING.md links the raw timings and independent replay checks.
+
+**Next run.** Reproduce the two-miner stall beside the home deposit using
+the four December 4 mineral-deadlock recordings. One Stop at 400 followed
+by Gather at 401 gets both miners working from the same positions. Follow
+the first different detour at 401. The roadmap and TESTING.md include the
+coordinates, measured payments, control inputs and native evidence.
+
 ## 2026-12-03 21:05 America/Los_Angeles — Glass Reach salvage approach
 
 Started from clean `dev` at `6640775`. On both recorded starts a parked

@@ -52,6 +52,75 @@ length tolerance of 1% plus two coordinate units. See
 `artifacts/home-sim-2026-12-04` and
 `artifacts/home-review-2026-12-04/second`.
 
+**Final Windows build and replay.** Pinned Godot 4.7.2 and the recorded
+godot-cpp revision produced `artifacts/anchor-windows-2026-12-04`.
+The six distribution files there match the six in `artifacts/package`.
+Standalone and Windows MSVC Debug and Release each passed 12/12 CTests.
+Ten Release playbacks and the cross-configuration run matched 2,000
+hashes. During the first intermediate Windows build godot-cpp reported
+MSVC C1902. The retry outside the sandbox and the final build both
+completed. Logs are `artifacts/home-final-{headless-debug,headless-release,windows,package}-2026-12-04.log`.
+
+In the ordinary Windows replay viewer both player viewpoints matched
+1,200 native ticks. The selected worker showed five deliveries by
+1,157. For a group Gather the HUD attributed all ten deliveries to the
+correct workers on each side. The pin was present on each of 36 sampled
+visible outstanding destinations; a separate scouting recording checked
+416 unseen, six remembered and 64 currently visible slots. The wait
+counter uses recorded time and resets on movement, a new assignment or
+restart. See `artifacts/home-client-2026-12-04/review.md` and
+`anchor-return.mp4` beside it. The film shows two trips past the parked
+worker. At the closest pass the health bar crosses the neighboring hull.
+The SC2 mineral-line comparison retains clearer differences between
+workers, buildings and resource deposits at this scale. Fog and edge
+framing also leave the opening in a small part of the screen. The
+156-frame comparison contains no audio.
+
+Both final two-player lockstep sessions used different processes and
+owner-only inputs. Omitting the remote commands diverged at tick 5.
+Under one group Gather the first miner on each side paid ten at 306,
+537, 742, 947 and 1,152. Its teammate paid at 339, 558, 762, 967 and
+1,172. Each bank ended at 100. Four native readers across the two
+sessions and the live and archive traces agreed throughout. Run the
+same verifier with `--miners 2` for group orders. See
+`artifacts/home-final-network-{solo,group}-2026-12-04/deliveries.json`.
+
+Both scripted offline matches restarted at tick 80. Player 0 won at
+4,469 in a 4,512-tick capture. The AI won at 3,227. Each recording
+matched eleven native playbacks. The defeat recording has no AI worker
+purchase, so the optional recruit-delivery verifier rejected that
+specific claim. Its entire trace matched the December 3 defeat recording.
+The attack-warning camera captured mostly fog. The outcome is verified
+by the simulation and replay. See `artifacts/home-victory-audit-2026-12-04`
+and `artifacts/home-defeat-standard-audit-2026-12-04`.
+
+**Transport and full match.** Twenty-two separate-process native cases
+passed, including seven expected errors. The six packaged cases covered
+clean play, 80 and 160 ms simulated RTT, a held frame, incompatible
+delay and disconnect. The terminal-loss case retained four archives from
+two capped rounds. The two packaged processes in the contested match
+confirmed player 0's anchor victory at 7,205 with hash
+`7dadc23af13151cb` and each returned to offline play. Its 44 commands,
+82 audited phases, 22 full native playbacks, 119 native prefixes, ten
+offline-return checks and 39 rejected evidence corruptions are in
+`artifacts/home-contested-audit-2026-12-04/summary.json`. These are
+scripted, host-local tests. Human play, physical-network conditions
+and the 30-minute match gate remain open.
+
+**Scale and frame pacing.** In serial 1080p runs on the development
+Ryzen 7 3700X / RTX 2070 SUPER, each count had 60 warmup and 300
+measured frames. At 200 units, frame p95/p99 was 19.275/20.617 ms and
+269 frames exceeded 16.67 ms. At 500 units it was 68.481/71.732 ms and
+all 300 exceeded budget. Peak process working sets were 252,768,256 and
+296,800,256 bytes. In separate 4,000-tick native opposing-stream runs,
+simulation step p95/p99 was 2.049/2.542 ms at 200 and 2.899/3.210 ms
+at 500. All units survived. Zero reached their assigned destination in
+either run. The 200-unit case last moved at 1,619. The 500-unit case
+still had movement at 3,998. Raw data and the profile verifier are in
+`artifacts/home-crossing{200,500}-2026-12-04.json` and
+`artifacts/home-frames-2026-12-04.json`. Reference hardware and
+successful representative crowd traversal remain open.
+
 ## 2026-12-03 — salvage collection past a parked worker
 
 On Glass Reach the ordinary three-command recordings from December 2

@@ -13,8 +13,8 @@ Both workers can operate individually. The other spawn reproduces it.
 In the control, Stop only the loaded worker at 400, then reissue its
 original Gather at 401. All positions still match the ordinary case
 at sample 401. The second worker acquires a four-point detour, moves
-at 402 and the loaded worker follows at 403. They first pay at 456
-and 654 respectively, earning 350 by 4,000. Compare how the two
+at 402 and the loaded worker follows at 403. The loaded worker first
+pays at 456 and its teammate at 654. They earn 350 by 4,000. Compare how the two
 orders classify the temporarily stationary blocker, record the first
 different local route request and check whether both original orders
 can keep working without a player intervention. The proof includes
