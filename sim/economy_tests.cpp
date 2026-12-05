@@ -166,6 +166,42 @@ std::array<uint32_t,2> gather_across_flux(uint8_t player) {
     return deliveries;
 }
 struct MiningApproach { nav::Point staging,post,slot; int gather_tick; };
+std::array<uint32_t,2> return_past_parked_worker(uint8_t player,nav::Point post) {
+    Sim sim(42,3,Map::Economy);
+    if (player) post={sim.width()*kScale-post.x,sim.height()*kScale-post.z};
+    const auto& miner=sim.units()[3*player];
+    const auto& holder=sim.units()[3*player+2];
+    const auto& field=sim.deposits()[player];
+    const auto& anchor=sim.structures()[player];
+    const auto home=sim.service_slots(miner,{anchor.x,anchor.z},kScale).front();
+    check(sim.submit({0,1,player,Order::Move,{holder.id},post.x,post.z}),"home post Move rejected");
+    step(sim,120);
+    check(nav::Point{holder.x,holder.z}==post,"home post was not reached");
+    check(sim.submit({sim.tick(),2,player,Order::Gather,{miner.id},field.x,field.z}),"home Gather rejected");
+    const auto world=stationary_clearance(sim,miner);
+    const int reserve=field.remaining;
+    std::array<uint32_t,2> deliveries{};
+    for (auto& delivery:deliveries) {
+        const int bank=sim.salvage(player);
+        while (sim.tick()<1200 && sim.salvage(player)==bank) {
+            const nav::Point before{miner.x,miner.z};
+            const auto load=miner.cargo;
+            sim.step();
+            const nav::Point after{miner.x,miner.z};
+            const int dx=after.x-before.x,dz=after.z-before.z;
+            check(dx*dx+dz*dz<=32*32 && world.clear(before,after),"blocked return crossed a footprint or exceeded speed");
+            check(holder.order==Order::Stop && nav::Point{holder.x,holder.z}==post,"blocked return displaced its neighbor");
+            check(miner.order==Order::Gather && miner.resource_id==field.id,"blocked return lost its Gather order");
+            check(field.remaining+miner.cargo+sim.salvage(player)==reserve,"blocked return lost salvage");
+            if (sim.salvage(player)>bank)
+                check(after==home && load==kCargoCapacity && miner.cargo==0,"blocked return paid outside the anchor slot");
+        }
+        check(sim.salvage(player)==bank+kCargoCapacity,"loaded miner failed to deliver past a parked worker");
+        delivery=sim.tick();
+    }
+    return deliveries;
+}
+
 std::array<uint32_t,2> gather_past_parked_worker(uint8_t player,const MiningApproach& approach) {
     Sim sim(42,3,Map::Economy);
     const auto rotate=[&](nav::Point p) {
@@ -651,6 +687,10 @@ int main() {
         validation(); interruption_and_depletion(); construction_and_routes(); occupied_service_goal(); competing_purchases(); replay_and_apply_time();
         const auto deliveries=gather_across_flux(0);
         check(gather_across_flux(1)==deliveries,"cross-field salvage delivery timings differed by spawn");
+        for (const nav::Point post: {nav::Point{699,2816},nav::Point{704,2816},nav::Point{992,2747}}) {
+            const auto returns=return_past_parked_worker(0,post);
+            check(return_past_parked_worker(1,post)==returns,"blocked cargo return differed by spawn");
+        }
         const std::array<MiningApproach,2> contested{{
             {{13696,10624},{14247,10331},{14464,10144},457}, // Intermediate turn at the deposit.
             {{13696,10240},{14247,10235},{14240,10368},490}  // Direct final leg to its west slot.

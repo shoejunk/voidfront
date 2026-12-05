@@ -196,6 +196,16 @@ std::vector<nav::Rect> stationary_group(const nav::World& terrain,const SpatialI
         const auto box=blockers.front();
         if (nav::segment_clear({mover.x,mover.z},waypoint,box)) return {};
         const int distance=std::max(std::abs(waypoint.x-obstacle.x),std::abs(waypoint.z-obstacle.z));
+        // Normal corner maneuvers add a margin around a standing unit. If that
+        // margin enters terrain, a passage beside the unit can still be open
+        // at exact clearance. Search the nearby obstructed leg at that width.
+        if (!replacing_maneuver && distance<=detour_lookahead) {
+            for (int x:{-1,1}) for (int z:{-1,1}) {
+                const nav::Point corner{obstacle.x+x*clearance,obstacle.z+z*clearance};
+                const nav::Point padded{corner.x+x*detour_padding,corner.z+z*detour_padding};
+                if (terrain.valid(corner) && !terrain.valid(padded)) return blockers;
+            }
+        }
         if (mover.path.size()==1) {
             // The final slot's clearance box touches or overlaps the post's
             // clearance box. A corner of the post inside terrain can force

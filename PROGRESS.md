@@ -1,5 +1,23 @@
 # Voidfront progress
 
+## 2026-12-04 20:57 America/Los_Angeles — loaded worker returning to its anchor
+
+Started from clean `dev` at `6f13dc4`. A miner with ten salvage stalls two
+coordinate units short of a clear turn around a friendly worker. Both
+recorded starts go unpaid through tick 1,200. A manual alignment pays
+once and the next load stalls. Repair repeated deliveries under the
+original Gather order, check nearby placements and existing routes, and
+verify the result through native peers and the packaged replay viewer.
+
+The two original native recordings reproduced the failure. The normal
+corner maneuver adds clearance around a parked unit. Near the anchor,
+the extra margin entered terrain even though the unit could safely travel
+at exact clearance. The simulation now uses its bounded search for that
+case. Independent sweeps found that all 924 home placements paid five
+times by tick 1,500. The earlier 876 kept their first-payment tick. All
+858 field trips, 2,420 ridge trips and 571,781 hashes from 18 complete
+guard games matched the previous build.
+
 ## 2026-12-03 21:05 America/Los_Angeles — Glass Reach salvage approach
 
 Started from clean `dev` at `6640775`. On both recorded starts a parked
