@@ -1,5 +1,57 @@
 # Verification ledger
 
+## 2026-12-04 — workers delivering at the home anchor
+
+**Reproduction.** On content `99fdf3674c079b79`, both starts of the
+December 3 ordinary replay filled the miner at tick 253. Its last movement
+was at 296. At 1,200 the bank was empty and the worker still carried ten.
+The short manual alignment deposited ten at 375 and the next trip
+stalled. A post that departed and an absent post each allowed fifty salvage
+by 1,200. Debug and Release agreed through all ten ordinary and control
+recordings. The independent snapshots and traces are in
+`artifacts/home-review-2026-12-04/baseline/play`.
+
+**Exact clearance near the anchor.** The ordinary corner maneuver uses
+extra padding around parked units. On a blocked approach near terrain,
+the exact corner can remain reachable when its padded counterpart is
+inside terrain. Allowing the existing bounded search in this case
+raised first deliveries from 876 to 924 of 924 placements. The original
+876 kept their first-payment tick. A separate 1,500-tick sweep observed
+five payments per placement, 6,421,248 unit steps and 16,053,120 relative
+sweeps. All 858 field approaches, 2,420 ridge trips and 571,781 hashes
+across 18 full guard games matched the previous build.
+See `artifacts/home-review-2026-12-04/trial/{sweep,sustained,guards}.json`.
+
+**Live two-player reproduction.** Run
+`python tools/verify_home_deliveries.py --out artifacts/home-check` after
+building both Windows configurations. Each participant supplies its own
+Move at tick 4 and Gather at 120. Both mirrored routes run in the same
+game. On the original executables the two peers confirmed all 1,200
+ticks while both banks stayed empty. On `eeed5dcce212c56e` each miner
+paid ten at 309, 521, 733, 945 and 1,157. The two stationary workers
+held position throughout gathering. Each transition matched both
+native readers, the live traces and the replayed archives.
+See `artifacts/home-network-original-2026-12-04` and
+`artifacts/home-network-2026-12-04/deliveries.json`.
+
+**Two workers on one Gather.** A friendly post at (1600, 3072) blocks
+the second miner on Glass Reach. On the first fix, one miner paid and
+its teammate stayed at spawn for 4,000 ticks. The blocked static turn
+was 1,344 coordinate units from the post. The useful turn around the
+post was only 64 units from the miner. The final change lets the
+bounded local planner choose its own lookahead on that obstructed leg.
+Its eight searches per tick and collision checks remain in force.
+On both starts the second worker paid at 339 and 558. The original
+earner paid at 306 and 537. Tests check each individual cargo transfer.
+In a 774-case sweep, both workers made two payments by tick 1,200 in
+746 cases, up from 706. Every previously observed first and second
+payment still occurred. In a separate sweep of 7,728 solo approaches,
+7,724 made two deliveries, up from 7,556 before the run. Among the
+48 newly served original home approaches, 40 met the static route
+length tolerance of 1% plus two coordinate units. See
+`artifacts/home-sim-2026-12-04` and
+`artifacts/home-review-2026-12-04/second`.
+
 ## 2026-12-03 — salvage collection past a parked worker
 
 On Glass Reach the ordinary three-command recordings from December 2

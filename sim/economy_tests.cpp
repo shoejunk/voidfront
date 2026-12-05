@@ -105,7 +105,7 @@ void occupied_service_goal() {
 
 // Three ordinary orders from an untouched start. From the middle worker's
 // anchor slot, integer steps toward the far salvage field graze the central flux.
-nav::World stationary_clearance(const Sim& sim,const Unit& mover) {
+nav::World stationary_clearance(const Sim& sim,const Unit& mover,uint32_t other_mover=0) {
     // Reconstruct clearance independently of the worker's cached waypoints.
     auto obstacles=map_terrain(sim.map());
     const auto footprint=[&](int x,int z,int half_extent) {
@@ -113,7 +113,7 @@ nav::World stationary_clearance(const Sim& sim,const Unit& mover) {
     };
     for (const auto& b:sim.structures()) footprint(b.x,b.z,kScale);
     for (const auto& d:sim.deposits()) footprint(d.x,d.z,kScale/2);
-    for (const auto& u:sim.units()) if (u.id!=mover.id) footprint(u.x,u.z,64);
+    for (const auto& u:sim.units()) if (u.id!=mover.id && u.id!=other_mover) footprint(u.x,u.z,64);
     return nav::World({kScale,kScale,(sim.width()-1)*kScale,(sim.height()-1)*kScale},std::move(obstacles),64);
 }
 std::array<uint32_t,2> gather_across_flux(uint8_t player) {
@@ -200,6 +200,54 @@ std::array<uint32_t,2> return_past_parked_worker(uint8_t player,nav::Point post)
         delivery=sim.tick();
     }
     return deliveries;
+}
+
+std::array<std::array<uint32_t,2>,2> gather_together_past_post(uint8_t player) {
+    Sim sim(42,3,Map::Economy);
+    const auto& first=sim.units()[3*player];
+    const auto& second=sim.units()[3*player+1];
+    const auto& holder=sim.units()[3*player+2];
+    const nav::Point post=player?nav::Point{sim.width()*kScale-1600,sim.height()*kScale-3072}:nav::Point{1600,3072};
+    const auto& anchor=sim.structures()[player];
+    const auto& field=sim.deposits()[player];
+    check(sim.submit({0,1,player,Order::Move,{holder.id},post.x,post.z}),"two-worker post Move rejected");
+    step(sim,120);
+    check(nav::Point{holder.x,holder.z}==post,"two-worker post was not reached");
+    check(sim.submit({sim.tick(),2,player,Order::Gather,{first.id,second.id},field.x,field.z}),"two-worker Gather rejected");
+    const auto world=stationary_clearance(sim,first,second.id);
+    const std::array<const Unit*,2> miners{&first,&second};
+    std::array<std::array<uint32_t,2>,2> receipts{};
+    std::array<int,2> payments{};
+    const int reserve=field.remaining;
+    while (sim.tick()<1200 && std::min(payments[0],payments[1])<2) {
+        const std::array<nav::Point,2> before{{{first.x,first.z},{second.x,second.z}}};
+        const std::array<int,2> cargo{first.cargo,second.cargo};
+        const int bank=sim.salvage(player);
+        sim.step();
+        const nav::Point old_relative{before[1].x-before[0].x,before[1].z-before[0].z};
+        const nav::Point relative{second.x-first.x,second.z-first.z};
+        check(nav::segment_clear(old_relative,relative,{-128,-128,128,128}),"two miners crossed on their way to service");
+        int paid=0;
+        for (size_t i=0;i<miners.size();++i) {
+            const auto& u=*miners[i];
+            const nav::Point after{u.x,u.z};
+            const int dx=after.x-before[i].x,dz=after.z-before[i].z;
+            check(dx*dx+dz*dz<=32*32 && world.clear(before[i],after),"two-worker route crossed a footprint or exceeded speed");
+            check(u.order==Order::Gather && u.resource_id==field.id,"two-worker Gather lost its target");
+            if (u.cargo<cargo[i]) {
+                const auto home=sim.service_slots(u,{anchor.x,anchor.z},kScale).front();
+                check(after==home && cargo[i]==kCargoCapacity && u.cargo==0,"two-worker return paid outside its anchor slot");
+                if (payments[i]<2) receipts[i][payments[i]]=sim.tick();
+                ++payments[i];
+                paid+=cargo[i];
+            }
+        }
+        check(sim.salvage(player)==bank+paid && field.remaining+first.cargo+second.cargo+sim.salvage(player)==reserve,
+              "two-worker Gather lost salvage");
+        check(holder.order==Order::Stop && nav::Point{holder.x,holder.z}==post,"two-worker Gather displaced its neighbor");
+    }
+    check(std::min(payments[0],payments[1])>=2,"one selected worker failed to deliver twice past a parked neighbor");
+    return receipts;
 }
 
 std::array<uint32_t,2> gather_past_parked_worker(uint8_t player,const MiningApproach& approach) {
@@ -687,6 +735,8 @@ int main() {
         validation(); interruption_and_depletion(); construction_and_routes(); occupied_service_goal(); competing_purchases(); replay_and_apply_time();
         const auto deliveries=gather_across_flux(0);
         check(gather_across_flux(1)==deliveries,"cross-field salvage delivery timings differed by spawn");
+        const auto shared=gather_together_past_post(0);
+        check(gather_together_past_post(1)==shared,"shared Gather receipts differed by spawn");
         for (const nav::Point post: {nav::Point{699,2816},nav::Point{704,2816},nav::Point{992,2747}}) {
             const auto returns=return_past_parked_worker(0,post);
             check(return_past_parked_worker(1,post)==returns,"blocked cargo return differed by spawn");

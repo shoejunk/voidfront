@@ -199,7 +199,7 @@ std::vector<nav::Rect> stationary_group(const nav::World& terrain,const SpatialI
         // Normal corner maneuvers add a margin around a standing unit. If that
         // margin enters terrain, a passage beside the unit can still be open
         // at exact clearance. Search the nearby obstructed leg at that width.
-        if (!replacing_maneuver && distance<=detour_lookahead) {
+        if (!replacing_maneuver) {
             for (int x:{-1,1}) for (int z:{-1,1}) {
                 const nav::Point corner{obstacle.x+x*clearance,obstacle.z+z*clearance};
                 const nav::Point padded{corner.x+x*detour_padding,corner.z+z*detour_padding};

@@ -26,6 +26,17 @@ of waiting at tick 1,200. The packaged controls reproduced the wait, the
 manual alignment and payment, and a second wait. The pin disappeared
 when the destination was unseen or remembered through fog.
 
+Review found a second approach where selecting two workers and issuing
+one Gather left the second worker at spawn. Its blocked terrain turn was
+outside the activation radius even though the obstacle was immediately
+beside it. The local planner now applies its own bounded lookahead.
+Both miners made five deposits over 1,200 ticks on both starts. A live
+two-player group Gather paid each side 100 salvage. Before the second
+change the first worker's deposits hid its teammate's zero earnings.
+The UDP verifier now attributes every bank increase to the individual
+full-to-empty cargo transitions. Both current standalone configurations
+passed 12/12 CTests. See TESTING.md for the wider placement sweeps.
+
 ## 2026-12-03 21:05 America/Los_Angeles — Glass Reach salvage approach
 
 Started from clean `dev` at `6640775`. On both recorded starts a parked
