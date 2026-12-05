@@ -1,5 +1,34 @@
 # Continuing roadmap
 
+## 2026-12-04 — two miners stop each other at home salvage
+
+On content `e31bfcd7526f3cae`, open the four retained
+`2026-12-04-mineral-deadlock-{plain,stop}-p{0,1}.vfr` recordings in
+`.voidfront-agent/replays`. On player 0, the third worker parks at
+(1456, 1912) and the first two receive Gather together at tick 120.
+Worker 1 last moves at 153 and fills its hold at 253. Worker 2 last
+moves at 157 and never collects. The bank stays empty through 4,000.
+Both workers can operate individually. The other spawn reproduces it.
+
+In the control, Stop only the loaded worker at 400, then reissue its
+original Gather at 401. All positions still match the ordinary case
+at sample 401. The second worker acquires a four-point detour, moves
+at 402 and the loaded worker follows at 403. They first pay at 456
+and 654 respectively, earning 350 by 4,000. Compare how the two
+orders classify the temporarily stationary blocker, record the first
+different local route request and check whether both original orders
+can keep working without a player intervention. The proof includes
+both native configurations and 88 prefix lengths in
+`artifacts/home-review-2026-12-04/second/next/proof.json`.
+
+Retain the five payments on all 924 single-miner home placements,
+858 field approaches, 2,420 ridge trips and the 18 guard games.
+Use individual worker receipts for the two-miner cases. In the wide
+one-spawn sweep, 40 of 1,737 staged placements failed to pay twice
+per miner by tick 1,420. A separate four-case single-miner failure
+has an exact 52/53-coordinate-unit alignment threshold in
+`artifacts/home-sim-2026-12-04/handoff`.
+
 ## 2026-12-03 — a loaded worker stalls outside its home anchor
 
 Use `2026-12-03-anchor-return-{plain,via}-p{0,1}.vfr` from
