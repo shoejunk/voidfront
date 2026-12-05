@@ -18,6 +18,14 @@ times by tick 1,500. The earlier 876 kept their first-payment tick. All
 858 field trips, 2,420 ridge trips and 571,781 hashes from 18 complete
 guard games matched the previous build.
 
+In a paused replay, one selected worker now shows its visible service
+destination. If the worker stays short of the same destination for a
+second, the HUD shows elapsed simulation time. Pause freezes the count
+and playback restart clears it. The original recording showed 45.2 seconds
+of waiting at tick 1,200. The packaged controls reproduced the wait, the
+manual alignment and payment, and a second wait. The pin disappeared
+when the destination was unseen or remembered through fog.
+
 ## 2026-12-03 21:05 America/Los_Angeles — Glass Reach salvage approach
 
 Started from clean `dev` at `6640775`. On both recorded starts a parked

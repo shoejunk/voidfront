@@ -1725,8 +1725,11 @@ func _order_paths() -> Array[Dictionary]:
 		if unit.id not in selected or unit.player != local_player or unit.hp <= 0: continue
 		var pending: Array = unit.get("order_queue", [])
 		if pending.is_empty():
-			if not inspect_goal or unit.order not in [Action.MOVE, Action.ATTACK]: continue
+			if not inspect_goal or unit.order not in [Action.MOVE, Action.ATTACK, Action.GATHER, Action.RETURN_CARGO]: continue
 			if unit.x == unit.goal_x and unit.z == unit.goal_z: continue
+			# The sim assigns economic slots around occupants. Only reveal the
+			# assigned approach while the player's vision covers that ground.
+			if unit.order in [Action.GATHER, Action.RETURN_CARGO] and _vision_at(unit.goal_x / SCALE, unit.goal_z / SCALE) < 2: continue
 		var points: Array[Dictionary] = [{"order": unit.order, "x": unit.goal_x, "z": unit.goal_z}]
 		for leg in pending: points.append(leg.duplicate())
 		paths.append({"id": unit.id, "points": points})

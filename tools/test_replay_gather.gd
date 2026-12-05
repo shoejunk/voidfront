@@ -25,6 +25,8 @@ func run() -> void:
 	var flux: Dictionary = initial.deposits[2]
 	check(live.issue(Action.GATHER, [1], salvage.x, salvage.z), "order salvage")
 	check(live.issue(Action.GATHER, [2], flux.x, flux.z), "order flux")
+	var distant: Dictionary = initial.deposits[1]
+	check(live.issue(Action.GATHER, [3], distant.x, distant.z), "record worker approaching unseen ground")
 	var payments := {}
 	var reissued_at := -1
 	for tick in 2000:
@@ -64,14 +66,27 @@ func run() -> void:
 	key(KEY_SPACE)
 	check(game.replay_paused, "paused viewer")
 	var phases := {}
+	var service_pins := {}
 	for tick in game.replay_ticks:
 		var prior: Dictionary = game.current
 		key(KEY_N)
-		for id in [1, 2]:
+		for id in [1, 2, 3]:
 			game.selected.assign([id])
 			game.hud._process(0.0)
 			var unit: Dictionary = game.current.units[id - 1]
 			var old: Dictionary = prior.units[id - 1]
+			if unit.order in [Action.GATHER, Action.RETURN_CARGO]:
+				var paths: Array = game._order_paths()
+				var at_goal: bool = unit.x == unit.goal_x and unit.z == unit.goal_z
+				var visible_goal: bool = game._vision_at(unit.goal_x / game.SCALE, unit.goal_z / game.SCALE) == 2
+				if at_goal or not visible_goal:
+					check(paths.is_empty(), "hide occupied or unseen service point")
+					service_pins["arrived" if at_goal else "fog"] = true
+				else:
+					var point := {"order": unit.order, "x": unit.goal_x, "z": unit.goal_z}
+					check(paths.size() == 1 and paths[0].id == id and paths[0].points == [point], "pin the visible service point")
+					service_pins[unit.order] = true
+			if id == 3: continue
 			if unit.order == Action.GATHER:
 				var mined: bool = unit.work_ticks > old.work_ticks or unit.cargo > old.cargo
 				if id == 1 and game.current.tick == reissued_at:
@@ -88,6 +103,7 @@ func run() -> void:
 			else:
 				check("Last delivery" not in game.hud.connection.text, "no credit before delivery")
 	check(phases.size() == 4, "observed moving, stationary, mining and the loaded return")
+	check(service_pins.size() == 4, "checked visible Gather and Return, arrival, and fog")
 	game.selected.assign([1, 2])
 	game.hud._process(0.0)
 	check("Last delivery" not in game.hud.connection.text, "group selection clears individual credit")

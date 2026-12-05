@@ -6,6 +6,7 @@ var recording_digest := ""
 var effects: Dictionary[Node3D, Tween] = {}
 var mining_workers: Dictionary[int, bool] = {}
 var last_deliveries: Dictionary[int, Dictionary] = {}
+var service_wait_starts: Dictionary[int, int] = {}
 
 func open(game, path: String, report: String) -> String:
 	if not game.replay_from_setup:
@@ -39,6 +40,7 @@ func _forget_effect(beam: Node3D) -> void:
 func reset() -> void:
 	mining_workers.clear()
 	last_deliveries.clear()
+	service_wait_starts.clear()
 	for beam in effects:
 		effects[beam].kill()
 		beam.queue_free()
@@ -80,6 +82,18 @@ func _record_worker_activity(game) -> void:
 	for worker in game.previous.units:
 		if worker.kind != 1 or worker.player != game.local_player: continue
 		var now: Dictionary = game.current.units[worker.id - 1]
+		# Count recorded intervals at rest with the same outstanding service goal.
+		# A worker mining, changing assignment, or already at its slot is clear.
+		var waiting: bool = (game.previous.winner == -1 and now.hp > 0
+			and now.order in [game.Action.GATHER, game.Action.RETURN_CARGO]
+			and (now.x != now.goal_x or now.z != now.goal_z)
+			and now.x == worker.x and now.z == worker.z
+			and now.goal_x == worker.goal_x and now.goal_z == worker.goal_z
+			and now.order == worker.order and now.resource_id == worker.resource_id and now.returning == worker.returning)
+		if waiting:
+			if not service_wait_starts.has(worker.id): service_wait_starts[worker.id] = game.previous.tick
+		else:
+			service_wait_starts.erase(worker.id)
 		# Work is performed before movement. Reissuing Gather at the deposit
 		# can reset its timer and earn the same first work tick twice.
 		var worked_at_goal: bool = (game.previous.winner == -1 and now.order == game.Action.GATHER

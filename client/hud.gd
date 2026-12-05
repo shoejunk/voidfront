@@ -341,6 +341,10 @@ func _show_replay_status() -> void:
 		connection.text += "\nSalvage %d    Flux %d    Population %d / %d" % [
 			game.current.salvage[game.local_player], game.current.flux[game.local_player],
 			game.current.population_used[game.local_player], game.current.population_cap]
+		if game.selected.size() == 1 and game.replay_view.service_wait_starts.has(game.selected[0]):
+			var elapsed: float = (tick - game.replay_view.service_wait_starts[game.selected[0]]) * game.STEP
+			if elapsed >= 1.0:
+				connection.text += "\nWaiting short of destination for %.1f s" % elapsed
 		if game.selected.size() == 1 and game.replay_view.last_deliveries.has(game.selected[0]):
 			var delivery: Dictionary = game.replay_view.last_deliveries[game.selected[0]]
 			connection.text += "\nLast delivery by this worker: %d %s at tick %d" % [

@@ -53,6 +53,9 @@ are available throughout the recording. Select a single unit and press **F**
 to follow it across the map. This works while playing, paused or stepping.
 Press F again, pan, click the minimap or press Home to release the camera.
 For a worker on Gather, the readout distinguishes travel, mining and waiting.
+Pause to see the worker's destination if the deposit or anchor slot is visible.
+If it waits short of that point for a second, the readout shows how long
+it has been still in the recording. Pausing playback freezes that timer.
 After a delivery, selecting that worker shows the resource, amount and tick
 of its most recent deposit.
 At the last recorded tick the camera stays active for inspection.
