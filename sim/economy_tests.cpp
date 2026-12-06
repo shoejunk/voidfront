@@ -110,6 +110,36 @@ void join_working_miners() {
           switched.units()[1].returning && switched.units()[2].resource_id==flux.id && switched.units()[2].queue.empty(),
           "joining flux lost the incumbent return, mixed cargo or Gather's queue replacement");
 }
+std::array<int,4> sustained_recruit_payments(uint8_t player,uint32_t purchase,uint32_t assign) {
+    Sim sim(42,3,Map::Economy);
+    const auto& field=sim.deposits()[player];
+    const uint32_t first=1+3*player;
+    const auto& anchor=sim.structures()[player];
+    check(sim.submit({0,1,player,Order::Gather,{first,first+1,first+2},field.x,field.z}),"opening Gather rejected");
+    step(sim,purchase);
+    check(sim.submit({sim.tick(),2,player,Order::TrainWorker,{anchor.id}}),"opening recruit purchase rejected");
+    step(sim,assign-purchase);
+    check(sim.units().size()==7 && sim.units().back().player==player,"opening recruit missing");
+    const std::array<uint32_t,4> ids{first,first+1,first+2,sim.units().back().id};
+    check(sim.submit({sim.tick(),3,player,Order::Gather,{ids.back()},field.x,field.z}),"opening recruit Gather rejected");
+    std::array<int,4> payments{};
+    for (int t=0;t<2000;++t) {
+        std::array<int,4> before{};
+        for (size_t i=0;i<ids.size();++i) before[i]=sim.units()[ids[i]-1].cargo;
+        const int bank=sim.salvage(player);
+        sim.step();
+        int income=0;
+        for (size_t i=0;i<ids.size();++i) {
+            const auto& miner=sim.units()[ids[i]-1];
+            if (miner.cargo>=before[i]) continue;
+            check(before[i]==kCargoCapacity && miner.cargo==0,"incomplete load in sustained recruit return");
+            income+=before[i];
+            if (t>=1200) ++payments[i];
+        }
+        check(sim.salvage(player)==bank+income,"recruit delivery missing from anchor");
+    }
+    return payments;
+}
 void construction_and_routes() {
     Sim s(42,3,Map::Economy); funded(s); const auto p=site(s); const auto balance=s.salvage(0);
     check(s.submit(command(s,3,Order::Build,{1},p.x,p.z)),"build submit"); s.step();
@@ -776,6 +806,11 @@ void gather_through_fog(uint8_t player) {
 int main() {
     try {
         validation(); interruption_and_depletion(); join_working_miners(); construction_and_routes(); occupied_service_goal(); competing_purchases(); replay_and_apply_time();
+        for (const auto [purchase,assign]:{std::pair{480u,700u},std::pair{640u,960u}}) {
+            const auto pays=sustained_recruit_payments(0,purchase,assign);
+            check(*std::min_element(pays.begin(),pays.end())>=2,"field traffic stopped one of four workers delivering");
+            check(sustained_recruit_payments(1,purchase,assign)==pays,"recruit traffic differed by spawn");
+        }
         const auto deliveries=gather_across_flux(0);
         check(gather_across_flux(1)==deliveries,"cross-field salvage delivery timings differed by spawn");
         for (const nav::Point post: {nav::Point{1600,3072},nav::Point{1456,1912}}) {

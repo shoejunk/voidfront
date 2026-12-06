@@ -148,6 +148,7 @@ private:
     void production_step();
     void rebuild_navigation();
     void set_goal(Unit& unit,nav::Point goal);
+    bool can_reach_service_slot(const Unit& unit,nav::Point slot,const nav::World& world) const;
     nav::Point service_point(const Unit& unit,int32_t x,int32_t z,int32_t extent,const nav::World* world=nullptr) const;
     nav::World navigation_;
     struct MiningRetreat {

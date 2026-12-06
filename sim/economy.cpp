@@ -5,10 +5,21 @@
 
 namespace vf {
 namespace {
-constexpr int radius=64;
+constexpr int radius=64, service_margin=32;
 nav::Point snapped(int32_t x,int32_t z) { return {x/kScale*kScale+kScale/2,z/kScale*kScale+kScale/2}; }
 nav::Rect footprint(int32_t x,int32_t z,int32_t extent) { return {x-extent,z-extent,x+extent,z+extent}; }
 bool overlaps(nav::Rect a,nav::Rect b) { return a.min_x<b.max_x && a.max_x>b.min_x && a.min_z<b.max_z && a.max_z>b.min_z; }
+
+bool blocks_service_approach(const Unit& miner,const Unit& other,const std::array<nav::Point,8>& slots) {
+    if (other.id==miner.id || other.hp<=0 || other.player!=miner.player || other.order!=Order::Gather ||
+        other.resource_id!=miner.resource_id || other.moving) return false;
+    if (!other.returning) return other.goal_x==miner.goal_x && other.goal_z==miner.goal_z;
+    // A loaded neighbor can be blocked on its way out of a service slot.
+    // Only its immediate approach needs to move aside.
+    const auto separation=std::max(std::abs(miner.x-other.x),std::abs(miner.z-other.z));
+    return other.cargo>0 && separation<=2*radius+service_margin &&
+        std::find(slots.begin(),slots.end(),nav::Point{other.x,other.z})!=slots.end();
+}
 }
 
 void Sim::set_goal(Unit& u,nav::Point goal) {
@@ -36,21 +47,21 @@ std::array<nav::Point,8> Sim::service_slots(const Unit& u,nav::Point center,int3
     std::array<nav::Point,8> slots;
     for (size_t n=0;n<slots.size();++n) {
         const auto d=offsets[(rank+n)%offsets.size()];
-        slots[n]={center.x+d.x*sign*(extent+radius+32),center.z+d.z*sign*(extent+radius+32)};
+        slots[n]={center.x+d.x*sign*(extent+radius+service_margin),center.z+d.z*sign*(extent+radius+service_margin)};
     }
     return slots;
 }
 
+bool Sim::can_reach_service_slot(const Unit& u,nav::Point slot,const nav::World& world) const {
+    if (!world.valid(slot)) return false;
+    for (const auto& other:units_) if (other.hp>0 && other.id!=u.id &&
+        std::abs(other.x-slot.x)<2*radius && std::abs(other.z-slot.z)<2*radius) return false;
+    return slot==nav::Point{u.x,u.z} || !world.route({u.x,u.z},slot).empty();
+}
+
 nav::Point Sim::service_point(const Unit& u,int32_t x,int32_t z,int32_t extent,const nav::World* world) const {
     const auto& navigation=world?*world:navigation_;
-    for (const auto point:service_slots(u,{x,z},extent)) {
-        if (!navigation.valid(point)) continue;
-        bool free=true;
-        for (const auto& other:units_) if (other.hp>0 && other.id!=u.id &&
-            std::abs(other.x-point.x)<2*radius && std::abs(other.z-point.z)<2*radius) { free=false; break; }
-        if (!free) continue;
-        if (point==nav::Point{u.x,u.z} || !navigation.route({u.x,u.z},point).empty()) return point;
-    }
+    for (const auto point:service_slots(u,{x,z},extent)) if (can_reach_service_slot(u,point,navigation)) return point;
     return {-1,-1};
 }
 
@@ -184,10 +195,19 @@ void Sim::economy_step() {
         // An unset service destination is initialized on state transitions only.
         // Nearby workers receive different deterministic perimeter slots.
         const int32_t distance=std::max(std::abs(u.goal_x-target_x),std::abs(u.goal_z-target_z));
-        if (distance!=extent+radius+32 || occupied_goal(u)) {
+        if (distance!=extent+radius+service_margin || occupied_goal(u)) {
             const auto goal=service_point(u,target_x,target_z,extent);
             if (goal.x<0) continue;
             set_goal(u,goal);
+        } else if (!u.returning && !u.moving && (u.x!=u.goal_x || u.z!=u.goal_z) &&
+                   tick_%20==rank[u.id-1]%20) {
+            // An occupied preferred slot can send two miners to the same
+            // fallback or into a loaded worker's exit. Once stopped, resume
+            // the preferred slot only if it is free and reachable again.
+            const auto slots=service_slots(u,{target_x,target_z},extent);
+            if (slots.front()!=nav::Point{u.goal_x,u.goal_z} &&
+                std::any_of(units_.begin(),units_.end(),[&](const Unit& other){return blocks_service_approach(u,other,slots);}) &&
+                can_reach_service_slot(u,slots.front(),navigation_)) set_goal(u,slots.front());
         }
         if (u.x!=u.goal_x || u.z!=u.goal_z) continue;
         if (u.returning) {
