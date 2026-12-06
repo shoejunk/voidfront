@@ -202,12 +202,12 @@ std::array<uint32_t,2> return_past_parked_worker(uint8_t player,nav::Point post)
     return deliveries;
 }
 
-std::array<std::array<uint32_t,2>,2> gather_together_past_post(uint8_t player) {
+std::array<std::array<uint32_t,2>,2> gather_together_past_post(uint8_t player,nav::Point post) {
     Sim sim(42,3,Map::Economy);
     const auto& first=sim.units()[3*player];
     const auto& second=sim.units()[3*player+1];
     const auto& holder=sim.units()[3*player+2];
-    const nav::Point post=player?nav::Point{sim.width()*kScale-1600,sim.height()*kScale-3072}:nav::Point{1600,3072};
+    if (player) post={sim.width()*kScale-post.x,sim.height()*kScale-post.z};
     const auto& anchor=sim.structures()[player];
     const auto& field=sim.deposits()[player];
     check(sim.submit({0,1,player,Order::Move,{holder.id},post.x,post.z}),"two-worker post Move rejected");
@@ -735,8 +735,10 @@ int main() {
         validation(); interruption_and_depletion(); construction_and_routes(); occupied_service_goal(); competing_purchases(); replay_and_apply_time();
         const auto deliveries=gather_across_flux(0);
         check(gather_across_flux(1)==deliveries,"cross-field salvage delivery timings differed by spawn");
-        const auto shared=gather_together_past_post(0);
-        check(gather_together_past_post(1)==shared,"shared Gather receipts differed by spawn");
+        for (const nav::Point post: {nav::Point{1600,3072},nav::Point{1456,1912}}) {
+            const auto shared=gather_together_past_post(0,post);
+            check(gather_together_past_post(1,post)==shared,"shared Gather receipts differed by spawn");
+        }
         for (const nav::Point post: {nav::Point{699,2816},nav::Point{704,2816},nav::Point{992,2747}}) {
             const auto returns=return_past_parked_worker(0,post);
             check(return_past_parked_worker(1,post)==returns,"blocked cargo return differed by spawn");

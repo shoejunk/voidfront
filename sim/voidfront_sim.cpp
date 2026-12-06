@@ -88,6 +88,16 @@ bool holds_position(const Unit& unit) {
     return unit.order==Order::Stop || unit.order==Order::Hold;
 }
 
+bool stationary_for_detour(const Unit& mover,const Unit& other) {
+    // At the deposit a worker occupies its service slot throughout extraction.
+    // Another miner may plan around that footprint while approaching its own
+    // slot. Every subsequent step checks the live sweep, even after departure.
+    return holds_position(other) ||
+        (mover.order==Order::Gather && !mover.returning && other.order==Order::Gather && !other.returning &&
+         mover.player==other.player && mover.resource_id==other.resource_id &&
+         (other.work_ticks || other.cargo) && other.x==other.goal_x && other.z==other.goal_z);
+}
+
 constexpr int detour_lookahead=4*kScale, detour_margin=kScale;
 constexpr int detour_padding=16;
 constexpr size_t group_search_budget=8;
@@ -148,7 +158,7 @@ std::vector<nav::Rect> stationary_group(const nav::World& terrain,const SpatialI
     for (const auto id:nearby) {
         const auto& other=units[id-1];
         const auto old=tick_start[id-1];
-        if (id==mover.id || (holds_position(other) && nav::Point{other.x,other.z}==old)) continue;
+        if (id==mover.id || ((holds_position(other) || id==obstacle.id) && nav::Point{other.x,other.z}==old)) continue;
         // The grid returns whole buckets. A neighbor's observed start/current
         // center span can lie entirely outside the queried planning window.
         if (replacing_maneuver &&
@@ -177,7 +187,7 @@ std::vector<nav::Rect> stationary_group(const nav::World& terrain,const SpatialI
     bool narrow_goal=false;
     for (const auto id:nearby) {
         const auto& other=units[id-1];
-        if (id==mover.id || !holds_position(other) || nav::Point{other.x,other.z}!=tick_start[id-1]) continue;
+        if (id==mover.id || (!holds_position(other) && id!=obstacle.id) || nav::Point{other.x,other.z}!=tick_start[id-1]) continue;
         const int distance=std::max(std::abs(other.x-obstacle.x),std::abs(other.z-obstacle.z));
         if (distance>reach) continue;
         if (distance>touching &&
@@ -190,7 +200,7 @@ std::vector<nav::Rect> stationary_group(const nav::World& terrain,const SpatialI
     // Outside a narrow slot retain the original bucket-wide traffic priority.
     if (fringe_traffic && !narrow_goal) return {};
     if (blockers.size()<2) {
-        if (blockers.empty() || mover.path.empty() ||
+        if (!holds_position(obstacle) || blockers.empty() || mover.path.empty() ||
             tick_start[obstacle.id-1]!=nav::Point{obstacle.x,obstacle.z}) return {};
         const auto waypoint=mover.path.front();
         const auto box=blockers.front();
@@ -727,7 +737,7 @@ void Sim::step() {
                 }
                 // A padded corner can be reachable while its onward leg
                 // crosses the same held footprint, sending the unit in a loop.
-                if (holds_position(obstacle) &&
+                if (stationary_for_detour(u,obstacle) &&
                     (best.empty() || !nav::segment_clear(best.back(),destination,exact))) {
                     bool has_traffic=false;
                     auto blockers=stationary_group(navigation_,spatial,units_,tick_start,u,obstacle,goal,!best.empty(),has_traffic);
