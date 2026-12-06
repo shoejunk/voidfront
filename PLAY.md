@@ -55,7 +55,9 @@ Press F again, pan, click the minimap or press Home to release the camera.
 For a worker on Gather, the readout distinguishes travel, mining and waiting.
 Pause to see the worker's destination if the deposit or anchor slot is visible.
 If it waits short of that point for a second, the readout shows how long
-it has been still in the recording. Pausing playback freezes that timer.
+it has been still in the recording. Select several workers to see how many
+have been waiting for at least a second and the longest current wait.
+Pausing playback freezes the timer.
 After a delivery, selecting that worker shows the resource, amount and tick
 of its most recent deposit.
 At the last recorded tick the camera stays active for inspection.

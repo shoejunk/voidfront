@@ -107,9 +107,24 @@ func run() -> void:
 	game.selected.assign([1, 2])
 	game.hud._process(0.0)
 	check("Last delivery" not in game.hud.connection.text, "group selection clears individual credit")
-	key(KEY_R)
-	game.selected.assign([1])
+	# Exercise the readout at the threshold with different selected subsets.
+	var waits: Dictionary = game.replay_view.service_wait_starts
+	waits.clear()
+	waits[1] = game.current.tick - 19
+	waits[2] = game.current.tick - 20
+	waits[3] = game.current.tick - 60
 	game.hud._process(0.0)
-	check(game.current.tick == 0 and "Last delivery" not in game.hud.connection.text, "restart clears delivery history")
+	check(game.hud.connection.text.ends_with("1 worker waiting short of destination  ·  longest 1.0 s"),
+		"exclude waits under one second and workers outside the selection")
+	game.selected.assign([2, 3])
+	game.hud._process(0.0)
+	check(game.hud.connection.text.ends_with("2 workers waiting short of destination  ·  longest 3.0 s"),
+		"show longest wait among selected workers")
+	key(KEY_R)
+	game.selected.assign([1, 2])
+	game.hud._process(0.0)
+	check(game.current.tick == 0 and waits.is_empty() and game.replay_view.last_deliveries.is_empty(),
+		"restart clears wait and delivery history")
+	check("waiting short" not in game.hud.connection.text, "group wait disappears after restart")
 	print("REPLAY GATHER ", "passed" if failures.is_empty() else str(failures), " ", payments)
 	quit(0 if failures.is_empty() else 1)
