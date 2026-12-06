@@ -1,5 +1,142 @@
 # Verification ledger
 
+## 2026-12-05 — two miners on one Gather order
+
+On Glass Reach, park worker 3 at (1456, 1912), then send workers 1 and
+2 to home salvage at tick 120. The December 4 ordinary recordings and
+Stop controls cover both spawns. On the original build, the ordinary
+workers' last movements were at 153 and 157. The loaded miner held ten
+salvage and both workers went unpaid through 4,000. The Stop/Gather
+control paid at 456 and 654. The original live two-player run confirmed
+1,200 hashes and zero salvage at both anchors. Its logs and final
+snapshots are in `artifacts/mineral-network-original-2026-12-05`.
+
+On content `107fd06be1b6101f`, the incoming miner takes a four-point
+detour at 159 while its teammate is extracting. The ordinary worker
+pair paid at 306 and 343 and again at 547 and 566, under the original
+orders on both starts. Each made 18 ten-salvage deliveries by tick
+4,000. The per-worker ledgers and swept-movement checks are in
+`artifacts/mineral-sim-2026-12-05/paired-results`. Run
+`python tools/verify_home_deliveries.py --mineral-queue --out artifacts/mineral-check`
+to exercise the same placement in two owner-input UDP processes. Their
+park commands start at tick 4 to allow input buffering.
+
+The placement sweep checked 14,799,240 unit steps and 36,998,100 relative
+sweeps. All 1,737 staged positions paid twice per worker by 1,420.
+Forty previously failed that threshold. Sixty-two placement summaries changed,
+and four banks held ten less salvage at that cutoff. See
+`artifacts/mineral-sim-2026-12-05/paired-wide.json` and its CSV.
+Both versions eventually banked all 2,000 salvage at those four placements.
+Three depleted sooner. At (1576, 1752), the final delivery was 309 ticks
+later. See `artifacts/mineral-review-2026-12-05/paired/throughput.csv`.
+
+The first implementation also considered an isolated extracting teammate
+stationary for local routing. It changed the tick 70,807 return route in
+two long guard games. A later Gather no longer had its recruited worker,
+and two other games missed their previous wins. The accepted condition
+requires an additional stopped or holding neighbor constraining the
+passage. The 18 guard recordings reproduced all 571,781 original hashes.
+The original Stop/Hold semantics, movement sweeps and eight local
+searches per tick still apply.
+
+With the old simulation and revised replay HUD, selecting the pair at
+tick 176 shows no wait. At 177 it shows one worker waiting 1.0 second.
+At 274 it shows two workers and a longest wait of 5.9 seconds. At
+4,000 the longest wait is 192.2 seconds. The frozen-simulation review
+checked all selection subsets on both starts, on ordinary and Stop
+recordings, including restart. See
+`artifacts/mineral-client-2026-12-05/frozen-plain-p0-groups.log`.
+
+**Adding paid workers.** In the 6,000-tick opening, the packaged client
+issued Gather at 0, trained a worker at 480, then selected all four and
+issued Gather at 710. Before the assignment fix it banked 350. The
+three-command input produced by F1, right-click, anchor selection and W
+matched the native fixture. Selecting only the recruit banked 1,040.
+On the revised rules the group keeps its current assignments and earns
+the same amount as the recruit-only command. Two owner-input native
+processes also tested the opening with a one-second input offset.
+After 2,400 confirmed ticks, select-all reserves in the original pair
+were 170 per side, compared with 350 per side for the recruit-only
+native control. An earlier baseline run timed out at confirmed tick
+1,657. The retry completed. Receipts are in
+`artifacts/mineral-recruit-2026-12-05/prior-opening-retry`.
+
+**Reopening service slots.** Keeping assignments exposed a separate
+problem if the miner's preferred slot was occupied when its trip began.
+Two inbound miners could retain one fallback slot after the original
+slot cleared. A loaded worker could also remain at the field, blocking
+another miner's approach. Under the final rules, a stationary incoming
+miner in either situation rechecks its own preferred slot on its existing
+staggered service check. Switching requires current physical clearance
+and a route. At training tick 480 and all-worker Gather at 700, this
+raised the 6,000-tick bank from 350 to 1,000.
+
+Exact final content is `675367fd022565cd`, protocol 14. In 286
+four-worker timing cases, no worker finished the observation with more
+than 600 ticks of immobility. Fifteen worker/timing pairs delivered more
+loads than on the assignment-only version and none delivered fewer.
+Against the original reissue behavior, 94 delivered more, 67 fewer,
+and 983 the same. An independent 552-case suite saw all four workers pay
+twice in every case. All 571,781 ticks in the 18 guard games matched.
+See `artifacts/mineral-sim-2026-12-05/recovery-proof.json` and
+`.voidfront-agent/review-mineral-2026-12-05.md`.
+
+Adding a fifth worker still exposes traffic failures. Among 159
+two-recruit timings, the number with all five paying twice rose from
+156 to 157. Cases with an end stall longer than 400 ticks fell from
+17 to nine, including one newly stalled opening. The roadmap gives the
+ordinary and recovery inputs for that case.
+
+**Final Windows and lockstep checks.** Standalone and GDExtension MSVC
+Debug and Release each passed 12/12 CTests. The 2,000-tick replay matched
+between configurations and over ten Release repetitions. The host run
+passed the replay hard-link alias tests after the sandbox denied creation
+of a hard link. The pinned Godot export passed after retrying the editor's
+safe-save on the host. The six named distribution files match
+`artifacts/package` and `artifacts/mineral-line-windows-2026-12-05`.
+
+The final mineral-line UDP run credited five full loads per miner on both
+sides by tick 1,200. In the separate 2,400-tick recruit opening the live
+peers each banked 350, and every confirmed hash matched the recruit-only
+control. All 22 native transport cases and six packaged transport cases
+passed. The terminal disconnect check completed two capped rounds and
+eight archive playbacks. See `artifacts/mineral-line-deliveries-2026-12-05`,
+`artifacts/mineral-recruit-2026-12-05/final-opening`, and the
+`mineral-line-{transport,client-transport,terminal}-2026-12-05` folders.
+
+The final packaged offline game won at tick 4,469 in a 4,512-tick capture.
+The AI won the second case at 3,227. Both restarted and each complete
+recording matched eleven native playbacks. The normal packaged replay
+viewer on each start also matched 4,000 native mineral-line hashes. In
+the exported game resources, the 480/700 F1 opening generated the same
+three canonical commands as the standalone recording. Both viewpoints
+matched 6,000 native ticks and showed the selected recruit's 23 payouts.
+The final film and RTS-scale comparison are in
+`artifacts/mineral-client-2026-12-05/preferred`. The anchor label
+occludes the returning worker around 289. Worker and structure materials
+still blend together at normal zoom.
+
+**Final scale measurements.** The 1080p development-host captures ran
+serially after the other renderers exited. Each used 60 warmup and 300
+measured frames. At 200 units the frame p95/p99 was 20.187/21.240 ms,
+with 296 frames over 16.67 ms and peak working set 241,348,608 bytes.
+At 500 units it was 68.452/72.538 ms, with all 300 frames over budget
+and peak working set 278,056,960 bytes. In separate 4,000-tick
+128-square opposing runs, simulation-step p95/p99 was 2.058/2.255 ms
+and 2.937/3.212 ms respectively. Neither stream recorded an exact
+arrival. See `artifacts/mineral-line-frame{200,500}-2026-12-05.json`
+and `artifacts/mineral-line-crossing{200,500}-2026-12-05.json`.
+Reference hardware, human input response and physical networking remain
+untested this run.
+
+The two final packaged clients confirmed player 0's contested win on
+tick 7,206, hash `3a6272958fef832c`, then both returned to offline play.
+The independent native readers reproduced 22 full playbacks, 123
+prefixes, 82 match phases and ten offline-return checks. The verifier
+rejected 39 deliberate evidence corruptions. The inputs, screenshots
+and replay audit are in `artifacts/mineral-line-contested-2026-12-05`
+and `artifacts/mineral-line-contested-audit-2026-12-05/summary.json`.
+
 ## 2026-12-04 — workers delivering at the home anchor
 
 **Reproduction.** On content `99fdf3674c079b79`, both starts of the

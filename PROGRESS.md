@@ -1,5 +1,73 @@
 # Voidfront progress
 
+## 2026-12-05 21:02 America/Los_Angeles — two workers sharing home salvage
+
+Baseline `80cb789` on clean dev. The December 4 recordings show that
+two miners on one Gather order make no deliveries in 4,000 ticks on either
+start. A Stop and Gather on the loaded worker lets both resume. Trace the
+first routing decision that frees the pair, preserve clearance and work
+limits, and check each worker's payments in separate lockstep processes
+and in the Windows replay viewer. Compare neighboring placements and full
+match histories before accepting changes to authoritative behavior.
+
+The second miner previously treated the first as traffic even while it
+stood extracting salvage. The new rule lets the incoming miner route
+around its teammate when another stopped or holding unit constrains the
+same passage. The first four-point detour now starts at tick 159, before
+the first worker fills its hold. Both starts delivered 360 salvage in
+4,000 ticks without another order. Each miner accounted for 180.
+
+An initial version also let miners plan around a lone extracting worker.
+That changed two wins and invalidated a later order to a worker that had
+never been trained in the changed match. The narrower rule reproduced
+all 571,781 original hashes across 18 guard recordings. In the staged
+two-miner sweep, both workers paid twice by tick 1,420 at all 1,737
+placements, up from 1,697. Four placements had one fewer load at cutoff.
+
+Selecting the pair in a replay now shows how many selected workers have
+waited short of a service destination for at least a second and the
+longest such wait. On the original deadlock the readout first showed one
+worker at tick 177 and both at 274. At 4,000 the longest wait was 192.2
+seconds. The earlier group display only showed cargo and return orders.
+
+The common F1 opening exposed a second problem. Train a fourth worker
+at 480, select all workers and send them to home salvage at 710. The
+order reset the three established miners' extraction timers, even though
+their deposit stayed the same. Three workers eventually stopped. Selecting
+only the recruit yielded 1,040 salvage by 6,000, compared with 350 for
+the full selection. When a worker joins a deposit, the others already
+assigned there now keep their service slots, return trips and extraction
+progress. Reissuing Gather to a group already on that deposit still
+restarts its approach. The two commands now give identical state hashes
+in the original opening. Further timing tests exposed a separate problem
+when multiple traveling miners choose the same slot.
+
+A miner waiting on a fallback slot now returns to its preferred slot
+when it clears, if another stationary miner shares its goal or a loaded
+teammate is blocked leaving the deposit beside it. The 480/700 opening
+previously banked 350 by tick 6,000. With normal F1 and right-click
+inputs, it now banks 1,000 after the 50-salvage hire. The recruit made
+23 deliveries, up from one. All four miners paid twice in every case
+of an independent 552-case timing and selection sweep.
+
+The remaining five-worker defect is recorded on both starts. After a
+second recruit joins, three workers can stop while the other two keep the
+bank rising. The original game banked 1,150 by tick 9,000. Redirecting
+one loaded worker before reissuing Gather restored all five and raised
+the bank to 1,670. The roadmap and dated independent review identify the
+original commands, the first stalled units and the positive control.
+
+The Windows build is `artifacts/mineral-line-windows-2026-12-05/Voidfront.exe`.
+The side-by-side film is `artifacts/mineral-client-2026-12-05/preferred/paired-miners.mp4`.
+All four MSVC build configurations passed 12/12 CTests. The final
+offline victory and defeat both restarted. Two packaged clients confirmed
+a contested victory at 7,206, reproduced across 22 complete native playbacks,
+and returned to offline play. In separate development-host
+1080p captures, frame p99 was 21.240 ms at 200 units and 72.538 ms at 500.
+Neither opposing crowd reached an assigned destination. The returning miner
+is still obscured by the anchor label in part of the film. Human play,
+reference-hardware performance and shipping remain open.
+
 ## 2026-12-04 20:57 America/Los_Angeles — loaded worker returning to its anchor
 
 Started from clean `dev` at `6f13dc4`. A miner with ten salvage stalls two
