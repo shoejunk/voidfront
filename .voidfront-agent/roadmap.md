@@ -1,5 +1,26 @@
 # Continuing roadmap
 
+## 2026-12-05 — three of five miners stall after the second recruit joins
+
+On Glass Reach, reproduce the issue with the final-content
+`2026-12-05-five-miners-{plain,via}-p{0,1}.vfr` recordings under
+`.voidfront-agent/replays`. Select all starting workers and Gather at 0.
+Train at 480 and 2,399 and send all current workers to home salvage at
+710 and 2,883. On player 0, workers 1, 2 and 8 last moved at 4,512,
+4,526 and 4,512. Workers 3 and 7 keep paying. The team therefore banks
+1,150 by tick 9,000 even though three miners have stopped.
+
+In the positive control, move just the full worker 1 toward (1750, 1950)
+at 5,200 and reissue Gather at 5,204. The click is on blocked terrain.
+Move resolves it to (1664, 1920) and takes a two-leg detour. Worker 1
+is at (1698, 1858) by 5,204. It pays at 5,280, worker 2 at 5,388 and
+worker 8 at 5,407. All five resume, banking 1,670 by 9,000.
+Compare their goals, cargo, first rejected step and route
+assignments around 4,512 and the single-worker intervention. Preserve
+the working two- and four-miner openings and both spawns. The critic's
+additional timing control delays only the second group Gather by two
+ticks. It banks 1,740. See `artifacts/mineral-review-2026-12-05/recovery/fifth`.
+
 ## 2026-12-04 — two miners stop each other at home salvage
 
 On content `e31bfcd7526f3cae`, open the four retained
