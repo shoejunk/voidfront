@@ -120,7 +120,16 @@ void Sim::apply_economy(const Command& c) {
             !knows_depleted(c.player,d)) { deposit=d.id; break; }
         if (!deposit) { results_[c.player]=CommandResult::InvalidTarget; return; }
     }
+    // When workers are joining a deposit, miners already assigned there keep
+    // their current slot, extraction timer and return trip. An explicit reissue
+    // to miners all on the same assignment still restarts their approach.
+    const auto assigned=[&](uint32_t id) {
+        const auto& u=units_[id-1];
+        return u.order==Order::Gather && u.resource_id==deposit;
+    };
+    const bool joining=deposit && std::any_of(workers.begin(),workers.end(),[&](uint32_t id){return !assigned(id);});
     for (auto id:workers) {
+        if (joining && assigned(id)) continue;
         auto& u=units_[id-1];
         u.queue.clear(); u.order=c.order; u.resource_id=deposit; u.build_id=0; u.work_ticks=0;
         // Mixed cargo is delivered first; resource_id then resumes the new deposit.

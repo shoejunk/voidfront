@@ -67,6 +67,49 @@ void interruption_and_depletion() {
     check(total(s)==baseline,"simultaneous final extraction created salvage");
     check(std::all_of(s.units().begin(),s.units().begin()+3,[](const Unit& u){return u.cargo==0 && u.order==Order::Stop;}),"depleted workers did not return and stop");
 }
+void join_working_miners() {
+    Sim group(42,3,Map::Economy);
+    gather(group);
+    step(group,480);
+    check(group.submit(command(group,2,Order::TrainWorker,{1})),"join fixture worker purchase rejected");
+    step(group,230);
+    check(group.units().size()==7 && group.units().back().kind==UnitKind::Worker,"join fixture recruit missing");
+    auto alone=group;
+    auto reissue=group;
+    auto switched=group;
+    const auto cargo=reissue.units()[1].cargo;
+    check(reissue.units()[1].work_ticks>1,"join fixture lacks active extraction");
+    gather(reissue,3);
+    reissue.step();
+    check(reissue.units()[1].work_ticks==1 && reissue.units()[1].cargo==cargo,"explicit group reissue did not restart extraction");
+    gather(group,3,{1,2,3,7});
+    gather(alone,3,{7});
+    std::array<int,4> payments{};
+    constexpr std::array<uint32_t,4> ids{1,2,3,7};
+    for (int i=0;i<1200;++i) {
+        std::array<int,4> before{};
+        for (size_t j=0;j<ids.size();++j) before[j]=group.units()[ids[j]-1].cargo;
+        group.step(); alone.step();
+        check(group.state_hash()==alone.state_hash(),"joining a recruit interrupted existing miners");
+        for (size_t j=0;j<ids.size();++j) if (group.units()[ids[j]-1].cargo<before[j]) ++payments[j];
+    }
+    check(*std::min_element(payments.begin(),payments.end())>=2,"joined workers did not all keep delivering");
+
+    const auto flux=switched.deposits()[2];
+    check(switched.submit(command(switched,3,Order::Gather,{1},flux.x,flux.z)),"first flux assignment rejected");
+    check(switched.submit(command(switched,4,Order::QueueMove,{3},2304,3072)) &&
+          switched.submit(command(switched,5,Order::QueueMove,{3},2560,3072)),"queued worker setup rejected");
+    switched.step();
+    check(switched.units()[0].returning && switched.units()[1].cargo>0 && switched.units()[2].queue.size()==1,
+          "retarget fixture needs mixed cargo and a queued mover");
+    auto only_switchers=switched;
+    check(switched.submit(command(switched,6,Order::Gather,{1,2,3},flux.x,flux.z)) &&
+          only_switchers.submit(command(only_switchers,6,Order::Gather,{2,3},flux.x,flux.z)),"group flux retarget rejected");
+    switched.step(); only_switchers.step();
+    check(switched.state_hash()==only_switchers.state_hash() && switched.units()[1].resource_id==flux.id &&
+          switched.units()[1].returning && switched.units()[2].resource_id==flux.id && switched.units()[2].queue.empty(),
+          "joining flux lost the incumbent return, mixed cargo or Gather's queue replacement");
+}
 void construction_and_routes() {
     Sim s(42,3,Map::Economy); funded(s); const auto p=site(s); const auto balance=s.salvage(0);
     check(s.submit(command(s,3,Order::Build,{1},p.x,p.z)),"build submit"); s.step();
@@ -732,7 +775,7 @@ void gather_through_fog(uint8_t player) {
 }
 int main() {
     try {
-        validation(); interruption_and_depletion(); construction_and_routes(); occupied_service_goal(); competing_purchases(); replay_and_apply_time();
+        validation(); interruption_and_depletion(); join_working_miners(); construction_and_routes(); occupied_service_goal(); competing_purchases(); replay_and_apply_time();
         const auto deliveries=gather_across_flux(0);
         check(gather_across_flux(1)==deliveries,"cross-field salvage delivery timings differed by spawn");
         for (const nav::Point post: {nav::Point{1600,3072},nav::Point{1456,1912}}) {
