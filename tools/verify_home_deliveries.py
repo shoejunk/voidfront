@@ -15,7 +15,7 @@ SALVAGE = ([1920, 1920], [14464, 10368])
 ANCHORS = ([1152, 3200], [15232, 9088])
 
 
-def verify(build, out, miner_count):
+def verify(build, out, miner_count, mineral_queue=False):
     allowed()
     out.mkdir(parents=True, exist_ok=False)
 
@@ -28,7 +28,13 @@ def verify(build, out, miner_count):
     subprocess.run([reader("Release"), "--map", "economy", "--seed", "42", "--ticks", "1",
                     "--record", setup], check=True, capture_output=True)
     header, _ = split_recording(setup.read_bytes())
-    parked = ([699, 2816], [15685, 9472]) if miner_count == 1 else ([1600, 3072], [14784, 9216])
+    if mineral_queue:
+        # The parked worker and two miners leave a loaded worker facing an
+        # empty inbound teammate. Both Gather orders must remain in force.
+        miner_count = 2
+        parked = ([1456, 1912], [14928, 10376])
+    else:
+        parked = ([699, 2816], [15685, 9472]) if miner_count == 1 else ([1600, 3072], [14784, 9216])
     commands = []
     for tick, sequence, order, targets, ids in ((4, 1, 1, parked, [3]),
                                                 (120, 2, 4, SALVAGE, range(1, miner_count + 1))):
@@ -123,7 +129,7 @@ def verify(build, out, miner_count):
             last_tick, last_bank = high, after["bank"]
     for uid, receipts in payments.items():
         require(len(receipts) >= 2, f"worker {uid} made only {len(receipts)} deliveries through {ticks}")
-    summary = dict(ticks=ticks, miners_per_side=miner_count, payments=payments, endpoint=endpoint,
+    summary = dict(ticks=ticks, miners_per_side=miner_count, parked=parked, payments=payments, endpoint=endpoint,
                    exchange=json.loads((exchange / "summary.json").read_text()))
     (out / "deliveries.json").write_text(json.dumps(summary, indent=2))
     print(f"Confirmed deliveries at both anchors: {payments}")
@@ -133,6 +139,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build", type=Path, default=ROOT / "build/windows")
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--miners", type=int, choices=(1, 2), default=1)
+    layout = parser.add_mutually_exclusive_group()
+    layout.add_argument("--miners", type=int, choices=(1, 2), default=1)
+    layout.add_argument("--mineral-queue", action="store_true",
+                        help="park a worker beside home salvage and send two miners together")
     args = parser.parse_args()
-    verify(args.build.resolve(), args.out.resolve(), args.miners)
+    verify(args.build.resolve(), args.out.resolve(), args.miners, args.mineral_queue)
