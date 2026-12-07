@@ -140,7 +140,7 @@ std::array<int,4> sustained_recruit_payments(uint8_t player,uint32_t purchase,ui
     }
     return payments;
 }
-std::array<std::vector<uint32_t>,5> five_miner_deliveries(uint8_t player) {
+std::array<std::vector<uint32_t>,5> five_miner_deliveries(uint8_t player,uint32_t second_purchase,uint32_t second_join) {
     Sim sim(42,3,Map::Economy);
     const auto& field=sim.deposits()[player];
     const uint32_t first=1+3*player;
@@ -152,7 +152,7 @@ std::array<std::vector<uint32_t>,5> five_miner_deliveries(uint8_t player) {
               "five-miner Gather rejected");
     };
     assign();
-    for (const auto [purchase,join]:{std::pair{480u,710u},std::pair{2399u,2883u}}) {
+    for (const auto [purchase,join]:{std::pair{480u,710u},std::pair{second_purchase,second_join}}) {
         step(sim,purchase-sim.tick());
         check(sim.submit({sim.tick(),++sequence,player,Order::TrainWorker,{anchor}}),"five-miner purchase rejected");
         step(sim,join-purchase);
@@ -851,8 +851,10 @@ int main() {
             check(*std::min_element(pays.begin(),pays.end())>=2,"field traffic stopped one of four workers delivering");
             check(sustained_recruit_payments(1,purchase,assign)==pays,"recruit traffic differed by spawn");
         }
-        const auto five=five_miner_deliveries(0);
-        check(five_miner_deliveries(1)==five,"five-miner delivery ticks differed by spawn");
+        for (const auto [purchase,join]:{std::pair{2399u,2883u},std::pair{1841u,2277u}}) {
+            const auto five=five_miner_deliveries(0,purchase,join);
+            check(five_miner_deliveries(1,purchase,join)==five,"five-miner delivery ticks differed by spawn");
+        }
         const auto deliveries=gather_across_flux(0);
         check(gather_across_flux(1)==deliveries,"cross-field salvage delivery timings differed by spawn");
         for (const nav::Point post: {nav::Point{1600,3072},nav::Point{1456,1912}}) {

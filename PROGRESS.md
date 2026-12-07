@@ -37,6 +37,15 @@ with the repair, up from 880. Every miner paid four or five times during
 the last 1,000 ticks. Run `python tools/verify_mining_crew.py --out
 artifacts/my-five-worker-game` with both Windows configurations built.
 
+The independent timing sweep exposed a second obstruction. With the
+second purchase and assignment at 1,841/2,277, two empty workers stopped
+on different inbound routes. Each worker's next segment crossed the
+other's footprint. A stationary miner in this situation now rechecks
+its preferred service slot. At 4,385 worker 8 keeps its current position
+and changes destination from (2144,1696) to the free slot at (1696,1696).
+Workers 2 and 8 pay at 4,539 and 4,572. The bank reaches 1,770 at
+9,000, up from 1,370 on the intermediate build.
+
 ## 2026-12-05 21:02 America/Los_Angeles — two workers sharing home salvage
 
 Baseline `80cb789` on clean dev. The December 4 recordings show that

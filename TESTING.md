@@ -22,6 +22,25 @@ banked 880 salvage apiece. On each side, three miners last moved at 4,532,
 4,546 and 4,532. The archives and per-tick hashes are in
 `artifacts/five-lockstep-2026-12-06/previous-exchange`.
 
+The five-miner regression checks each worker delivers twice after tick
+8,000 on both starts, including the second purchase timings 2,399 and
+1,841. In the shorter 159-case timing sweep, all five delivered twice
+in all 159 cases (157 previously). End stalls over 400 ticks fell from
+nine to zero. Service openings with four miners passed at all 286 timings
+for both selection styles. Five of the five-miner timings and two of the
+four-miner timings paid less by the short cutoff. All seven depleted their
+deposits when allowed to continue. The 1,737 two-worker placements retained
+the prior results, as did all 571,781 hashes across 18 historical matches.
+See `artifacts/five-sim-2026-12-06/final/evidence-summary.json`.
+
+In a separate review of 90 five-worker timings per spawn over 9,000 ticks,
+all 26 former end stalls cleared. The final bank rose in 80 of 180 cases,
+tied in 54, and fell in 46 (largest decrease 60). With a 25,000-tick
+allowance, all 90 distinct timings delivered the full deposit versus 89
+before. In 29 the last delivery was later, by at most 279 ticks. See
+`artifacts/five-review-2026-12-06/mutual/comparison.json` and the adjacent
+depletion report. These measurements cover throughput as well as liveness.
+
 ## 2026-12-05 — two miners on one Gather order
 
 On Glass Reach, park worker 3 at (1456, 1912), then send workers 1 and

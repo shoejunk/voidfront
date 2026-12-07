@@ -13,7 +13,16 @@ bool overlaps(nav::Rect a,nav::Rect b) { return a.min_x<b.max_x && a.max_x>b.min
 bool blocks_service_approach(const Unit& miner,const Unit& other,const std::array<nav::Point,8>& slots) {
     if (other.id==miner.id || other.hp<=0 || other.player!=miner.player || other.order!=Order::Gather ||
         other.resource_id!=miner.resource_id || other.moving) return false;
-    if (!other.returning) return other.goal_x==miner.goal_x && other.goal_z==miner.goal_z;
+    if (!other.returning) {
+        if (other.goal_x==miner.goal_x && other.goal_z==miner.goal_z) return true;
+        // When two inbound miners obstruct each other's next legs, give the
+        // miner using a fallback the opportunity to recover its own free slot.
+        if (std::max(std::abs(miner.x-other.x),std::abs(miner.z-other.z))>2*radius+service_margin) return false;
+        const auto blocked_by=[](const Unit& a,const Unit& b) {
+            return !nav::segment_clear({a.x,a.z},{a.next_x,a.next_z},footprint(b.x,b.z,2*radius));
+        };
+        return blocked_by(miner,other) && blocked_by(other,miner);
+    }
     // A loaded neighbor can be blocked on its way out of a service slot.
     // Only its immediate approach needs to move aside.
     const auto separation=std::max(std::abs(miner.x-other.x),std::abs(miner.z-other.z));
