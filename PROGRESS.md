@@ -17,6 +17,17 @@ attributed the final nine-salvage load at tick 41,390 and retained gross
 flux totals when a player spent 50 on research. Evidence is in
 `artifacts/five-lockstep-2026-12-06/diagnostic-examples`.
 
+On the original approach, a loaded miner faced two inbound workers close
+enough to block its corner route. When the corners fail, the local path
+search now considers the footprints of adjacent waiting miners on the
+same deposit. The mover keeps its home destination, the search uses the
+existing eight-request budget, and each actual step checks live geometry.
+The first detour starts at 4,614. Workers 1, 8 and 2 pay at 4,703, 4,826
+and 4,853. All five still deliver during the final 1,000 ticks. The
+ordinary and manual-control openings now bank 1,720 on both starts.
+Standalone Debug and Release passed all 12 CTests. Independent review
+found a different recruit timing where two empty inbound workers stall.
+
 ## 2026-12-05 21:02 America/Los_Angeles — two workers sharing home salvage
 
 Baseline `80cb789` on clean dev. The December 4 recordings show that

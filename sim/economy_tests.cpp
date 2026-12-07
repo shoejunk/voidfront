@@ -140,6 +140,46 @@ std::array<int,4> sustained_recruit_payments(uint8_t player,uint32_t purchase,ui
     }
     return payments;
 }
+std::array<std::vector<uint32_t>,5> five_miner_deliveries(uint8_t player) {
+    Sim sim(42,3,Map::Economy);
+    const auto& field=sim.deposits()[player];
+    const uint32_t first=1+3*player;
+    const auto anchor=sim.structures()[player].id;
+    std::vector<uint32_t> crew{first,first+1,first+2};
+    uint32_t sequence=0;
+    const auto assign=[&] {
+        check(sim.submit({sim.tick(),++sequence,player,Order::Gather,crew,field.x,field.z}),
+              "five-miner Gather rejected");
+    };
+    assign();
+    for (const auto [purchase,join]:{std::pair{480u,710u},std::pair{2399u,2883u}}) {
+        step(sim,purchase-sim.tick());
+        check(sim.submit({sim.tick(),++sequence,player,Order::TrainWorker,{anchor}}),"five-miner purchase rejected");
+        step(sim,join-purchase);
+        const auto& recruit=sim.units().back();
+        check(recruit.player==player && recruit.id==crew.size()+4,"five-miner recruit missing");
+        crew.push_back(recruit.id);
+        assign();
+    }
+    std::array<std::vector<uint32_t>,5> receipts;
+    while (sim.tick()<9000) {
+        std::array<int,5> cargo;
+        for (size_t i=0;i<crew.size();++i) cargo[i]=sim.units()[crew[i]-1].cargo;
+        sim.step();
+        for (size_t i=0;i<crew.size();++i) {
+            const auto& miner=sim.units()[crew[i]-1];
+            if (miner.cargo<cargo[i]) {
+                check(miner.cargo==0 && cargo[i]==kCargoCapacity,"five-miner opening lost part of a load");
+                receipts[i].push_back(sim.tick());
+            }
+        }
+    }
+    for (const auto& times:receipts) {
+        check(std::count_if(times.begin(),times.end(),[](uint32_t t){return t>=8000;})>=2,
+              "a five-miner crew member stopped delivering");
+    }
+    return receipts;
+}
 void construction_and_routes() {
     Sim s(42,3,Map::Economy); funded(s); const auto p=site(s); const auto balance=s.salvage(0);
     check(s.submit(command(s,3,Order::Build,{1},p.x,p.z)),"build submit"); s.step();
@@ -811,6 +851,8 @@ int main() {
             check(*std::min_element(pays.begin(),pays.end())>=2,"field traffic stopped one of four workers delivering");
             check(sustained_recruit_payments(1,purchase,assign)==pays,"recruit traffic differed by spawn");
         }
+        const auto five=five_miner_deliveries(0);
+        check(five_miner_deliveries(1)==five,"five-miner delivery ticks differed by spawn");
         const auto deliveries=gather_across_flux(0);
         check(gather_across_flux(1)==deliveries,"cross-field salvage delivery timings differed by spawn");
         for (const nav::Point post: {nav::Point{1600,3072},nav::Point{1456,1912}}) {

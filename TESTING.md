@@ -1,5 +1,27 @@
 # Verification ledger
 
+## 2026-12-06 — five workers sharing home salvage
+
+In each December 5 ordinary replay, three miners made their last payments
+at ticks 4,460, 4,480 and 4,484. The remaining two kept the team's balance
+growing to 1,150 after two 50-salvage purchases by tick 9,000. The manual
+control earned 1,670. On all four recordings the new headless per-worker
+payment counts, amounts and latest ticks match the independent cargo
+transition CSVs. See `artifacts/five-lockstep-2026-12-06/prior-diagnostic-check.json`.
+In a depletion recording both readers credited nine salvage on the last
+trip at tick 41,390. In the contested match both sides had delivered 80
+flux by tick 5,300. Spending 50 on research at the first anchor changed
+the team's balance without changing its workers' lifetime receipts.
+
+The two-owner version shifts every input twenty ticks to accommodate
+lockstep buffering. Both peers Gather with their starting workers at 20,
+train at 500 and 2,419, and select their full crews to Gather again at 730
+and 2,903. Each owner submits five local inputs. With the previous rules,
+separate Debug and Release UDP processes confirmed all 6,020 ticks and
+banked 880 salvage apiece. On each side, three miners last moved at 4,532,
+4,546 and 4,532. The archives and per-tick hashes are in
+`artifacts/five-lockstep-2026-12-06/previous-exchange`.
+
 ## 2026-12-05 — two miners on one Gather order
 
 On Glass Reach, park worker 3 at (1456, 1912), then send workers 1 and

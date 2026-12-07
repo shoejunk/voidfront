@@ -104,6 +104,36 @@ constexpr size_t group_search_budget=8;
 constexpr uint16_t detour_retry_ticks=8;
 constexpr uint8_t yield_after=kTicksPerSecond;
 
+std::vector<nav::Rect> inbound_mining_queue(const SpatialIndex& spatial,const std::vector<Unit>& units,
+                                           const Unit& mover,const Unit& obstacle) {
+    if (mover.order!=Order::Gather || !mover.returning || mover.cargo<=0) return {};
+    const auto inbound=[&](const Unit& u) {
+        return u.player==mover.player && u.order==Order::Gather && !u.returning && !u.moving &&
+            u.resource_id==mover.resource_id && (u.x!=u.goal_x || u.z!=u.goal_z);
+    };
+    if (!inbound(obstacle)) return {};
+
+    // A loaded worker can be boxed in by two incoming miners, alongside
+    // one another or nose to tail. Include only the queue within one step
+    // of contact with the mover or its first obstruction.
+    constexpr int clearance=2*unit_radius, reach=clearance+movement_speed;
+    const auto adjacent=[](const Unit& a,const Unit& b) {
+        return std::max(std::abs(a.x-b.x),std::abs(a.z-b.z))<=reach;
+    };
+    std::vector<uint32_t> nearby;
+    spatial.query({std::min(mover.x,obstacle.x)-reach,std::min(mover.z,obstacle.z)-reach,
+                   std::max(mover.x,obstacle.x)+reach,std::max(mover.z,obstacle.z)+reach},nearby);
+    std::vector<nav::Rect> blockers;
+    for (const auto id:nearby) {
+        const auto& other=units[id-1];
+        if (!inbound(other) || (!adjacent(mover,other) && !adjacent(obstacle,other))) continue;
+        blockers.push_back({other.x-clearance,other.z-clearance,other.x+clearance,other.z+clearance});
+        if (blockers.size()>8) return {};
+    }
+    if (blockers.size()<2) return {};
+    return blockers;
+}
+
 void append_yield_steps(nav::Point here,nav::Point peer_start,nav::Point peer_end,
                         std::vector<nav::Point>& steps) {
     // Give a waiting neighbor room for its normal step. On each separating
@@ -733,6 +763,13 @@ void Sim::step() {
                     if (std::tie(cost,side)<std::tie(best_cost,best_side)) {
                         best_cost=cost; best_side=side; best={first};
                         if (!(last==first)) best.push_back(last);
+                    }
+                }
+                if (best.empty()) {
+                    auto queue=inbound_mining_queue(spatial,units_,u,obstacle);
+                    if (!queue.empty()) {
+                        group_requests.push_back({u.id,goal,std::move(queue),{}});
+                        continue;
                     }
                 }
                 // A padded corner can be reachable while its onward leg
