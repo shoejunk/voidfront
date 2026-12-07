@@ -74,6 +74,37 @@ under-attack captures point into fog. The surviving army overlaps its
 salvage label in the victory frame. See the two `five-offline-*-audit-2026-12-06`
 directories and the matching PNGs.
 
+The contested game used two rendered processes on loopback, with separate
+owner inputs. Both confirmed player 0's win at tick 7,207 with hash
+`5270c80733c0a323`. The audit compared 82 phases, 22 full playbacks,
+127 prefixes and 10 offline returns. All 39 deliberately corrupted
+variants were rejected. See `artifacts/five-contested-audit-2026-12-06/summary.json`.
+In the offline victory the AI's replacement worker died carrying ten
+salvage. In defeat the AI issued no worker purchase.
+
+A second live UDP game put the six-worker failure and its recovery on
+opposite sides of the same map. Each owner submitted its own ordinary
+opening. Only player 0 added the 42-unit Move and subsequent Gather.
+After the 20-tick input offset, all 50,376 per-worker samples on each side
+matched the corresponding solo replay in position, HP, order and goal.
+Both peers confirmed all 9,620 hashes. The side that intervened banked
+1,850 and emptied its deposit. The other banked 1,530 and had 289 salvage
+left. The separate local input archives, traces and paired endpoints are
+in `artifacts/five-lockstep-2026-12-06/six-worker-exchange`. The sample
+comparison is in the neighboring `six-split-trajectories.json`.
+
+After the last network game and replay audit finished, the named Windows
+package ran 60 warmup and 300 measured 1080p frames per battle size on
+the development RTX 2070 SUPER. In the 200-unit case frame p95/p99 were
+19.727/20.479 ms, 287 frames exceeded 16.67 ms and peak working set was
+240,742,400 bytes. At 500 units the figures were 68.801/72.900 ms, 300
+over budget and 296,808,448 bytes. Both samples had 300 focused frames.
+In separate 4,000-tick crossing runs on the 128-square map, simulation
+p95/p99 was 2.053/2.468 ms at 200 units and 2.981/3.446 ms at 500.
+All units survived and zero reached their exact goals in either run.
+See `artifacts/five-frame{200,500}-2026-12-06.json`, the adjacent host
+reports, and `artifacts/five-crossing{200,500}-2026-12-06.json`.
+
 ## 2026-12-05 — two miners on one Gather order
 
 On Glass Reach, park worker 3 at (1456, 1912), then send workers 1 and

@@ -57,6 +57,32 @@ The final rules and client reproduced both original openings and their
 two manual controls, 9,000 ticks each. The screenshot comparison is in
 `artifacts/five-client-2026-12-06/replay-controls-comparison.png`.
 
+The final Windows package is `artifacts/five-workers-windows-2026-12-06/Voidfront.exe`.
+The default distribution contains the same six files. In the final executable,
+F1 selects all six miners in the next regression, Space pauses the recording
+at 7,270, and Tab visits workers 3, 7, 8 and 9. Their cargo reads 10, 0, 10,
+10. The film preserves those actual inputs and the paused camera changes in
+`artifacts/five-client-2026-12-06/six-waiting-workers.mp4`. The comparison
+with the SC2 mineral line still shows merged hulls under the anchor label,
+repeated terrain panels and far less surface detail at RTS distance.
+
+All four MSVC suites passed 12/12 tests. The final scripted offline
+victory and defeat ended at 4,469 and 3,227 and both restarted. The
+two rendered peers agreed at 7,207, hash `5270c80733c0a323`, and
+returned to offline play. The 1080p development-host frame p99 was
+20.479 ms at 200 units and 72.900 ms at 500, above the 16.67 ms target.
+The two 4,000-tick opposing streams still had zero exact arrivals.
+
+Next reproduce the four-worker jam after the sixth miner joins at 4,411.
+The ordinary and manual-control openings also ran concurrently on opposite
+sides of one lockstep game. After 9,620 confirmed ticks, the side that
+moved worker 7 east by 42 fixed units and issued Gather again banked 1,850.
+The ordinary side banked 1,530, with 289 still in the field. The roadmap
+has both spawns, the failing 41-unit control and the exact starting poses.
+The playable package, film, tests and frame data are indexed in
+`.voidfront-agent/last-run.json`. Human play, physical-network testing,
+reference-hardware performance, finished content and shipping remain open.
+
 ## 2026-12-05 21:02 America/Los_Angeles — two workers sharing home salvage
 
 Baseline `80cb789` on clean dev. The December 4 recordings show that

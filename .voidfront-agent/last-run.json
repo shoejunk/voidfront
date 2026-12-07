@@ -1,104 +1,122 @@
 {
-  "run": "2026-12-05-mineral-line",
-  "checkpoint_utc": "2026-12-06T05:41:02.520734+00:00",
+  "run": "2026-12-06-five-workers",
+  "checkpoint_utc": "2026-12-07T05:25:18.514327+00:00",
   "branch": "dev",
-  "baseline_commit": "80cb7895308e0b481a78d88990ffd3cd157b831e",
-  "source_commit": "31bb074da4d782733463df31492e799e048613cc",
+  "baseline_commit": "7a65393da1c132dba5b8a9466a948b1de1e3f14f",
+  "source_commit": "16b3781d12cbeb7663b31f7ce301d3b083c8e5f1",
   "protocol": 14,
-  "content_id": "675367fd022565cd",
-  "package": "C:\\dev\\voidfront\\artifacts\\mineral-line-windows-2026-12-05\\Voidfront.exe",
+  "content_id": "9e4d1598e75d1105",
+  "package": "C:\\dev\\voidfront\\artifacts\\five-workers-windows-2026-12-06\\Voidfront.exe",
   "distribution_sha256": {
-    "glass-reach-opening.vfr": "0277e2e7a713c4a20bb2d8f2d17e7c90f6cb9c8bb7228b0707927c3c41bb7c98",
     "GODOT_CPP_LICENSE.md": "26a5b210d90760156ce886267ce9df235787dcc6cebfd7ecd95ef5b6fdcc95bf",
-    "PLAY.md": "661a35ac56b741f9f74f391ed833afb21eb5e1e77b49264d25bcfe696be1fe93",
+    "PLAY.md": "653754563dc9261681e8d4556b58681861da06b534a6216a1fe32c987491aad2",
     "Voidfront.exe": "d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562",
-    "Voidfront.pck": "8afe5c99508d8f28ed93e16459730e16378d79510a16fb259d73517e3fa73416",
-    "voidfront_bridge.dll": "6eab60f0da4138ee4b53908ea06e153018691a662eb034d07b2df31e8b7e4e6f"
+    "Voidfront.pck": "08480bbbbec467f74c1554df314fec68da543f29ff3a27a02353a682e7ec54d7",
+    "glass-reach-opening.vfr": "ae02acfd7e5414de06259090d449e9323e3d6b85ca04176db19026f2305e0f6b",
+    "voidfront_bridge.dll": "f62e93db82a27aba7ad709acb64c556f511a0ea75e2b2b483d7798814b75deac"
   },
-  "comparison_film": "C:\\dev\\voidfront\\artifacts\\mineral-client-2026-12-05\\preferred\\paired-miners.mp4",
-  "film_sha256": "889516485b1458353f24b9f1540a6d61511fc977559f240df8b68066d9be43bc",
+  "films": {
+    "C:\\dev\\voidfront\\artifacts\\five-client-2026-12-06\\six-waiting-workers.mp4": "b808460b1ee5ec4c7b699bd851987d918bfc7ca0fc516479eb094ae3cc5f1634"
+  },
   "builds": {
-    "headless-debug": "C:\\dev\\voidfront\\artifacts\\mineral-line-headless-debug-2026-12-05.log",
-    "headless-release": "C:\\dev\\voidfront\\artifacts\\mineral-line-headless-release-2026-12-05.log",
-    "windows-debug": "C:\\dev\\voidfront\\artifacts\\mineral-line-windows-debug-2026-12-05.log",
-    "package": "C:\\dev\\voidfront\\artifacts\\mineral-line-package-2026-12-05.log"
+    "headless-debug": "C:\\dev\\voidfront\\artifacts\\five-lockstep-2026-12-06\\final-headless-debug.log",
+    "headless-release": "C:\\dev\\voidfront\\artifacts\\five-lockstep-2026-12-06\\final-headless-release.log",
+    "windows-debug": "C:\\dev\\voidfront\\artifacts\\five-lockstep-2026-12-06\\final-windows-debug.log",
+    "windows-release-package": "C:\\dev\\voidfront\\artifacts\\five-lockstep-2026-12-06\\final-package-host.log"
   },
   "cross_build_ticks": 2000,
   "release_repeats": 10,
   "native_transport_cases": 22,
   "packaged_transport_cases": 6,
   "terminal_rematch": true,
-  "live_miner_payments": {
-    "1": [
-      306,
-      547,
-      752,
-      993,
-      1198
-    ],
-    "2": [
-      343,
-      566,
-      788,
-      992,
-      1196
-    ],
-    "4": [
-      306,
-      547,
-      752,
-      993,
-      1198
-    ],
-    "5": [
-      343,
-      566,
-      788,
-      992,
-      1196
-    ]
-  },
-  "live_recruit_opening": {
-    "ticks": 2400,
+  "live_five_worker": {
+    "ticks": 6020,
     "previous": [
-      170,
-      170
+      880,
+      880
     ],
     "now": [
-      350,
-      350
+      1070,
+      1070
     ],
-    "recruit_only": [
-      350,
-      350
+    "deliveries_in_window": {
+      "1": 5,
+      "2": 5,
+      "3": 5,
+      "4": 5,
+      "5": 5,
+      "6": 5,
+      "7": 4,
+      "8": 4,
+      "9": 5,
+      "10": 5
+    },
+    "window": [
+      5020,
+      6020
     ]
   },
-  "ordinary_pair": {
-    "ticks": 4000,
-    "prior_bank": 0,
-    "final_bank": 360,
-    "deliveries_each": 18,
-    "first_payment": [
-      306,
-      343
-    ]
+  "ordinary_five_worker": {
+    "ticks": 9000,
+    "previous": 1150,
+    "now": 1720
   },
-  "two_miner_placements": {
-    "prior": 1697,
-    "now": 1737,
-    "staged": 1737
+  "routing": {
+    "five_timings": {
+      "cases": 159,
+      "has_motion_gap_over_400": [
+        9,
+        0
+      ],
+      "all_paid_twice": [
+        157,
+        159
+      ],
+      "bank_better": 15,
+      "bank_worse": 5,
+      "largest_bank_decrease": -20
+    },
+    "historic_guards": {
+      "cases": 18,
+      "all_equal": true,
+      "ticks": 571781
+    },
+    "neighbors": {
+      "games": 180,
+      "stopped_before": 26,
+      "stopped_after": 0,
+      "new": 0,
+      "repaired": 26,
+      "lower_banks": 46,
+      "equal_banks": 54,
+      "gains": 80,
+      "worst": -60,
+      "best": 770
+    },
+    "depletion": {
+      "count": 90,
+      "before_finished": 89,
+      "after_finished": 90,
+      "slower": 29,
+      "faster": 47,
+      "equal": 14,
+      "worst": {
+        "case": [
+          1235,
+          1695,
+          2399,
+          2888
+        ],
+        "before": 9805,
+        "after": 10084,
+        "delta": 279,
+        "bank": [
+          1900,
+          1900
+        ]
+      }
+    }
   },
-  "four_worker_cases": {
-    "independent": 552,
-    "all_four_paid_twice": 552
-  },
-  "five_worker_cases": {
-    "total": 159,
-    "all_five_paid_twice": 157,
-    "end_stalls_over_400_ticks": 9,
-    "previous": 17
-  },
-  "historical_guard_ticks": 571781,
   "offline": {
     "victory": {
       "ticks": 4512,
@@ -120,13 +138,13 @@
     }
   },
   "contested": {
-    "ticks": 7206,
+    "ticks": 7207,
+    "first_outcome_tick": 7207,
     "winner": 0,
-    "first_outcome_tick": 7206,
-    "final_hash": "3a6272958fef832c",
+    "final_hash": "5270c80733c0a323",
     "full_phases_audited": 82,
     "playbacks": 22,
-    "prefixes": 123,
+    "prefixes": 127,
     "offline_returns": 10,
     "rejected_corruptions": 39
   },
@@ -134,36 +152,53 @@
     "200": {
       "frames": 300,
       "focused": 300,
-      "frame_p95_ms": 20.187,
-      "frame_p99_ms": 21.24,
-      "over_16_67_ms": 296,
-      "peak_resident_bytes": 241348608,
-      "crossing_p95_ms": 2.0583,
-      "crossing_p99_ms": 2.2546,
+      "frame_p95_ms": 19.727,
+      "frame_p99_ms": 20.479,
+      "over_16_67_ms": 287,
+      "peak_resident_bytes": 240742400,
+      "crossing_p95_ms": 2.053,
+      "crossing_p99_ms": 2.4676,
       "exact_arrivals": 0,
       "alive": 200
     },
     "500": {
       "frames": 300,
       "focused": 300,
-      "frame_p95_ms": 68.452,
-      "frame_p99_ms": 72.538,
+      "frame_p95_ms": 68.801,
+      "frame_p99_ms": 72.9,
       "over_16_67_ms": 300,
-      "peak_resident_bytes": 278056960,
-      "crossing_p95_ms": 2.9372,
-      "crossing_p99_ms": 3.2117,
+      "peak_resident_bytes": 296808448,
+      "crossing_p95_ms": 2.9814,
+      "crossing_p99_ms": 3.4456,
       "exact_arrivals": 0,
       "alive": 500
     }
   },
-  "independent_review": "C:\\dev\\voidfront\\.voidfront-agent\\review-mineral-2026-12-05.md",
-  "presentation_review": "C:\\dev\\voidfront\\artifacts\\mineral-client-2026-12-05\\preferred\\review.md",
+  "independent_review": "C:\\dev\\voidfront\\.voidfront-agent\\review-five-workers-2026-12-06.md",
   "next_run_replays": {
-    "2026-12-05-five-miners-plain-p0.vfr": "f796d9d79634477ba4ea0d061fccae9a4fe19c4f1dfd3750d49dc7b857897a76",
-    "2026-12-05-five-miners-plain-p1.vfr": "6fec829c505a4ea2d89d1050eef0009ad9e1aa3c12b6e9fe58a6b8ddc1415fc6",
-    "2026-12-05-five-miners-via-p0.vfr": "f0e06da6780476a273a963bd6920a0f88c2bd79e1f59c027192c8b919fce2818",
-    "2026-12-05-five-miners-via-p1.vfr": "6d761b003222ce838d009ff8f10cd8e3d79c4ad7fdd4f8ba09b22a165543d935"
+    "2026-12-06-six-miners-plain-p0.vfr": "3223faeb6510a7f7ae2e457acb430bb1ad0db77f2e939156f08d1c56584d714e",
+    "2026-12-06-six-miners-plain-p1.vfr": "385ed15eee2ce60e590ff4cd111f1b68ce12999bef2358a559a9d6fd819c1051",
+    "2026-12-06-six-miners-via-p0.vfr": "b5adf6acd38f7a699d8484f34a6a4bb8e9df6eed2d6e0903879b34e8cbaee5e8",
+    "2026-12-06-six-miners-via-p1.vfr": "108e6a2c97e84cb21ec69759ab6f253bdf08410ab4cfd9a297cc9c963ad0b1be"
   },
-  "next": "Five workers after a second recruit. Three stop around tick 4512. A Move on the loaded miner at 5200 and Gather at 5204 free all five, increasing the 9000-tick bank from 1150 to 1670.",
-  "open_gates": "Five-worker traffic, dense opposing streams, route cost, frame budgets, reference hardware, physical-network soak, human play, content, art, audio, balance and shipping."
+  "live_six_worker": {
+    "ticks": 9620,
+    "commands": [
+      9,
+      7
+    ],
+    "banks": [
+      1850,
+      1530
+    ],
+    "deposits": [
+      0,
+      289
+    ],
+    "hash": "14966245195519778517",
+    "per_worker_samples_per_side": 50376
+  },
+  "next": "Six-worker anchor queue. The third recruit joins at 4411. Four workers stop. Moving one worker 42 fixed units east at 7200 followed by Gather at 7202 restores all six. Moving it 41 falls short.",
+  "open_gates": "Six-worker traffic, opposing streams, route cost, budgeted performance, competitive content, human play, physical networking, production art/audio and shipping review.",
+  "independent_review_sha256": "06c637044e6a39776966cfaeedd30d839d26f1de2167bce8001d95705832dd23"
 }
