@@ -50,6 +50,24 @@ bool same_path(const std::string& a,const std::string& b) {
     return left==right;
 }
 enum class GuardPost { Garrison, ApproachHold, ApproachIntercept };
+struct DeliveryMetrics {
+    int32_t previous_cargo = 0;
+    uint8_t previous_kind = 0;
+    uint32_t count = 0, last_tick = 0;
+    std::array<uint32_t,2> delivered{};
+
+    void observe(const vf::Unit& worker, uint32_t tick) {
+        // Unloading at an anchor is the only operation that clears cargo.
+        // Spending from the team wallet on this tick can mask that payment.
+        if (previous_cargo > 0 && worker.cargo == 0) {
+            ++count;
+            last_tick = tick;
+            delivered[previous_kind] += static_cast<uint32_t>(previous_cargo);
+        }
+        previous_cargo = worker.cargo;
+        previous_kind = worker.cargo_kind;
+    }
+};
 struct GuardPlacement {
     GuardPost post = GuardPost::Garrison;
     // Lateral tiles from the alternate patch, in the mining player's orientation.
@@ -243,6 +261,7 @@ int main(int argc, char** argv) {
         std::vector<int64_t> harness_ns;
         std::vector<int64_t> first_motion(sim.units().size(),-1);
         std::vector<uint32_t> idle(sim.units().size()),max_idle(sim.units().size()),last_motion(sim.units().size());
+        std::vector<DeliveryMetrics> deliveries(sim.units().size());
         std::vector<vf::nav::Point> previous;
         for (const auto& u:sim.units()) previous.push_back({u.x,u.z});
         durations.reserve(ticks); active_durations.reserve(ticks);
@@ -280,9 +299,11 @@ int main(int argc, char** argv) {
                     const auto& spawned=sim.units()[initial.size()];
                     initial.push_back(spawned); previous.push_back({spawned.x,spawned.z});
                     first_motion.push_back(-1); idle.push_back(0); max_idle.push_back(0); last_motion.push_back(0);
+                    deliveries.emplace_back();
                 }
                 for (const auto& u:sim.units()) {
                     const auto i=u.id-1;
+                    if (u.kind==vf::UnitKind::Worker) deliveries[i].observe(u,sim.tick());
                     if (!(previous[i]==vf::nav::Point{u.x,u.z})) {
                         if (first_motion[i]<0) first_motion[i]=sim.tick();
                         last_motion[i]=sim.tick(); idle[i]=0;
@@ -360,6 +381,8 @@ int main(int argc, char** argv) {
                     metrics<<"{\"order\":"<<static_cast<int>(leg.order)<<",\"x\":"<<leg.x<<",\"z\":"<<leg.z<<'}';
                 }
                 metrics<<']'
+                    <<",\"delivery_count\":"<<deliveries[i].count<<",\"last_delivery_tick\":"<<deliveries[i].last_tick
+                    <<",\"delivered_salvage\":"<<deliveries[i].delivered[0]<<",\"delivered_flux\":"<<deliveries[i].delivered[1]
                     <<",\"first_motion_tick\":"<<first_motion[i]<<",\"last_motion_tick\":"<<last_motion[i]
                     <<",\"pending_idle_tail\":"<<idle[i]<<",\"max_pending_idle\":"<<max_idle[i]
                     <<",\"routing\":{\"next\":["<<u.next_x<<','<<u.next_z

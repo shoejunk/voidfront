@@ -1,5 +1,22 @@
 # Voidfront progress
 
+## 2026-12-06 20:56 America/Los_Angeles — five workers sharing home salvage
+
+Started on clean dev at `7a65393`. In the retained Glass Reach opening,
+two recruits join the starting three workers. Three miners stop around
+tick 4,512 while the other two keep delivering. Trace that split, check
+whether each worker resumes under the original order on both starts,
+and exercise the opening through the lockstep and Windows replay paths.
+Review nearby recruit timings and the visibility of a partially stalled group.
+
+The headless metrics now record each worker's delivery count, most recent
+payment tick and total salvage and flux delivered. Both standalone MSVC
+configurations passed 12/12 tests. The counters reproduced the per-tick
+cargo ledger for all four 9,000-tick baseline replays. Both readers also
+attributed the final nine-salvage load at tick 41,390 and retained gross
+flux totals when a player spent 50 on research. Evidence is in
+`artifacts/five-lockstep-2026-12-06/diagnostic-examples`.
+
 ## 2026-12-05 21:02 America/Los_Angeles — two workers sharing home salvage
 
 Baseline `80cb789` on clean dev. The December 4 recordings show that
