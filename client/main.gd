@@ -2075,6 +2075,17 @@ func _minimap_camera(point: Vector2) -> void:
 	_update_camera()
 
 func _camera_input(event: InputEvent) -> bool:
+	if replay_playback and event is InputEventKey and event.pressed and event.physical_keycode == KEY_TAB:
+		if not event.echo:
+			var after_id := selected[0] if selected.size() == 1 else 0
+			var id: int = replay_view.next_waiting_worker(current.tick, after_id)
+			if id:
+				replay_follow_id = id
+				inspected_entity.clear()
+				selected_structures.clear()
+				selected.assign([id])
+				_follow_replay_unit()
+		return true
 	if replay_playback and event is InputEventKey and event.pressed and event.physical_keycode == KEY_F:
 		if not event.echo and selected.size() == 1:
 			replay_follow_id = 0 if replay_follow_id == selected[0] else selected[0]

@@ -37,6 +37,19 @@ func track_effect(beam: Node3D, lifetime: Tween) -> void:
 func _forget_effect(beam: Node3D) -> void:
 	effects.erase(beam)
 
+func service_wait_ticks(id: int, tick: int) -> int:
+	var elapsed := tick - int(service_wait_starts.get(id, tick))
+	return elapsed if elapsed >= 20 else 0
+
+func next_waiting_worker(tick: int, after_id := 0) -> int:
+	var first := 0
+	var next := 0
+	for id in service_wait_starts:
+		if service_wait_ticks(id, tick) == 0: continue
+		if first == 0 or id < first: first = id
+		if id > after_id and (next == 0 or id < next): next = id
+	return next if next else first
+
 func reset() -> void:
 	mining_workers.clear()
 	last_deliveries.clear()

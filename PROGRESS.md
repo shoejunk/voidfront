@@ -46,6 +46,17 @@ and changes destination from (2144,1696) to the free slot at (1696,1696).
 Workers 2 and 8 pay at 4,539 and 4,572. The bank reaches 1,770 at
 9,000, up from 1,370 on the intermediate build.
 
+In a replay, Tab now selects and follows the next waiting worker owned by
+the viewpoint player. The selection panel identifies it by number and shows
+its cargo, destination and last payment. On the frozen failure at 5,199,
+the key cycled through workers 1, 2, 8 and back to 1 without advancing
+the simulation. The HUD now draws its panels over world health bars.
+On a matching frame at normal replay zoom, all 324 bright bar pixels
+inside the controls disappeared and every pixel outside the panel matched.
+The final rules and client reproduced both original openings and their
+two manual controls, 9,000 ticks each. The screenshot comparison is in
+`artifacts/five-client-2026-12-06/replay-controls-comparison.png`.
+
 ## 2026-12-05 21:02 America/Los_Angeles — two workers sharing home salvage
 
 Baseline `80cb789` on clean dev. The December 4 recordings show that

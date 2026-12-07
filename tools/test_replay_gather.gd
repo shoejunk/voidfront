@@ -120,11 +120,22 @@ func run() -> void:
 	game.hud._process(0.0)
 	check(game.hud.connection.text.ends_with("2 workers waiting short of destination  ·  longest 3.0 s"),
 		"show longest wait among selected workers")
+	check("Tab  inspect wait" in game.hud.connection.text, "offer inspection when a worker waits for a second")
+	for id in [2, 3, 2]:
+		key(KEY_TAB)
+		game.hud._process(0.0)
+		check(game.selected == [id] and game.replay_follow_id == id,
+			"Tab follows each eligible worker in unit order and wraps")
+		check(game.hud.selection.text.begins_with("Worker %d " % id),
+			"show the inspected worker number")
 	key(KEY_R)
 	game.selected.assign([1, 2])
+	key(KEY_TAB)
 	game.hud._process(0.0)
 	check(game.current.tick == 0 and waits.is_empty() and game.replay_view.last_deliveries.is_empty(),
 		"restart clears wait and delivery history")
 	check("waiting short" not in game.hud.connection.text, "group wait disappears after restart")
+	check(game.selected == [1, 2] and game.replay_follow_id == 0 and "Tab  inspect wait" not in game.hud.connection.text,
+		"Tab leaves selection and camera alone when no workers are waiting")
 	print("REPLAY GATHER ", "passed" if failures.is_empty() else str(failures), " ", payments)
 	quit(0 if failures.is_empty() else 1)

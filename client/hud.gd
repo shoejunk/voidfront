@@ -199,6 +199,7 @@ func _process(_delta: float) -> void:
 			if salvage_load: loads.append("%d salvage" % salvage_load)
 			if flux_load: loads.append("%d flux" % flux_load)
 			if game.selected.size() == 1:
+				if game.replay_playback: selection.text = "Worker %d" % weakest_worker.id
 				selection.text += "   ·   %d/%d HP" % [weakest_worker.hp, weakest_worker.max_hp]
 			elif weakest_worker.hp < weakest_worker.max_hp:
 				selection.text += "   ·   Lowest worker HP %d/%d" % [weakest_worker.hp, weakest_worker.max_hp]
@@ -333,6 +334,7 @@ func _show_replay_status() -> void:
 	var navigation := "Arrows  pan    Wheel  zoom"
 	if game.selected.size() == 1 and game.current.units[game.selected[0] - 1].hp > 0:
 		navigation += "    F  unfollow" if game.replay_follow_id == game.selected[0] else "    F  follow"
+	if game.replay_view.next_waiting_worker(tick): navigation += "    Tab  inspect wait"
 	if game.replay_from_setup:
 		navigation += "    Esc  setup"
 	var divider := "\n" if game.replay_paused and not ended else "    "
@@ -344,9 +346,8 @@ func _show_replay_status() -> void:
 		var waiting := 0
 		var longest_wait := 0.0
 		for id in game.selected:
-			if not game.replay_view.service_wait_starts.has(id): continue
-			var elapsed: float = (tick - game.replay_view.service_wait_starts[id]) * game.STEP
-			if elapsed < 1.0: continue
+			var elapsed: float = game.replay_view.service_wait_ticks(id, tick) * game.STEP
+			if elapsed == 0: continue
 			waiting += 1
 			longest_wait = maxf(longest_wait, elapsed)
 		if waiting:
@@ -373,14 +374,7 @@ func _status_panel_rect(allow_compact := true) -> Rect2:
 		panel_size.y += maxi(0, connection.get_line_count() - 2) * 18
 	return Rect2(Vector2(16, 12), panel_size)
 
-func _draw() -> void:
-	var profile_start := Time.get_ticks_usec() if is_instance_valid(game) and game.presentation_profiler else 0
-	var view := get_viewport_rect().size
-	drawn_health_bars.clear()
-	if is_instance_valid(game) and game.setup_open:
-		draw_rect(Rect2(Vector2.ZERO, view), Color(0.01, 0.02, 0.025, 0.72))
-		return
-	if is_instance_valid(game): _draw_rally_points()
+func _draw_info_panels(view: Vector2) -> void:
 	var panel := _status_panel_rect()
 	draw_rect(panel, Color(0.025, 0.047, 0.055, 0.94))
 	draw_rect(Rect2(panel.position, Vector2(3, panel.size.y)), Color("61c9c6"))
@@ -391,8 +385,18 @@ func _draw() -> void:
 			info_panel = Rect2(16, view.y - 67, minf(965, selection.get_minimum_size().x + 48), 50)
 		draw_rect(info_panel, Color(0.025, 0.047, 0.055, 0.96))
 		draw_line(info_panel.position, info_panel.position + Vector2(info_panel.size.x, 0), Color("4b777b"), 1)
-	if not is_instance_valid(game) or game.current.is_empty():
+
+func _draw() -> void:
+	var profile_start := Time.get_ticks_usec() if is_instance_valid(game) and game.presentation_profiler else 0
+	var view := get_viewport_rect().size
+	drawn_health_bars.clear()
+	if is_instance_valid(game) and game.setup_open:
+		draw_rect(Rect2(Vector2.ZERO, view), Color(0.01, 0.02, 0.025, 0.72))
 		return
+	if not is_instance_valid(game) or game.current.is_empty():
+		_draw_info_panels(view)
+		return
+	_draw_rally_points()
 	_draw_order_paths()
 	var map_rect := minimap_rect()
 	var map_scale := map_rect.size / Vector2(game.map_size)
@@ -453,6 +457,7 @@ func _draw() -> void:
 	if dragging:
 		draw_rect(Rect2(drag_from, drag_to - drag_from).abs(), Color(0.3, 0.85, 0.83, 0.1))
 		draw_rect(Rect2(drag_from, drag_to - drag_from).abs(), Color("64d8d0"), false, 1)
+	_draw_info_panels(view)
 	if game.presentation_profiler: game.presentation_profiler.record("hud_draw", Time.get_ticks_usec() - profile_start)
 
 func _economy_label_rects() -> Array[Rect2]:
