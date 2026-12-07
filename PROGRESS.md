@@ -28,6 +28,15 @@ ordinary and manual-control openings now bank 1,720 on both starts.
 Standalone Debug and Release passed all 12 CTests. Independent review
 found a different recruit timing where two empty inbound workers stall.
 
+A new two-owner UDP fixture uses five miners per side. It checks individual
+receipts through a late window, reconstructs the ticks before and after the
+last deposit by every worker and reconciles both purchases against deposit
+stock, cargo and the bank. The first repair and the prior build received
+the same ten buffered commands. At tick 6,020 each team held 1,070 salvage
+with the repair, up from 880. Every miner paid four or five times during
+the last 1,000 ticks. Run `python tools/verify_mining_crew.py --out
+artifacts/my-five-worker-game` with both Windows configurations built.
+
 ## 2026-12-05 21:02 America/Los_Angeles — two workers sharing home salvage
 
 Baseline `80cb789` on clean dev. The December 4 recordings show that
