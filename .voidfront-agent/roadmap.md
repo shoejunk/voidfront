@@ -1,5 +1,29 @@
 # Continuing roadmap
 
+## 2026-12-06 — four of six miners block the approach to the anchor
+
+Replay `2026-12-06-six-miners-{plain,via}-p{0,1}.vfr` in
+`.voidfront-agent/replays` on content `9e4d1598e75d1105`. Gather with
+all three initial workers, train at 480, 2,399 and 4,051, and reassign
+the group at 710, 2,883 and 4,411. Four miners stop before tick 6,905.
+At 9,600 the ordinary wallet holds 1,530, the deposit still holds 289,
+and three workers are carrying ten salvage each. The other two workers
+continued paying. This occurred in four of 336 six-worker openings.
+
+On player 0, worker 3 stands at (1575,2856) and worker 7 at (1661,2984).
+Move only worker 7 east at tick 7,200 and Gather again at 7,202. At
+x=1702 both still block each other. At x=1703 the centers are now 128
+apart on both axes. On sample 7,203 worker 3 has moved to (1569,2887)
+and worker 7 to (1711,2954). Workers 8 and 9 resume the following tick.
+All six complete the deposit and the bank reaches 1,850 at 9,336.
+Shifting only the last group Gather to 4,412 also clears both starts.
+
+Inspect the blocked return path and waiting worker's next step on either
+side of that 41/42-unit boundary. Preserve stationary orders, exact
+relative sweeps, both starts, and the productive five-worker openings.
+The independent upper/lower controls, 136 native prefix checks and
+per-worker cargo evidence are in `artifacts/five-review-2026-12-06/official`.
+
 ## 2026-12-05 — three of five miners stall after the second recruit joins
 
 On Glass Reach, reproduce the issue with the final-content

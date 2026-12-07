@@ -41,6 +41,39 @@ before. In 29 the last delivery was later, by at most 279 ticks. See
 `artifacts/five-review-2026-12-06/mutual/comparison.json` and the adjacent
 depletion report. These measurements cover throughput as well as liveness.
 
+The final two-owner run used identical command bytes to the prior run.
+Both UDP peers and both native readers agreed on every one of 6,020
+hashes. In the window from tick 5,020 to 6,020, the five workers on
+each team made 5, 5, 5, 4 and 5 deliveries. Each bank held 1,070 at
+6,020, with 819 salvage left at home. The independent ledger verified
+the cargo and deposit transitions across the complete run. See
+`artifacts/five-lockstep-2026-12-06/final-crew/deliveries.json`.
+
+Pinned standalone and GDExtension Debug and Release configurations each
+passed 12/12 CTests. A 2,000-tick recording matched across configurations
+and ten Release repeats. Both readers passed the hard-link preservation
+checks on the host. The host Debug build and export succeeded after the
+sandboxed compiler reported C1902 and the editor reported a safe-save
+failure. All six distribution files in the named Windows package match
+the default package. Evidence is in `artifacts/five-lockstep-2026-12-06`.
+
+The final executable played both 9,000-tick ordinary five-worker archives.
+The exported replay inspector matched both native readers for the four
+ordinary and manual-control streams. On four 9,600-tick six-worker streams,
+116 rendered samples matched the independent worker ledger. At tick 7,200
+the ordinary group had four waiting workers. Tab cycled through 3, 7, 8,
+9 and back to 3 on player 0. On player 1 it cycled through 6, 7, 8, 9
+and back to 6. See `artifacts/five-client-2026-12-06/six-summary.json`.
+All 22 native and six packaged transport cases passed. The terminal-loss
+fixture also finished two capped rounds and replayed eight archives.
+
+In the final package the scripted attacker won on 4,469 of 4,512 ticks.
+The AI won at 3,227 in the real-time defeat fixture. Both restarted, and
+eleven native playbacks reproduced each recording. Both counterattack and
+under-attack captures point into fog. The surviving army overlaps its
+salvage label in the victory frame. See the two `five-offline-*-audit-2026-12-06`
+directories and the matching PNGs.
+
 ## 2026-12-05 — two miners on one Gather order
 
 On Glass Reach, park worker 3 at (1456, 1912), then send workers 1 and

@@ -51,7 +51,7 @@ the viewpoint player. The selection panel identifies it by number and shows
 its cargo, destination and last payment. On the frozen failure at 5,199,
 the key cycled through workers 1, 2, 8 and back to 1 without advancing
 the simulation. The HUD now draws its panels over world health bars.
-On a matching frame at normal replay zoom, all 324 bright bar pixels
+On the same paused frame at tick 5,199, all 324 bright bar pixels
 inside the controls disappeared and every pixel outside the panel matched.
 The final rules and client reproduced both original openings and their
 two manual controls, 9,000 ticks each. The screenshot comparison is in
