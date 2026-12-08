@@ -1,5 +1,37 @@
 # Continuing roadmap
 
+## 2026-12-07 — two opposing walkers stall in the 128-square crossing
+
+Start with `2026-12-07-opposing-pair-{simultaneous,guest-late}.vfr`
+in `.voidfront-agent/replays` on content `46c1222e1b97406b`. The ordinary
+scale128 crossing with one walker per team gives each a Move at tick 0.
+Their positions repeat every 26 ticks from 410 through 4,000. Delay
+only player 1 by one tick and they arrive at 783 and 782. Delaying only
+player 0 by one tick still fails. Two ticks on player 0 clears the pair.
+The existing static and relative sweep checks pass in each case.
+
+Evaluate the owner check in `wait_for_pair_detour`. In an isolated
+experimental build, applying the existing wait to enemy Move/Move
+pairs let the two arrive at 772 and 774. Across unshifted one-to-25
+units per side, exact arrivals increased from 183 to 209 out of 650.
+The 25-per-side case still had just two arrivals, and the regular 200-
+and 500-unit crossings still had zero. Before considering integration,
+check neighboring departure ticks, combat orders, third bodies,
+historical matches and the runtime cost. The experimental source and traces are under
+`artifacts/six-lockstep-2026-12-07/opposing-probe`. The official
+two-configuration comparison is in the adjacent `cross-official`
+and `artifacts/six-review-2026-12-07/official/cross`.
+
+The remaining economy reproduction is
+`2026-12-07-last-load-{plain,return}-p{0,1}.vfr`. Train at 480, 2,399
+and 4,709, and Gather at 710, 2,883 and 5,129. The deposit empties at
+8,973. Worker 9 has five salvage but cycles between three positions for
+345 complete 20-tick periods starting at 9,090. ReturnCargo at 10,000
+retains the same home slot, takes a fresh four-waypoint path and pays
+at 10,048 with all eight other units still. It works in all 20 phases
+on both starts. Compare the stale and refreshed detour legs. The replay
+wait indicator misses this orbit because the worker keeps taking steps.
+
 ## 2026-12-06 — four of six miners block the approach to the anchor
 
 Replay `2026-12-06-six-miners-{plain,via}-p{0,1}.vfr` in
