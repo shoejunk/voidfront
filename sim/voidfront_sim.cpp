@@ -104,19 +104,33 @@ constexpr size_t group_search_budget=8;
 constexpr uint16_t detour_retry_ticks=8;
 constexpr uint8_t yield_after=kTicksPerSecond;
 
-std::vector<nav::Rect> inbound_mining_queue(const SpatialIndex& spatial,const std::vector<Unit>& units,
-                                           const Unit& mover,const Unit& obstacle) {
-    if (mover.order!=Order::Gather || !mover.returning || mover.cargo<=0) return {};
-    const auto inbound=[&](const Unit& u) {
-        return u.player==mover.player && u.order==Order::Gather && !u.returning && !u.moving &&
+std::vector<nav::Rect> opposing_mining_queue(const SpatialIndex& spatial,const std::vector<Unit>& units,
+                                            const Unit& mover,const Unit& obstacle) {
+    if (mover.order!=Order::Gather || (mover.returning && mover.cargo<=0)) return {};
+    const auto queuing=[&](const Unit& u) {
+        return u.player==mover.player && u.order==Order::Gather && u.returning!=mover.returning && !u.moving &&
             u.resource_id==mover.resource_id && (u.x!=u.goal_x || u.z!=u.goal_z);
     };
-    if (!inbound(obstacle)) return {};
+    if (!queuing(obstacle)) return {};
 
-    // A loaded worker can be boxed in by two incoming miners, alongside
-    // one another or nose to tail. Include only the queue within one step
-    // of contact with the mover or its first obstruction.
     constexpr int clearance=2*unit_radius, reach=clearance+movement_speed;
+    const auto footprint=[](const Unit& u) {
+        return nav::Rect{u.x-clearance,u.z-clearance,u.x+clearance,u.z+clearance};
+    };
+    const auto blocked_by=[&](const Unit& a,const Unit& b) {
+        // A detour installed after the last attempted step takes precedence.
+        const auto leg=a.detour.empty()?nav::Point{a.next_x,a.next_z}:a.detour.front();
+        return !nav::segment_clear({a.x,a.z},leg,footprint(b));
+    };
+    if (!mover.returning) {
+        // At the anchor an empty miner can block the head of a returning
+        // queue. Give it a way around when the loaded head's final approach
+        // is inside the local planning horizon and they block each other.
+        const nav::Point home{obstacle.goal_x,obstacle.goal_z};
+        const auto distance=std::max(std::abs(home.x-obstacle.x),std::abs(home.z-obstacle.z));
+        if (obstacle.path.size()!=1 || obstacle.path.front()!=home || distance>detour_lookahead ||
+            !blocked_by(obstacle,mover)) return {};
+    }
     const auto adjacent=[](const Unit& a,const Unit& b) {
         return std::max(std::abs(a.x-b.x),std::abs(a.z-b.z))<=reach;
     };
@@ -126,8 +140,11 @@ std::vector<nav::Rect> inbound_mining_queue(const SpatialIndex& spatial,const st
     std::vector<nav::Rect> blockers;
     for (const auto id:nearby) {
         const auto& other=units[id-1];
-        if (!inbound(other) || (!adjacent(mover,other) && !adjacent(obstacle,other))) continue;
-        blockers.push_back({other.x-clearance,other.z-clearance,other.x+clearance,other.z+clearance});
+        if (!queuing(other) || (!adjacent(mover,other) && !adjacent(obstacle,other))) continue;
+        // Miners approaching the field can stand abreast. On the return
+        // trip, include a follower only if its route enters the head's space.
+        if (!mover.returning && other.id!=obstacle.id && (!adjacent(obstacle,other) || !blocked_by(other,obstacle))) continue;
+        blockers.push_back(footprint(other));
         if (blockers.size()>8) return {};
     }
     if (blockers.size()<2) return {};
@@ -766,7 +783,7 @@ void Sim::step() {
                     }
                 }
                 if (best.empty()) {
-                    auto queue=inbound_mining_queue(spatial,units_,u,obstacle);
+                    auto queue=opposing_mining_queue(spatial,units_,u,obstacle);
                     if (!queue.empty()) {
                         group_requests.push_back({u.id,goal,std::move(queue),{}});
                         continue;

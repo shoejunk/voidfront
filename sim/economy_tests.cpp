@@ -1,6 +1,7 @@
 #include "voidfront_sim.hpp"
 #include <algorithm>
 #include <array>
+#include <initializer_list>
 #include <iostream>
 #include <stdexcept>
 using namespace vf;
@@ -140,8 +141,8 @@ std::array<int,4> sustained_recruit_payments(uint8_t player,uint32_t purchase,ui
     }
     return payments;
 }
-std::array<std::vector<uint32_t>,5> five_miner_deliveries(uint8_t player,uint32_t second_purchase,uint32_t second_join) {
-    Sim sim(42,3,Map::Economy);
+std::vector<uint32_t> recruit_miners(Sim& sim,uint8_t player,
+        std::initializer_list<std::pair<uint32_t,uint32_t>> purchase_and_join_ticks) {
     const auto& field=sim.deposits()[player];
     const uint32_t first=1+3*player;
     const auto anchor=sim.structures()[player].id;
@@ -149,18 +150,23 @@ std::array<std::vector<uint32_t>,5> five_miner_deliveries(uint8_t player,uint32_
     uint32_t sequence=0;
     const auto assign=[&] {
         check(sim.submit({sim.tick(),++sequence,player,Order::Gather,crew,field.x,field.z}),
-              "five-miner Gather rejected");
+              "crew Gather rejected");
     };
     assign();
-    for (const auto [purchase,join]:{std::pair{480u,710u},std::pair{second_purchase,second_join}}) {
+    for (const auto [purchase,join]:purchase_and_join_ticks) {
         step(sim,purchase-sim.tick());
-        check(sim.submit({sim.tick(),++sequence,player,Order::TrainWorker,{anchor}}),"five-miner purchase rejected");
+        check(sim.submit({sim.tick(),++sequence,player,Order::TrainWorker,{anchor}}),"crew purchase rejected");
         step(sim,join-purchase);
         const auto& recruit=sim.units().back();
-        check(recruit.player==player && recruit.id==crew.size()+4,"five-miner recruit missing");
+        check(recruit.player==player && recruit.id==crew.size()+4,"crew recruit missing");
         crew.push_back(recruit.id);
         assign();
     }
+    return crew;
+}
+std::array<std::vector<uint32_t>,5> five_miner_deliveries(uint8_t player,uint32_t second_purchase,uint32_t second_join) {
+    Sim sim(42,3,Map::Economy);
+    const auto crew=recruit_miners(sim,player,{{480,710},{second_purchase,second_join}});
     std::array<std::vector<uint32_t>,5> receipts;
     while (sim.tick()<9000) {
         std::array<int,5> cargo;
@@ -179,6 +185,37 @@ std::array<std::vector<uint32_t>,5> five_miner_deliveries(uint8_t player,uint32_
               "a five-miner crew member stopped delivering");
     }
     return receipts;
+}
+std::array<std::vector<uint32_t>,6> six_miners_empty_home_deposit(uint8_t player) {
+    Sim sim(42,3,Map::Economy);
+    const int stock=sim.deposits()[player].remaining;
+    const auto crew=recruit_miners(sim,player,{{480,710},{2399,2883},{4051,4411}});
+    std::array<std::vector<uint32_t>,6> late_payments;
+    std::array<int,6> cargo;
+    for (size_t i=0;i<crew.size();++i) cargo[i]=sim.units()[crew[i]-1].cargo;
+    const int expected_bank=stock-3*kWorkerCost;
+    while (sim.salvage(player)<expected_bank && sim.tick()<16000) {
+        const int prior_bank=sim.salvage(player);
+        sim.step();
+        int paid=0,carried=0;
+        for (size_t i=0;i<crew.size();++i) {
+            const auto& miner=sim.units()[crew[i]-1];
+            if (miner.cargo<cargo[i]) {
+                check(miner.cargo==0,"six-miner deposit split a return payment");
+                paid+=cargo[i];
+                if (prior_bank>=expected_bank-stock/4) late_payments[i].push_back(sim.tick());
+            }
+            cargo[i]=miner.cargo;
+            carried+=miner.cargo;
+        }
+        check(sim.salvage(player)==prior_bank+paid,"six-miner return missing from anchor");
+        check(sim.salvage(player)+carried+sim.deposits()[player].remaining==expected_bank,
+              "six-miner opening lost salvage");
+    }
+    for (const auto& times:late_payments)
+        check(times.size()>=2,"one of six miners stopped returning cargo");
+    check(sim.salvage(player)==expected_bank,"six-miner crew failed to deliver the final load");
+    return late_payments;
 }
 void construction_and_routes() {
     Sim s(42,3,Map::Economy); funded(s); const auto p=site(s); const auto balance=s.salvage(0);
@@ -855,6 +892,8 @@ int main() {
             const auto five=five_miner_deliveries(0,purchase,join);
             check(five_miner_deliveries(1,purchase,join)==five,"five-miner delivery ticks differed by spawn");
         }
+        const auto six=six_miners_empty_home_deposit(0);
+        check(six_miners_empty_home_deposit(1)==six,"six-miner delivery ticks differed by spawn");
         const auto deliveries=gather_across_flux(0);
         check(gather_across_flux(1)==deliveries,"cross-field salvage delivery timings differed by spawn");
         for (const nav::Point post: {nav::Point{1600,3072},nav::Point{1456,1912}}) {
