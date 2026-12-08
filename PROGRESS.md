@@ -1,5 +1,61 @@
 # Voidfront progress
 
+## 2026-12-07 20:58 America/Los_Angeles — six workers sharing home salvage
+
+Started on clean `dev` at `d75e5bd`. In the retained Glass Reach opening,
+four of six workers stop on an ordinary Gather order. By tick 9,600 the
+bank reaches 1,530. Moving one worker 42 fixed units clears the approach
+and the crew banks 1,850. Trace that difference, exercise both starts and
+nearby purchase timings, then check delivery conservation across two live
+peers and inspect the economy feedback in the Windows replay client.
+
+Worker 7 was trying to reach the deposit while worker 3 was returning
+to its anchor and worker 9 was waiting behind it. Their next legs crossed
+each other's occupied space. When ordinary corner routing fails, an
+inbound miner can now route around the head and follower of a loaded
+queue on its final approach to the same anchor. The first waypoint is
+(1703, 2984), the same clearance reached by the successful manual Move.
+The ordinary crew pays its last load at 8,878 on both starts. The old
+rules left 30 salvage in cargo even after the field was empty at 16,000.
+
+Independent review rejected a broader variant that stranded new crews.
+On the accepted rules, two of 916 six-worker openings gained 320 salvage
+by 9,600. The other 914 balances tied. Eleven openings still had unpaid
+cargo or remaining stock at 16,000. All 180 five-worker balances at 9,000
+and all 571,781 hashes across 18 historical games matched the prior build.
+
+Anchor nameplates now move clear of visible units. The counterattack and
+anchor-damage captures also frame the actors involved. Their previous
+camera positions showed fog while the units were fighting elsewhere.
+
+Separated Debug and Release UDP peers each received seven owner-local
+commands. With the twenty-tick offset, every miner paid eight or nine
+times in its team's closing quarter. Both paid the final load at 8,898.
+All 12,020 hashes matched. The verifier caught an intentionally rejected
+middle Gather that a later valid Gather could conceal in the end balance.
+The 22 native and six packaged transport cases passed. The offline
+attacker won at 4,462 and the AI at 3,227, and both games restarted.
+In the two-client contested match, both peers confirmed player 0's win
+at 7,164 with hash `ccfd861c066d7ee9` and returned to offline play.
+
+The playable executable is
+`artifacts/six-workers-windows-2026-12-07/Voidfront.exe`. The actual
+six-worker return is visible in
+`artifacts/six-client-2026-12-07/six-worker-return.mp4`. Near the
+deposit, worker hulls still merge and its label can cross the replay
+panel. The independent visual and simulation findings are in
+`.voidfront-agent/review-six-workers-2026-12-07.md`.
+
+The next movement target is a two-unit reduction of the 128-square
+opposing stream. When both owners Move at 0, their walkers repeat a
+26-tick cycle from 410. Delaying just the guest by one tick lets both
+arrive. The roadmap also retains a distinct five-salvage return loop.
+Both high-density streams still had zero exact arrivals at 4,000.
+On the development host the final 1080p frame p99 was 33.176 ms at
+200 units and 98.682 ms at 500. A back-to-back comparison also put
+both packages over budget, with unequal window focus in the repeats.
+Shipping, human play and reference-hardware performance remain open.
+
 ## 2026-12-06 20:56 America/Los_Angeles — five workers sharing home salvage
 
 Started on clean dev at `7a65393`. In the retained Glass Reach opening,

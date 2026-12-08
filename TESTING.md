@@ -1,5 +1,95 @@
 # Verification ledger
 
+## 2026-12-07 — six-worker anchor traffic on Glass Reach
+
+The 480/2,399/4,051 recruit opening places worker 7 between loaded
+worker 3 and the field, with worker 9 queued behind 3. At tick 6,639
+the new path targets (1703, 2984). Worker 7 moves to x=1693 at 6,640
+and x=1703 at 6,641. Worker 3 moves to (1569, 2887) at 6,642. Both
+starts bank the last salvage at 8,878. On the previous build, moving
+worker 7 by 41 fixed units failed, 42 cleared the queue, and four
+workers made no late payments under ordinary orders. A Stop or Hold
+control keeps the targeted worker in place with its cargo.
+
+The permanent economy test checks the three paid recruits, each worker's
+late deposits, per-tick cargo and bank conservation, full settlement and
+mirrored receipt times. It failed against `d75e5bd`. Across 916 independent
+six-worker timings, 903 formerly settled by tick 16,000 and 905 now settle.
+All 180 five-worker banks at 9,000 and all 571,781 hashes in 18 older games
+matched. A separate 336-case sweep with a 20,000-tick allowance went
+from 329 fully settled to 331. See `artifacts/six-review-2026-12-07/official`
+and `artifacts/six-sim-2026-12-07/final/routing-evidence.json`.
+
+Two separate native UDP peers received only their owner's seven commands,
+with a 20-tick input offset. The new and previous builds received the
+same command bytes. Both crews now bank 1,850 at 8,898 and have zero
+stock or cargo left. At 9,620 the old crews held 1,530 each, with 289
+salvage in each field. Across all 12,020 ticks each peer agreed with
+both native readers. Every final miner made eight or nine deposits
+after its team delivered the first 1,500 gross salvage. The earlier
+rules left four workers per side with zero deposits in the corresponding
+window. Run `python tools/verify_mining_crew.py --miners 6 --out
+artifacts/my-six-worker-game`. The default five-worker fixture still
+banked 1,070 on both sides after 6,020 confirmed ticks.
+
+Each input result is checked immediately after its execution. A live
+740-tick negative control transmitted all six commands and agreed on
+every hash, but the guest's Gather on empty terrain failed at tick 730.
+The new verifier rejected that input. An offline control accepting the
+later Gather still ended with a full bank, illustrating why an endpoint
+alone cannot establish acceptance. The archives are under
+`artifacts/six-lockstep-2026-12-07/{previous,six-final,rejected-gather}`.
+
+Pinned Godot 4.7.2, template and godot-cpp checks passed. Content is
+`46c1222e1b97406b`, protocol 14. MSVC Debug and Release each passed
+all 12 tests in both the standalone and GDExtension builds. The native
+record/replay matched over 2,000 ticks across configurations and ten
+Release repeats. Windows hard-link preservation passed on the host.
+The 22 native transport cases and six packaged transport cases passed.
+The terminal-loss test completed its second round and eight playbacks.
+The named package and six default distribution files matched by SHA-256.
+
+Both final executable replay views matched the native 9,600-tick traces
+and banked 1,850. In the original stalled scene the old anchor nameplate
+crossed two hulls. The adjusted nameplate cleared them at all three zoom
+levels. At tick 9,600 in the final ordinary opening, its edge still
+touches worker 9 at maximum zoom-out. At close zoom the salvage label
+can also intersect the replay HUD. See `artifacts/six-client-2026-12-07`.
+
+The 1080p counterattack capture shows the five selected Striders at their
+Foundry. The damage capture shows an attacker firing on the local anchor
+at 992 HP. Both formerly pointed into fog. Several hulls still overlap.
+The packaged player victory first occurred at 4,462 of 4,512 recorded
+ticks, and the real-time AI victory at 3,227 of 3,228. Both restarted.
+Each recording matched eleven native playbacks. The two audit summaries
+are in `artifacts/six-lockstep-2026-12-07/{victory,defeat}-audit`.
+
+Two rendered clients played the contested opening through anchor
+destruction. Player 0 won on tick 7,164. Both clients confirmed
+`ccfd861c066d7ee9` and returned to offline play. The audit bound
+82 phases and 32 cargo captures to the native state, checked 22 full
+playbacks, 153 prefixes and ten offline-return traces, and rejected
+39 deliberately corrupted records. See
+`artifacts/six-lockstep-2026-12-07/contested-audit/summary.json`.
+
+On the development RTX 2070 SUPER, the named Windows build measured
+27.824/33.176 ms frame p95/p99 at 200 units and 88.324/98.682 ms at 500.
+Every measured interval exceeded 16.67 ms in both 300-frame samples.
+Peak working sets were 248,696,832 and 294,567,936 bytes. Separate
+4,000-tick headless crossings measured p95/p99 of 2.256/2.570 and
+3.219/3.629 ms respectively. All units survived and zero arrived in
+either crossing. Raw evidence is in `artifacts/six-frame{200,500}-2026-12-07.json`
+and `artifacts/six-crossing{200,500}-2026-12-07.json`.
+
+A same-session repeat tested the previous and current packages in
+sequence. Median frame intervals at 200 units were 25.185 and 25.387 ms,
+with p99 of 28.169 and 30.837 ms. At 500, medians were 74.303 and
+76.220 ms, with p99 of 88.370 and 103.297 ms. The previous/current
+runs reported focus for 300/172 frames at 200 and 147/89 at 500.
+Both packages exceeded the target. The differing focus and single
+repeat leave the cause of the tail difference unresolved. Raw reports
+are under `artifacts/six-compare-{previous,current}-{200,500}-2026-12-07.json`.
+
 ## 2026-12-06 — five workers sharing home salvage
 
 In each December 5 ordinary replay, three miners made their last payments
