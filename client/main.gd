@@ -858,34 +858,52 @@ func _economy_entity_at(screen: Vector2) -> Dictionary:
 				result["category"] = "deposit" if category == "deposits" else "structure"
 	return result
 
-func _place_deposit_label(label: Label3D, worker_bounds: Array[Rect2]) -> void:
-	label.position = Vector3(0, 1.6, 0)
-	if worker_bounds.is_empty(): return
+func _place_service_label(label: Label3D, unit_bounds: Array[Rect2], anchor: bool) -> void:
+	var previous_position := label.position
+	var default_position := Vector3(0, 3.32 if anchor else 1.6, 0)
+	label.position = default_position
+	if unit_bounds.is_empty(): return
 	var pixels_per_unit := get_viewport().get_visible_rect().size.y / camera.size
 	var normal: Rect2 = hud.world_label_rect(label, pixels_per_unit)
 	# A worker servicing the site needs its reserve text even when the HUD
 	# covers the default nameplate just beyond the worker's own silhouette.
 	var affected := normal if hud.world_label_fits(normal) else normal.grow(2.0 * pixels_per_unit)
-	if not worker_bounds.any(func(bounds: Rect2): return bounds.intersects(affected)): return
+	# Keep a displaced anchor label steady between closely spaced deliveries.
+	if anchor and previous_position != default_position:
+		affected = affected.grow(pixels_per_unit)
+	if not unit_bounds.any(func(bounds: Rect2): return bounds.intersects(affected)): return
 	var side := 0.8 + normal.size.x * 0.5 / pixels_per_unit
-	for offset in [Vector3(0, 3.1, 0), Vector3(0, 0, 1.85), Vector3(-side, 0, 0), Vector3(side, 0, 0)]:
+	var offsets: Array[Vector3] = []
+	if anchor:
+		side += 0.8 # Clear the wider command structure.
+		offsets = [Vector3(0, 0, 1.95), Vector3(-side, 0, 0), Vector3(side, 0, 0)]
+	else:
+		offsets = [Vector3(0, 3.1, 0), Vector3(0, 0, 1.85), Vector3(-side, 0, 0), Vector3(side, 0, 0)]
+	for offset: Vector3 in offsets:
 		label.position = offset
 		var candidate: Rect2 = hud.world_label_rect(label, pixels_per_unit)
-		if hud.world_label_fits(candidate) and not worker_bounds.any(func(bounds: Rect2): return bounds.intersects(candidate)):
+		if hud.world_label_fits(candidate) and not unit_bounds.any(func(bounds: Rect2): return bounds.intersects(candidate)):
 			return
-	label.position = Vector3(0, 1.6, 0)
+	label.position = default_position
 
 func _present_economy() -> void:
 	# Tombstones stay in authoritative snapshots; selection must not retain them.
-	var worker_bounds: Array[Rect2] = []
+	var visible_bounds: Array[Rect2] = []
+	var selected_worker_bounds: Array[Rect2] = []
 	for unit in current.units:
 		if unit.hp <= 0: selected.erase(unit.id)
-		elif unit.kind == 1 and unit.player == local_player and unit.id in selected:
-			# Enclose the interpolated worker and selection ring at the fixed camera pitch.
-			var worker: Vector3 = actors[unit.id].root.position
-			var upper := camera.unproject_position(worker + Vector3(-0.65, 1.0, -0.65))
-			var lower := camera.unproject_position(worker + Vector3(0.65, 0, 0.65))
-			worker_bounds.append(Rect2(upper, lower - upper))
+		elif actors[unit.id].root.visible:
+			# Project the interpolated rig and its selection ring at the fixed camera pitch.
+			var actor: Dictionary = actors[unit.id]
+			var position_on_map: Vector3 = actor.root.position
+			var size: Vector3 = actor.model.scale
+			var radius := maxf(0.65, size.x)
+			var upper := camera.unproject_position(position_on_map + Vector3(-radius, maxf(1.0, 1.4 * size.y), -radius))
+			var lower := camera.unproject_position(position_on_map + Vector3(radius, 0, radius))
+			var bounds := Rect2(upper, lower - upper)
+			visible_bounds.append(bounds)
+			if unit.kind == 1 and unit.player == local_player and unit.id in selected:
+				selected_worker_bounds.append(bounds)
 	for index in range(selected_structures.size() - 1, -1, -1):
 		if current.structures[selected_structures[index] - 1].hp <= 0:
 			selected_structures.remove_at(index)
@@ -962,7 +980,7 @@ func _present_economy() -> void:
 			if inspected: inspected_entity = entity.merged({"category": entity_type})
 			if deposit:
 				entry.label.text = "%s  %d" % ["FLUX" if int(entity.get("kind", 0)) == 1 else "SALVAGE", entity.remaining]
-				_place_deposit_label(entry.label, worker_bounds)
+				_place_service_label(entry.label, selected_worker_bounds, false)
 				entry.body.scale.y = 0.15 if entity.remaining == 0 else 1.0
 			else:
 				var progress := int(entity.build_ticks)
@@ -975,6 +993,7 @@ func _present_economy() -> void:
 					var producer := "COMMAND ANCHOR" if anchor else "FOUNDRY"
 					entry.label.text = "%s  %d QUEUED / %d%%" % [producer, entity.production_queue, int(float(entity.production_ticks) / current.train_ticks * 100)]
 					if entity.get("spawn_blocked", false): entry.label.text = producer + " / EXIT BLOCKED"
+				if anchor: _place_service_label(entry.label, visible_bounds, true)
 
 func _apply_team(node: Node, color: Color) -> void:
 	if node is MeshInstance3D:

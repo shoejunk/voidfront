@@ -67,9 +67,20 @@ func run() -> void:
 	check(game.replay_paused, "paused viewer")
 	var phases := {}
 	var service_pins := {}
+	var loaded_approaches := 0
 	for tick in game.replay_ticks:
 		var prior: Dictionary = game.current
 		key(KEY_N)
+		var worker: Dictionary = game.current.units[0]
+		if worker.cargo > 0 and worker.returning:
+			# The first full load crosses the anchor nameplate on the way home.
+			game._present_economy()
+			var label: Label3D = game.economy_actors.structures1.label
+			var ppu: float = root.get_visible_rect().size.y / game.camera.size
+			var label_rect: Rect2 = game.hud.world_label_rect(label, ppu)
+			var hull_center: Vector2 = game.camera.unproject_position(game.actors[1].root.position + Vector3.UP * 0.65)
+			check(not label_rect.has_point(hull_center), "anchor label clears the returning worker")
+			loaded_approaches += 1
 		for id in [1, 2, 3]:
 			game.selected.assign([id])
 			game.hud._process(0.0)
@@ -103,6 +114,7 @@ func run() -> void:
 			else:
 				check("Last delivery" not in game.hud.connection.text, "no credit before delivery")
 	check(phases.size() == 4, "observed moving, stationary, mining and the loaded return")
+	check(loaded_approaches > 0, "checked the loaded worker on its return")
 	check(service_pins.size() == 4, "checked visible Gather and Return, arrival, and fog")
 	game.selected.assign([1, 2])
 	game.hud._process(0.0)
