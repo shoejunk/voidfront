@@ -63,7 +63,7 @@ func run() -> void:
 			await mouse(MOUSE_BUTTON_LEFT, Vector3(anchor.x / 256.0, 0.5, anchor.z / 256.0))
 			check(not gathering_ids.is_empty() and game.current.units.filter(func(u): return u.id in gathering_ids).all(func(u): return u.order == 4), "Army attack preserves gathering orders for working miners")
 			for unit in live_army: commanded[unit.id] = true
-			await capture("counterattack")
+			await capture_action("counterattack", live_army.map(func(unit): return game.actors[unit.id].root))
 		for unit in striders():
 			if commanded.has(unit.id): continue
 			await select_unit(unit)

@@ -12,6 +12,23 @@ func record_structure_attack(unit: Dictionary, clip: String) -> void:
 	structure_attack_requests.append({"tick": game.current.tick, "unit": unit.id,
 		"target_structure": unit.target_structure, "clip": clip, "cooldown": unit.cooldown})
 
+func capture_action(name: String, subjects: Array) -> void:
+	if game.capture_path.is_empty(): return
+	check(not subjects.is_empty(), "Scene contains the subjects for " + name)
+	if subjects.is_empty(): return
+	var center := Vector2.ZERO
+	for actor: Node3D in subjects:
+		center += Vector2(actor.position.x, actor.position.z)
+	var minimap: Rect2 = game.hud.minimap_rect()
+	game._minimap_camera(minimap.position + center / subjects.size() / Vector2(game.map_size) * minimap.size)
+	await capture(name)
+	var view: Rect2 = game.get_viewport().get_visible_rect()
+	var insets: Vector2 = game.hud.camera_vertical_insets()
+	var play_area := Rect2(0, insets.x, view.size.x, view.size.y - insets.x - insets.y)
+	for actor: Node3D in subjects:
+		var screen: Vector2 = game.camera.unproject_position(actor.global_position + Vector3.UP * 0.5)
+		check(actor.is_visible_in_tree() and play_area.has_point(screen), "Visible " + name + " subject in play area")
+
 func tick() -> void:
 	if int(game.current.tick) > last_tick:
 		samples.append(game.current.duplicate(true))
@@ -62,7 +79,13 @@ func run() -> void:
 	# Deliberately stop production: one defender should lose to the growing AI.
 	check(await until(func(): return game.current.structures[0].hp < initial.structures[0].hp, game.finish_tick), "Player anchor takes authoritative damage")
 	check(game.current.winner == -1, "Anchor damage is visible before the match ends")
-	await capture("anchor-under-attack")
+	var defenders_anchor: Dictionary = game.current.structures[0]
+	var subjects := [game.economy_actors["structures" + str(defenders_anchor.id)].root]
+	for attacker in game.current.units:
+		if attacker.hp > 0 and attacker.player == 1 and attacker.target_structure == defenders_anchor.id and game._entity_visible(attacker):
+			subjects.append(game.actors[attacker.id].root)
+	check(subjects.size() > 1, "An enemy attacker is visible at the damaged anchor")
+	await capture_action("anchor-under-attack", subjects)
 	check(await until(func(): return game.current.winner != -1, game.finish_tick), "Unreinforced player reaches an anchor-based match outcome")
 	check(not structure_attack_requests.is_empty(), "Renderer requests structure-target beam and attack animation")
 	check(structure_attack_requests.any(func(event): return "attack" in str(event.clip).to_lower()), "Structure-target attacker uses its exported attack clip")
