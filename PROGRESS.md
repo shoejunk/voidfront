@@ -27,6 +27,15 @@ goals at 792 and 794, then stayed there. The audit checked all 2,042 unit
 samples for terrain and relative swept clearance. All 23 transport cases
 passed, including rejection of a Foundry/Scale128 mismatch before tick one.
 
+The reserve label now stays near an on-screen deposit and moves to a
+clear position when the replay HUD or a visible worker covers it. At
+tick 7,200 the old close-up put “SALVAGE 432” across two workers and
+6,344 square logical pixels of the HUD. In the final package, the number
+was readable throughout 120 consecutive ticks on each start. On player
+1 the label changed position seven times, and the crowded pad can still
+be difficult to identify. Both Windows viewers matched all 9,600 native
+hashes in their respective recordings.
+
 ## 2026-12-07 20:58 America/Los_Angeles — six workers sharing home salvage
 
 Started on clean `dev` at `d75e5bd`. In the retained Glass Reach opening,

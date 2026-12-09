@@ -511,9 +511,16 @@ func world_label_rect(label: Label3D, pixels_per_unit: float) -> Rect2:
 
 func world_label_fits(rect: Rect2) -> bool:
 	if not get_viewport_rect().encloses(rect): return false
-	if not is_visible_in_tree(): return true
-	return not (_status_panel_rect().intersects(rect) or minimap_rect().grow(6).intersects(rect)
-		or (command_card.visible and command_card.get_global_rect().intersects(rect)))
+	for panel in world_label_panels():
+		if panel.intersects(rect): return false
+	return true
+
+func world_label_panels() -> Array[Rect2]:
+	var panels: Array[Rect2] = []
+	if is_visible_in_tree():
+		panels.assign([_status_panel_rect(), minimap_rect().grow(6)])
+		if command_card.visible: panels.append(command_card.get_global_rect())
+	return panels
 
 func _place_health_bar(desired: Rect2, labels: Array[Rect2], view_height: float) -> Rect2:
 	var above := desired

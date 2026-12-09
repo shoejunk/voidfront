@@ -858,38 +858,74 @@ func _economy_entity_at(screen: Vector2) -> Dictionary:
 				result["category"] = "deposit" if category == "deposits" else "structure"
 	return result
 
-func _place_service_label(label: Label3D, unit_bounds: Array[Rect2], anchor: bool) -> void:
+func _place_anchor_label(label: Label3D, unit_bounds: Array[Rect2]) -> void:
 	var previous_position := label.position
-	var default_position := Vector3(0, 3.32 if anchor else 1.6, 0)
+	var default_position := Vector3(0, 3.32, 0)
 	label.position = default_position
 	if unit_bounds.is_empty(): return
 	var pixels_per_unit := get_viewport().get_visible_rect().size.y / camera.size
 	var normal: Rect2 = hud.world_label_rect(label, pixels_per_unit)
-	# A worker servicing the site needs its reserve text even when the HUD
-	# covers the default nameplate just beyond the worker's own silhouette.
 	var affected := normal if hud.world_label_fits(normal) else normal.grow(2.0 * pixels_per_unit)
-	# Keep a displaced anchor label steady between closely spaced deliveries.
-	if anchor and previous_position != default_position:
+	# Keep the anchor label steady between closely spaced deliveries.
+	if previous_position != default_position:
 		affected = affected.grow(pixels_per_unit)
 	if not unit_bounds.any(func(bounds: Rect2): return bounds.intersects(affected)): return
-	var side := 0.8 + normal.size.x * 0.5 / pixels_per_unit
-	var offsets: Array[Vector3] = []
-	if anchor:
-		side += 0.8 # Clear the wider command structure.
-		offsets = [Vector3(0, 0, 1.95), Vector3(-side, 0, 0), Vector3(side, 0, 0)]
-	else:
-		offsets = [Vector3(0, 3.1, 0), Vector3(0, 0, 1.85), Vector3(-side, 0, 0), Vector3(side, 0, 0)]
-	for offset: Vector3 in offsets:
+	var side := 1.6 + normal.size.x * 0.5 / pixels_per_unit
+	for offset: Vector3 in [Vector3(0, 0, 1.95), Vector3(-side, 0, 0), Vector3(side, 0, 0)]:
 		label.position = offset
 		var candidate: Rect2 = hud.world_label_rect(label, pixels_per_unit)
 		if hud.world_label_fits(candidate) and not unit_bounds.any(func(bounds: Rect2): return bounds.intersects(candidate)):
 			return
 	label.position = default_position
 
+func _place_deposit_label(label: Label3D, unit_bounds: Array[Rect2]) -> void:
+	const DEFAULT := Vector3(0, 1.6, 0)
+	var previous_position := label.position
+	label.position = DEFAULT
+	var view := get_viewport().get_visible_rect()
+	# Only annotate a resource while its own position is on screen.
+	label.visible = view.has_point(camera.unproject_position(label.get_parent_node_3d().global_position))
+	if not label.visible: return
+	var pixels_per_unit := view.size.y / camera.size
+	label.pixel_size = minf(0.012, 20.0 / (label.font_size * pixels_per_unit))
+	var normal: Rect2 = hud.world_label_rect(label, pixels_per_unit)
+	var blockers: Array[Rect2] = hud.world_label_panels()
+	# Clearance is bounded to the immediate neighborhood of the resource.
+	var gutter := 0.35 * pixels_per_unit
+	var reach := normal.grow(3.0 * pixels_per_unit + gutter)
+	for body in unit_bounds:
+		if reach.intersects(body): blockers.append(body)
+	var clear := func(rect: Rect2) -> bool:
+		if not view.encloses(rect): return false
+		for blocker in blockers:
+			if rect.intersects(blocker): return false
+		return true
+	# Leave a little space before moving a displaced label back over the site.
+	if clear.call(normal if previous_position == DEFAULT else normal.grow(0.2 * pixels_per_unit)): return
+	if previous_position != DEFAULT:
+		label.position = previous_position
+		if clear.call(hud.world_label_rect(label, pixels_per_unit)): return
+	var found := false
+	for radius: float in [1.0, 1.5, 2.0, 2.5, 3.0]:
+		for direction: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT,
+				Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+			var displacement := direction.normalized() * radius
+			var candidate := Rect2(normal.position + displacement * pixels_per_unit, normal.size)
+			if clear.call(candidate):
+				# Prefer some breathing room for a moving crew; retain the nearest tight fit as a fallback.
+				var roomy: bool = clear.call(candidate.grow(gutter))
+				if not found or roomy:
+					label.position = DEFAULT + camera.global_basis.x * displacement.x - camera.global_basis.y * displacement.y
+					found = true
+				if roomy: return
+	if found: return
+	# The view can put the site entirely behind a panel or a dense group.
+	label.position = DEFAULT
+	label.visible = clear.call(normal)
+
 func _present_economy() -> void:
 	# Tombstones stay in authoritative snapshots; selection must not retain them.
 	var visible_bounds: Array[Rect2] = []
-	var selected_worker_bounds: Array[Rect2] = []
 	for unit in current.units:
 		if unit.hp <= 0: selected.erase(unit.id)
 		elif actors[unit.id].root.visible:
@@ -902,8 +938,6 @@ func _present_economy() -> void:
 			var lower := camera.unproject_position(position_on_map + Vector3(radius, 0, radius))
 			var bounds := Rect2(upper, lower - upper)
 			visible_bounds.append(bounds)
-			if unit.kind == 1 and unit.player == local_player and unit.id in selected:
-				selected_worker_bounds.append(bounds)
 	for index in range(selected_structures.size() - 1, -1, -1):
 		if current.structures[selected_structures[index] - 1].hp <= 0:
 			selected_structures.remove_at(index)
@@ -980,7 +1014,7 @@ func _present_economy() -> void:
 			if inspected: inspected_entity = entity.merged({"category": entity_type})
 			if deposit:
 				entry.label.text = "%s  %d" % ["FLUX" if int(entity.get("kind", 0)) == 1 else "SALVAGE", entity.remaining]
-				_place_service_label(entry.label, selected_worker_bounds, false)
+				_place_deposit_label(entry.label, visible_bounds)
 				entry.body.scale.y = 0.15 if entity.remaining == 0 else 1.0
 			else:
 				var progress := int(entity.build_ticks)
@@ -993,7 +1027,7 @@ func _present_economy() -> void:
 					var producer := "COMMAND ANCHOR" if anchor else "FOUNDRY"
 					entry.label.text = "%s  %d QUEUED / %d%%" % [producer, entity.production_queue, int(float(entity.production_ticks) / current.train_ticks * 100)]
 					if entity.get("spawn_blocked", false): entry.label.text = producer + " / EXIT BLOCKED"
-				if anchor: _place_service_label(entry.label, visible_bounds, true)
+				if anchor: _place_anchor_label(entry.label, visible_bounds)
 
 func _apply_team(node: Node, color: Color) -> void:
 	if node is MeshInstance3D:

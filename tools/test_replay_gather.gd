@@ -68,10 +68,22 @@ func run() -> void:
 	var phases := {}
 	var service_pins := {}
 	var loaded_approaches := 0
+	var deposit_checks := 0
 	for tick in game.replay_ticks:
 		var prior: Dictionary = game.current
 		key(KEY_N)
 		var worker: Dictionary = game.current.units[0]
+		if worker.work_ticks > 0 and 1 not in game.selected:
+			game._present_economy()
+			var reserve: Label3D = game.economy_actors.deposits1.label
+			var ppu: float = root.get_visible_rect().size.y / game.camera.size
+			var rect: Rect2 = game.hud.world_label_rect(reserve, ppu)
+			var position_on_map: Vector3 = game.actors[1].root.position
+			var head: Vector2 = game.camera.unproject_position(position_on_map + Vector3(-0.25, 0.85, -0.25))
+			var foot: Vector2 = game.camera.unproject_position(position_on_map + Vector3(0.25, 0, 0.25))
+			check(reserve.is_visible_in_tree() and game.hud.world_label_fits(rect) and not rect.intersects(Rect2(head, foot - head)),
+				"reserve stays legible beside an unselected miner")
+			deposit_checks += 1
 		if worker.cargo > 0 and worker.returning:
 			# The first full load crosses the anchor nameplate on the way home.
 			game._present_economy()
@@ -115,6 +127,7 @@ func run() -> void:
 				check("Last delivery" not in game.hud.connection.text, "no credit before delivery")
 	check(phases.size() == 4, "observed moving, stationary, mining and the loaded return")
 	check(loaded_approaches > 0, "checked the loaded worker on its return")
+	check(deposit_checks > 0, "checked the active deposit with its worker unselected")
 	check(service_pins.size() == 4, "checked visible Gather and Return, arrival, and fog")
 	game.selected.assign([1, 2])
 	game.hud._process(0.0)
