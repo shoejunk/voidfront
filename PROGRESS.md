@@ -36,6 +36,28 @@ was readable throughout 120 consecutive ticks on each start. On player
 be difficult to identify. Both Windows viewers matched all 9,600 native
 hashes in their respective recordings.
 
+In 1,080 independently checked group crossings, the number unfinished at
+2,000 ticks fell from 358 to 16. All 571,781 hashes in 18 historical guard
+games matched. The 200- and 500-unit opposing streams still produced zero
+exact arrivals by tick 4,000. Serial 1080p frame p99 on the development
+host was 22.089 ms and 70.163 ms respectively against the 16.67 ms target.
+An isolated 80 ms RTT test measured scripted event-to-execution p95 of
+158.426 ms and 141.725 ms, with three inputs per player.
+
+The Windows build is `artifacts/crossing-windows-2026-12-08/Voidfront.exe`.
+All six default package files match it. Watch the encounter in
+`artifacts/pair-integration-2026-12-08/film-after/crossing.mp4`.
+The two-client contested match ended at 7,205. Both clients confirmed
+hash `7dadc23af13151cb` and returned to offline play. Scripted offline
+victory and defeat both restarted. The six-worker network control still
+settled the whole field and banked 1,850 per side.
+
+Next, three walkers jam at the wall beside the same passage by tick 389.
+Moving one three fixed units west releases all three. Moving it two
+does not. Both outcomes reproduced between live peers. See the roadmap
+for the retained commands and the clear tangent that the ordinary
+detour search missed.
+
 ## 2026-12-07 20:58 America/Los_Angeles — six workers sharing home salvage
 
 Started on clean `dev` at `d75e5bd`. In the retained Glass Reach opening,

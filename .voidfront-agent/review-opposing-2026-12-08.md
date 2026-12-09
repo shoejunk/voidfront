@@ -19,3 +19,13 @@ In the centered Windows films both walkers appear to merge at four seconds. At s
 The old close-up mineral label crosses the P0 replay HUD and crew at 7,200. In the new close and ordinary views its amount is legible outside the hulls, and it remains stable in steps 7,207 and 7,217. On P1 the close label is about 150 pixels above the largely obscured mineral pad, making the association weak. P0 workers at the top still fall under replay chrome. See mineral.jpg and the frozen package screenshots.
 
 Accept this bounded movement and label improvement. Dense crossing liveness, screen readability, human play, balance, reference-machine performance and shipping remain open.
+
+## Final Windows performance review
+
+The reviewer recalculated p95/p99 frame intervals across 300 focused
+1080p frames at each size. The 200-unit run measured 19.959/22.089 ms,
+with 267 frames above 16.67 ms. The 500-unit run measured 66.458/70.163 ms,
+with all 300 above target. Median draw calls were 1,730 and 4,170. Both
+screenshots showed the near-side formation obscuring its cyan waypoint text.
+The Ryzen 7 3700X and RTX 2070 SUPER are the development host. CPU frame
+cost and the performance bottleneck have yet to be isolated.

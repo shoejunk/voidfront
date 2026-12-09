@@ -1,109 +1,87 @@
 {
-  "run": "2026-12-07-six-workers",
-  "checkpoint_utc": "2026-12-08T05:26:46.961965+00:00",
+  "run": "2026-12-08-opposing-crossing",
+  "checkpoint_utc": "2026-12-09T05:24:32.851374+00:00",
   "branch": "dev",
-  "baseline_commit": "d75e5bdf466112b84df2041777b6dad92d02a3fc",
-  "package_source": "9152505",
+  "baseline_commit": "ad841f4f3389e28f4bb7ea0db82d1f8c391f2a93",
+  "package_source": "2086ef6",
   "protocol": 14,
-  "content_id": "46c1222e1b97406b",
-  "package": "C:\\dev\\voidfront\\artifacts\\six-workers-windows-2026-12-07\\Voidfront.exe",
+  "content_id": "803da6fd2629578b",
+  "package": "C:\\dev\\voidfront\\artifacts\\crossing-windows-2026-12-08\\Voidfront.exe",
   "distribution_sha256": {
-    "glass-reach-opening.vfr": "1b6f47721faddf89c4d6326581651d3219bf14954e88177c174f48843c0552d8",
+    "glass-reach-opening.vfr": "5698e6acfb1287cd8f39639e4ee319eb73cbb28d92c631259405c850fa943d95",
     "GODOT_CPP_LICENSE.md": "26a5b210d90760156ce886267ce9df235787dcc6cebfd7ecd95ef5b6fdcc95bf",
-    "PLAY.md": "653754563dc9261681e8d4556b58681861da06b534a6216a1fe32c987491aad2",
+    "PLAY.md": "d895091caf7471348bab1893da900dc8ddaf626271e1026685e69e5669cccd4f",
     "Voidfront.exe": "d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562",
-    "Voidfront.pck": "5d1670eb2de44abf34b1edd870e752991fec9516bb3fb6c1e2e2f5fc823f547e",
-    "voidfront_bridge.dll": "a7bbe6d9ff1b9e007292253b5da273f1e7755192af86697d56cb771bebdede6c"
+    "Voidfront.pck": "4f2f54cd43459ad2ba0c5e046fc9671250c52529459c19f9b6e9135375a9ae25",
+    "voidfront_bridge.dll": "fa1eed8de8b0a3fedce46448dcad9bae2e281f8f6b39bff15ad930e782bfc719"
   },
   "films": {
-    "C:\\dev\\voidfront\\artifacts\\six-client-2026-12-07\\six-worker-return.mp4": "2a9967715ca2c2d27864f8d7c3446477bc00ad1f34a26a4d77af7535f813eeb4"
+    "C:\\dev\\voidfront\\artifacts\\pair-integration-2026-12-08\\film-after\\crossing.mp4": "ed2a777d58a337e2f3b58a37a31fc9a230c01283c915e3b50584169ea84391a5",
+    "C:\\dev\\voidfront\\artifacts\\pair-client-2026-12-08\\reserve-in-motion.mp4": "8c286454a734dcb349cf3012918e47a86c8809e50d1839eb12e043dd8d48c69f"
   },
   "builds": [
-    "C:\\dev\\voidfront\\artifacts\\six-lockstep-2026-12-07\\headless-Debug.log",
-    "C:\\dev\\voidfront\\artifacts\\six-lockstep-2026-12-07\\headless-Release.log",
-    "C:\\dev\\voidfront\\artifacts\\six-lockstep-2026-12-07\\windows-Debug.log",
-    "C:\\dev\\voidfront\\artifacts\\six-lockstep-2026-12-07\\package.log"
+    "C:\\dev\\voidfront\\artifacts\\pair-integration-2026-12-08\\headless-Debug.log",
+    "C:\\dev\\voidfront\\artifacts\\pair-integration-2026-12-08\\headless-Release.log",
+    "C:\\dev\\voidfront\\artifacts\\pair-integration-2026-12-08\\windows-Debug-host.log",
+    "C:\\dev\\voidfront\\artifacts\\pair-integration-2026-12-08\\package.log"
   ],
   "cross_build_ticks": 2000,
   "release_repeats": 10,
-  "native_transport_cases": 22,
+  "native_transport_cases": 23,
   "packaged_transport_cases": 6,
   "terminal_rematch": true,
-  "live_five_worker": {
-    "exchange": {
-      "ticks": 6020,
-      "requested_ticks": 6020,
+  "opposing_pair": {
+    "live": {
+      "ticks": 1020,
+      "requested_ticks": 1020,
       "commands": [
-        5,
-        5
+        1,
+        1
       ],
       "processes": [
-        50988,
-        47020
+        36284,
+        53620
       ],
       "input_delay": 2,
       "ports": [
-        50373,
-        50374
+        64350,
+        64351
       ],
-      "hash": "15252373214933504811",
-      "source_sha256": "ee28c4b83ac9ea3a897f9007f3c5f0737a7fdef08f0bde09bd55631877e474b8",
+      "hash": "2564658803808361318",
+      "source_sha256": "ae68c0fab0b1ba0c71fdf1ffaf69cef9f297c696c1adaccaeb165d6e1a4633a6",
       "local_input_sha256": [
-        "b3be53b0e68f53058efc760b9774be3de5b1a100fc6c186890a57e8599ea6998",
-        "f0d682082fbdead42ac006e5f24940ec922997db7cbadb9f2fbec3c61ae5d0fa"
+        "6a84249551a9fea9244b3d96bd2ddb1f0648ca2810d374037fad55bbda2d492c",
+        "dafd3f29e747c4dce091dc3a781d7c033554b171cd732522c0c661fc8dcad2ce"
       ],
-      "applied_sha256": "ee28c4b83ac9ea3a897f9007f3c5f0737a7fdef08f0bde09bd55631877e474b8",
+      "applied_sha256": "ae68c0fab0b1ba0c71fdf1ffaf69cef9f297c696c1adaccaeb165d6e1a4633a6",
       "binary_sha256": {
-        "sim\\Debug\\voidfront_headless.exe": "7e514c2c0c0445e64cf2902751e8214c3dac0fca102c89cb45cd6d71249eab88",
-        "Debug\\voidfront_peer.exe": "4a00d83ae43893b3071ef308156e1b53411e955eae3d82f890d8ad78ddaddba4",
-        "sim\\Release\\voidfront_headless.exe": "24545e50b1a0878d45f425b48200bc56331673275516b77b3d92ee435b9ae21e",
-        "Release\\voidfront_peer.exe": "437b61b2566a93345ebd6f46ddccf92588e122cff7c48b3b7a5c4b8486ef0e58"
+        "sim\\Debug\\voidfront_headless.exe": "1daed2d4f932f04400a903c228a62e02fe4243d31b726a277147a06235785320",
+        "Debug\\voidfront_peer.exe": "e0b4f9af279424fcd8f870421d3150035247930c2fc98f550c0d9858b52103fd",
+        "sim\\Release\\voidfront_headless.exe": "a5f748870cad0412f6479e746c20917733052ffd96582425033c2d9a00601232",
+        "Release\\voidfront_peer.exe": "67f67dc22ac4b705859c06a5f522693402af1a135ff5d215d5ec5f3d9fc46586"
       }
     },
-    "verified_commands": 10,
-    "windows_by_side": [
-      [
-        5020,
-        6020
-      ],
-      [
-        5020,
-        6020
-      ]
-    ],
-    "deliveries_in_window": {
-      "1": 5,
-      "2": 5,
-      "3": 5,
-      "4": 5,
-      "5": 5,
-      "6": 5,
-      "7": 4,
-      "8": 4,
-      "9": 5,
-      "10": 5
+    "path_audit": {
+      "arrival_ticks": {
+        "1": 792,
+        "2": 794
+      },
+      "rows": 2042,
+      "oblique_steps": 1237,
+      "stationary_stop_samples": 494,
+      "verified_commands": 2,
+      "stop_hold_subjects": 0,
+      "full_swept_clearance": true
     },
-    "last_payments": {
-      "1": 6007,
-      "2": 5997,
-      "3": 5957,
-      "4": 6007,
-      "5": 5997,
-      "6": 5957,
-      "7": 5852,
-      "8": 5852,
-      "9": 5944,
-      "10": 5944
-    },
-    "banks": [
-      1070,
-      1070
-    ],
-    "window": [
-      5020,
-      6020
-    ]
+    "packaged_viewpoints": 2
   },
+  "group_openings": {
+    "total": 1080,
+    "old_incomplete": 358,
+    "final_incomplete": 16,
+    "common_finishes_later": 18
+  },
+  "historical_guard_hashes": 571781,
   "live_six_worker": {
     "exchange": {
       "ticks": 12020,
@@ -113,26 +91,26 @@
         7
       ],
       "processes": [
-        2524,
-        8648
+        47356,
+        59532
       ],
       "input_delay": 2,
       "ports": [
-        54169,
-        54170
+        57556,
+        57557
       ],
       "hash": "4526066167462636622",
-      "source_sha256": "5229626272bfc675293c1b3d2c158aee4368884244203e5aff65ba37150881ab",
+      "source_sha256": "2f6918fea89257f99b67132d4a6978c521adaa437ade6f69e404991859c89026",
       "local_input_sha256": [
-        "f6305b845d9bcd9242cd4fae1b61c88bc0d3fb188a12bc3c37fe262fd0713640",
-        "e0d497eb672ba2305a4567ba7a30dab4c70c32d70640e2eb974abd7b4e062503"
+        "c06d0596a06a460686fb8f2f1b20ae0bcc0cb36652b023e44d846df922773741",
+        "0451be91cabe5f5c735b3d924c7f01e99ccd1a62c3a70f3f05b3044c93078a35"
       ],
-      "applied_sha256": "5229626272bfc675293c1b3d2c158aee4368884244203e5aff65ba37150881ab",
+      "applied_sha256": "2f6918fea89257f99b67132d4a6978c521adaa437ade6f69e404991859c89026",
       "binary_sha256": {
-        "sim\\Debug\\voidfront_headless.exe": "7e514c2c0c0445e64cf2902751e8214c3dac0fca102c89cb45cd6d71249eab88",
-        "Debug\\voidfront_peer.exe": "4a00d83ae43893b3071ef308156e1b53411e955eae3d82f890d8ad78ddaddba4",
-        "sim\\Release\\voidfront_headless.exe": "24545e50b1a0878d45f425b48200bc56331673275516b77b3d92ee435b9ae21e",
-        "Release\\voidfront_peer.exe": "437b61b2566a93345ebd6f46ddccf92588e122cff7c48b3b7a5c4b8486ef0e58"
+        "sim\\Debug\\voidfront_headless.exe": "1daed2d4f932f04400a903c228a62e02fe4243d31b726a277147a06235785320",
+        "Debug\\voidfront_peer.exe": "e0b4f9af279424fcd8f870421d3150035247930c2fc98f550c0d9858b52103fd",
+        "sim\\Release\\voidfront_headless.exe": "a5f748870cad0412f6479e746c20917733052ffd96582425033c2d9a00601232",
+        "Release\\voidfront_peer.exe": "67f67dc22ac4b705859c06a5f522693402af1a135ff5d215d5ec5f3d9fc46586"
       }
     },
     "verified_commands": 14,
@@ -183,165 +161,170 @@
       12020
     ]
   },
-  "previous_six_peer": {
-    "ticks": 12020,
-    "requested_ticks": 12020,
-    "commands": [
-      7,
-      7
-    ],
-    "processes": [
-      58420,
-      4360
-    ],
-    "input_delay": 2,
-    "ports": [
-      50304,
-      50305
-    ],
-    "hash": "1636827961758466673",
-    "source_sha256": "2deb7291a51918265787042d2e3044a478055115b22cbedfaffcc79b19bb72dd",
-    "local_input_sha256": [
-      "68f72a6217a966b8679e8c7a51a970e4a0835b8252490545615362039990c58e",
-      "2543fc1f48e7d4e25e6d59d8c3b0899dcec46698415e645c5a59cfca6266eafb"
-    ],
-    "applied_sha256": "2deb7291a51918265787042d2e3044a478055115b22cbedfaffcc79b19bb72dd",
-    "binary_sha256": {
-      "sim\\Debug\\voidfront_headless.exe": "da27bf0b990bcad65908c00e9e2b7476808d4611340c8e9f81b1dbd77b9c8182",
-      "Debug\\voidfront_peer.exe": "e176c03f788a444b9c51f93eda4b56416bfba9bdec16e2b3ce8bbe3c62b5029f",
-      "sim\\Release\\voidfront_headless.exe": "978854e2e56f9b21663588f8c2a1318ec9a6f7dbc88fc04676bac2a4020d3998",
-      "Release\\voidfront_peer.exe": "238e85e6af496abaf3098cc79bb4c24d54860b24433ec583b79319654eac5874"
-    }
-  },
-  "balance_comparisons": "C:\\dev\\voidfront\\artifacts\\six-lockstep-2026-12-07\\opening-receipts.json",
-  "timings": {
-    "sweep": {
-      "cases": 520,
-      "cutoff_gains": 2,
-      "cutoff_ties": 518,
-      "cutoff_losses": 0,
-      "before_incomplete": 9,
-      "after_incomplete": 7,
-      "regressed": 0
-    },
-    "outer": {
-      "cases": 396,
-      "cutoff_gains": 0,
-      "cutoff_ties": 396,
-      "cutoff_losses": 0,
-      "before_incomplete": 4,
-      "after_incomplete": 4,
-      "regressed": 0
-    },
-    "neighbor": {
-      "cases": 180,
-      "cutoff_gains": 0,
-      "cutoff_ties": 180,
-      "cutoff_losses": 0,
-      "before_incomplete": 0,
-      "after_incomplete": 0,
-      "regressed": 0
-    }
-  },
-  "historic_guards": {
-    "games": 18,
-    "identical_ticks": 571781
-  },
   "offline": {
     "victory": {
-      "ticks": 4512,
       "first_outcome_tick": 4462,
       "winner": 0,
-      "final_hash": "ba808b494c653e4e",
       "timing_mode": "accelerated_eight_ticks_per_frame",
-      "playbacks": 11,
-      "rejected_corruptions": 13
+      "final_hash": "ba808b494c653e4e"
     },
     "defeat": {
-      "ticks": 3228,
-      "first_outcome_tick": 3227,
+      "first_outcome_tick": 3226,
       "winner": 1,
-      "final_hash": "0a0701cd2e681989",
-      "timing_mode": "real_time_20hz",
-      "playbacks": 11,
-      "rejected_corruptions": 11
+      "timing_mode": "accelerated_eight_ticks_per_frame",
+      "final_hash": "43c9f1d160d9a5cb"
     }
   },
   "contested": {
-    "ticks": 7164,
-    "first_outcome_tick": 7164,
+    "ticks": 7205,
     "winner": 0,
-    "final_hash": "ccfd861c066d7ee9",
-    "full_phases_audited": 82,
-    "playbacks": 22,
-    "prefixes": 153,
-    "offline_returns": 10,
+    "final_hash": "7dadc23af13151cb",
+    "client_processes": [
+      5212,
+      29704
+    ],
+    "udp_ports": [
+      52148,
+      52149
+    ]
+  },
+  "contested_audit_counts": {
+    "runs": 22,
+    "prefix_runs": 119,
+    "offline_return_runs": 10,
     "rejected_corruptions": 39
   },
-  "development_host_1080p": {
+  "isolated_rtt80": [
+    {
+      "player": 0,
+      "execution_p95_ms": 158.426,
+      "display_p95_ms": 169.304,
+      "feedback_p95_ms": 2.831
+    },
+    {
+      "player": 1,
+      "execution_p95_ms": 141.725,
+      "display_p95_ms": 152.775,
+      "feedback_p95_ms": 3.272
+    }
+  ],
+  "frame_samples": {
     "200": {
-      "frames": 300,
-      "focused": 300,
-      "p95_ms": 27.824,
-      "p99_ms": 33.176,
-      "over_16_67_ms": 300,
-      "peak_resident_bytes": 248696832,
-      "crossing_p95_ms": 2.2564,
-      "crossing_p99_ms": 2.5697,
-      "crossing_arrivals": 0
+      "interval_usec": {
+        "count": 300,
+        "mean": 17908.066666666666,
+        "p50": 17783,
+        "p95": 19959,
+        "p99": 22089,
+        "maximum": 22918,
+        "total": 5372420
+      },
+      "focused_frames": 300
     },
     "500": {
-      "frames": 300,
-      "focused": 300,
-      "p95_ms": 88.324,
-      "p99_ms": 98.682,
-      "over_16_67_ms": 300,
-      "peak_resident_bytes": 294567936,
-      "crossing_p95_ms": 3.2188,
-      "crossing_p99_ms": 3.6289,
-      "crossing_arrivals": 0
+      "interval_usec": {
+        "count": 300,
+        "mean": 59609.49333333333,
+        "p50": 60426,
+        "p95": 66458,
+        "p99": 70163,
+        "maximum": 72872,
+        "total": 17882848
+      },
+      "focused_frames": 300
     }
   },
-  "matched_package_frame_intervals_ms": {
-    "previous": {
-      "200": {
-        "p50": 25.185,
-        "p95": 27.286,
-        "p99": 28.169,
-        "focused_frames": 300
-      },
-      "500": {
-        "p50": 74.303,
-        "p95": 84.193,
-        "p99": 88.37,
-        "focused_frames": 147
+  "headless_dense": {
+    "200": {
+      "content": "0x803da6fd2629578b",
+      "exe_sha": "f29295c95a1c4cb567dec02d541944d9ed304af4450828513bdab93527172d8d",
+      "units": 200,
+      "ticks": 4000,
+      "arrived": 0,
+      "alive": 200,
+      "same_end_as_prototype": true,
+      "peak_resident": 6361088,
+      "step_p95": 2.7887,
+      "step_p99": 3.5937,
+      "trace_sha": "c7dfbeacbc7e885cbdd21dfa65e5a6e7d84fc14d257523e7a581f597e0359446"
+    },
+    "500": {
+      "content": "0x803da6fd2629578b",
+      "exe_sha": "f29295c95a1c4cb567dec02d541944d9ed304af4450828513bdab93527172d8d",
+      "units": 500,
+      "ticks": 4000,
+      "arrived": 0,
+      "alive": 500,
+      "same_end_as_prototype": true,
+      "peak_resident": 6569984,
+      "step_p95": 3.5782,
+      "step_p99": 4.1585,
+      "trace_sha": "f3b684e2ce706fd69ba0dbff8f8648a0a702b6f52ef0889a482d08f0c5799685"
+    }
+  },
+  "mineral_labels": "C:\\dev\\voidfront\\artifacts\\pair-client-2026-12-08\\official-summary.json",
+  "next_three_walkers": {
+    "plain": {
+      "ticks": 4000,
+      "requested_ticks": 4000,
+      "commands": [
+        1,
+        1
+      ],
+      "processes": [
+        47728,
+        56852
+      ],
+      "input_delay": 2,
+      "ports": [
+        55125,
+        55126
+      ],
+      "hash": "7060534904264096312",
+      "source_sha256": "69a6300d19827b4359a0514b803154fa52606a7df3d09778bd449c5138ed21bb",
+      "local_input_sha256": [
+        "f316f65810bbdb9b71fb1b69aed79a7979f3d293484a6b45886b000589b7a8a0",
+        "7858848926f1181a28b6bf64dd36fd3b5937679bb6a30ed891aedf86a5e9a415"
+      ],
+      "applied_sha256": "69a6300d19827b4359a0514b803154fa52606a7df3d09778bd449c5138ed21bb",
+      "binary_sha256": {
+        "sim\\Debug\\voidfront_headless.exe": "1daed2d4f932f04400a903c228a62e02fe4243d31b726a277147a06235785320",
+        "Debug\\voidfront_peer.exe": "e0b4f9af279424fcd8f870421d3150035247930c2fc98f550c0d9858b52103fd",
+        "sim\\Release\\voidfront_headless.exe": "a5f748870cad0412f6479e746c20917733052ffd96582425033c2d9a00601232",
+        "Release\\voidfront_peer.exe": "67f67dc22ac4b705859c06a5f522693402af1a135ff5d215d5ec5f3d9fc46586"
       }
     },
-    "current": {
-      "200": {
-        "p50": 25.387,
-        "p95": 29.334,
-        "p99": 30.837,
-        "focused_frames": 172
-      },
-      "500": {
-        "p50": 76.22,
-        "p95": 87.065,
-        "p99": 103.297,
-        "focused_frames": 89
+    "back-3": {
+      "ticks": 4000,
+      "requested_ticks": 4000,
+      "commands": [
+        3,
+        1
+      ],
+      "processes": [
+        59364,
+        58560
+      ],
+      "input_delay": 2,
+      "ports": [
+        55117,
+        55118
+      ],
+      "hash": "15432363380676326464",
+      "source_sha256": "5c971c15df5c8f1c85605041a1a3139dbb3d1d05e1f14762d45b0e27edda8d8b",
+      "local_input_sha256": [
+        "63989d7b82fa2e7c49ca3c058d3c27ec21bfa9b6ecb35e17c7f37497cd9bbe66",
+        "7858848926f1181a28b6bf64dd36fd3b5937679bb6a30ed891aedf86a5e9a415"
+      ],
+      "applied_sha256": "5c971c15df5c8f1c85605041a1a3139dbb3d1d05e1f14762d45b0e27edda8d8b",
+      "binary_sha256": {
+        "sim\\Debug\\voidfront_headless.exe": "1daed2d4f932f04400a903c228a62e02fe4243d31b726a277147a06235785320",
+        "Debug\\voidfront_peer.exe": "e0b4f9af279424fcd8f870421d3150035247930c2fc98f550c0d9858b52103fd",
+        "sim\\Release\\voidfront_headless.exe": "a5f748870cad0412f6479e746c20917733052ffd96582425033c2d9a00601232",
+        "Release\\voidfront_peer.exe": "67f67dc22ac4b705859c06a5f522693402af1a135ff5d215d5ec5f3d9fc46586"
       }
     }
   },
-  "independent_review": "C:\\dev\\voidfront\\.voidfront-agent\\review-six-workers-2026-12-07.md",
-  "independent_review_sha256": "d3e0e40a5d77ee632cd74213734c7c4d037246b2e275031c4e62b5d29ba63d25",
-  "next_run_replays": {
-    "2026-12-07-last-load-plain-p0.vfr": "75a31782f812fec803679e3cbadff9cde707c02b40864332f99087e2362d281d",
-    "2026-12-07-last-load-plain-p1.vfr": "c6b82f9fa85f39f5aea0b3bc4da0f4e390870556130f8053ea90e59e88632833",
-    "2026-12-07-last-load-return-p0.vfr": "551fad61867b62ea068e0fcea12f33eb5f3bb70f096af1b5d5d5331915884480",
-    "2026-12-07-last-load-return-p1.vfr": "3725696b18743089949580d810efc1dbc9f061331612c41b23c645b65e4a40f6",
-    "2026-12-07-opposing-pair-guest-late.vfr": "0bce3f179886ca302ff08aab2db326dd84908d70932fce848fa5a1516689a594",
-    "2026-12-07-opposing-pair-simultaneous.vfr": "3d0410df78962a8c06b9e81089a2fddda1e5dd42622646e99353e0ee24957b60"
-  },
-  "next": "Reproduce the two opposing Move orders and 26-tick cycle. Validate the isolated pair-detour experiment before any integration. The five-salvage last-load orbit is a separate economy regression.",
-  "open_gates": "Dense opposing streams, last-load returns, HUD occlusion, route cost, reference performance, human play, physical networks, production content and shipping review."
+  "evidence": "C:\\dev\\voidfront\\artifacts\\pair-integration-2026-12-08",
+  "review": ".voidfront-agent/review-opposing-2026-12-08.md"
 }

@@ -67,6 +67,40 @@ at the cutoff. The second crew had arrived by 995. See
 `artifacts/pair-integration-2026-12-08/trio-live-{plain,back-3}` and
 `.voidfront-agent/review-opposing-2026-12-08.md`.
 
+Both packaged viewpoints also played the complete 1,020-tick live pair
+archive. Each viewer matched both native readers through the final tick,
+with both walkers healthy and stopped at the requested coordinates.
+The six-worker UDP economy control confirmed 12,020 ticks. Each side
+banked 1,850 after the three paid recruits and every miner made eight
+or nine deliveries in the closing quarter. The six packaged transport
+cases passed. The terminal-loss fixture completed its second round and
+all eight archive playbacks. Scripted offline victory and defeat occurred
+at 4,462 and 3,226. Each restarted, ran another 80 ticks and passed eleven
+native replays. The two rendered contested clients confirmed player 0's
+win at 7,205 with hash `7dadc23af13151cb`.
+The audit passed 22 full native playbacks, 119 shorter prefixes, 10
+offline-return checks and 39 intentional corruptions. For the pair
+replay, the offline viewer hashes include the empty pending-command
+count. Extending each live state hash by that field reproduced all
+1,020 viewer hashes on both sides.
+
+The serial development-host 1080p captures each had 300 focused frames.
+At 200 units frame-interval p95/p99 were 19.959/22.089 ms and 267 frames
+exceeded 16.67 ms. At 500 units they were 66.458/70.163 ms and all 300
+exceeded it. Peak working sets were 258,244,608 and 295,743,488 bytes
+on the Ryzen 7 3700X and RTX 2070 SUPER. The dense walkers obscure the
+cyan waypoint text. Raw frames are in `artifacts/pair-frame{200,500}-2026-12-08.json`,
+with captures alongside and resampled percentiles in
+`artifacts/pair-integration-2026-12-08/profile-checks.json`.
+
+At 80 ms simulated RTT the packaged suite measured event-to-execution
+p95 of 141.777/208.506 ms for the host and guest while other jobs ran.
+An isolated repeat gave 158.426/141.725 ms. First display measured
+169.304/152.775 ms and immediate feedback 2.831/3.272 ms on that repeat.
+Each player supplied three scripted inputs. The 150 ms execution target
+remains open, alongside physical networking, human play, reference
+hardware and production content. See `artifacts/pair-integration-2026-12-08/isolated-rtt80`.
+
 ## 2026-12-07 — six-worker anchor traffic on Glass Reach
 
 The 480/2,399/4,051 recruit opening places worker 7 between loaded
