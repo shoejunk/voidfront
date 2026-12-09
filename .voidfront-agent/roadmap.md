@@ -1,5 +1,32 @@
 # Continuing roadmap
 
+## 2026-12-08 — three walkers at the wall beside the Scale128 passage
+
+On content `803da6fd2629578b`, replay
+`.voidfront-agent/replays/2026-12-08-three-walkers-plain.vfr`. At tick 2,
+player 1 sends walkers 3 and 4 across the passage toward (5248,15104).
+At tick 3, player 0 sends walker 2 toward (27776,15104). All three
+stop advancing by tick 389 and are still short at 4,000 with full health.
+Giving the host order one tick earlier lets all three arrive.
+
+At tick 600 the host is at (16190,15614). In the `back-2` and `back-3`
+recordings the host moves west by two or three fixed units and resumes
+the original Move at 601. Two leaves all three stuck. Three lets them
+reach the same goals at ticks 995, 961 and 982. At 603 the nominal
+corner for walker 3 is at (16332,15470) with the two-unit adjustment.
+It lies one unit inside walker 4's exclusion zone. With the three-unit
+adjustment, x=16331 is tangent, and walker 3 moves north at 604.
+
+Try a bounded tangent candidate on the neighboring body's edge. First
+verify the original commands can clear the wall using the existing full
+sweeps, fixed goals and immobile Stop/Hold states. The independent frozen
+geometry witness is in `artifacts/pair-sim-2026-12-08/reduced/verified/tangent.json`.
+Also check the six active walkers in the retained
+`2026-12-08-wall-cross-host-plus-{seven,eight}.vfr` replays, where a
+host delay of seven ticks fails and eight succeeds. Both 200- and 500-unit crossings
+still have zero exact arrivals at 4,000. The separate five-salvage
+return loop in the December 7 entry remains open.
+
 ## 2026-12-07 — two opposing walkers stall in the 128-square crossing
 
 Start with `2026-12-07-opposing-pair-{simultaneous,guest-late}.vfr`

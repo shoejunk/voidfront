@@ -1,5 +1,72 @@
 # Verification ledger
 
+## 2026-12-08 — opposing walkers, live map admission and mineral labels
+
+The original simultaneous Move/Move recording started its 26-tick orbit
+at 410. The focused crowd test failed on the previous rules at the
+exact-arrival assertion. Inspecting the detour legs showed that at 405
+both walkers discarded their blocked turns toward the same side. The
+existing isolated-pair wait now applies across ownership. The revised
+test checks both arrival positions, continuous clearance, unchanged
+targets, health and queue state, with five nearby departure offsets.
+The unchanged tick-zero fixture now arrives at 772 and 774.
+
+Run `python tools/verify_opposing_pair.py --out artifacts/my-pair` to
+repeat the live crossing. The original peer binaries rejected Scale128.
+Using the new map admission with the old simulation produced a successful
+1,020-tick exchange that failed the endpoint check. The final peers both
+got their local Move at 20 and first translated at 21. Units 1 and 2
+first touched their exact goals at 792 and 794 and stayed there. The
+peer archives match the submitted commands byte for byte. Both native
+readers, both live traces and the sampled path run agree. See
+`artifacts/pair-integration-2026-12-08/{original,pre-fix,final-first-arrival}`.
+The 23-case native suite includes a Foundry/Scale128 mismatch at tick
+zero. Peers remain loopback-only. The standalone and GDExtension builds
+each passed 12/12 in MSVC Debug and Release. Both readers and ten Release
+repeats agreed on 2,000 hashes. Godot 4.7.2 and the pinned dependency
+verified. Protocol 14, content `803da6fd2629578b`.
+
+An independent sweep used 1,080 group crossings with one to four walkers
+per side and varied timing and targets. By 2,000 ticks, 16 groups were
+unfinished, down from 358. No group lost an arrival. Eighteen previously
+completed groups took longer, by up to 16 ticks. All 571,781 hashes in
+18 historical games matched. Two later AttackMove tests changed from
+wins to mutual elimination after the earlier Move paths diverged.
+In 4,000-tick runs the 200- and 500-unit opposing streams retained their
+entire previous state traces and zero exact arrivals. Concurrent headless
+step p95/p99 on the development host were 2.789/3.594 ms and
+3.578/4.159 ms. The sweeps and dense traces are in
+`artifacts/pair-review-2026-12-08`.
+
+The named Windows package is `artifacts/crossing-windows-2026-12-08`.
+The old and current 12-second crossing films share a minimap-selected
+camera at (64,64). Each filmed 620-tick replay matched both native
+readers. In `artifacts/pair-integration-2026-12-08/crossing-comparison.jpg`
+the walkers approach together, turn, and separate on the final rules.
+At contact the bright, similarly shaped hulls are still hard to distinguish.
+The independently audited native ledger continues through both arrivals.
+
+The reserve label regression failed in the previous package and passed
+in the new one. Each start supplied 132 rendered views including 120
+consecutive motion ticks. The old player 0 reserve overlapped workers
+in 108 motion frames and the HUD in 108. In the new moving samples the
+label stayed visible and clear on both starts. Two panned static views
+hid the label when the site was covered or off-screen. Both final Windows
+replays matched both native readers for 9,600 ticks. Source artwork
+and clustered mine geometry still make the site hard to recognize,
+particularly when the player 1 label moves away from the pad.
+See `artifacts/pair-client-2026-12-08/{official-summary.json,review.md,reserve-in-motion.mp4}`.
+
+The next three-walker fixture has four 4,000-tick recordings and 48
+shorter prefixes checked by both configurations. In two additional
+4,000-tick live runs, the ordinary and corrected streams matched their
+respective native traces and exact input bytes. The host supplied one
+Move in the ordinary run and three in the corrected run. The guest
+supplied its same group Move in both. The first crew was still blocked
+at the cutoff. The second crew had arrived by 995. See
+`artifacts/pair-integration-2026-12-08/trio-live-{plain,back-3}` and
+`.voidfront-agent/review-opposing-2026-12-08.md`.
+
 ## 2026-12-07 — six-worker anchor traffic on Glass Reach
 
 The 480/2,399/4,051 recruit opening places worker 7 between loaded
