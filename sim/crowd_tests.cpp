@@ -96,6 +96,31 @@ void swap(std::ostream* trace) {
           sim.units()[1].x==640 && sim.units()[1].z==2432,"opposing swap permanently locked");
 }
 
+void opposing_walkers_at_passage() {
+    // Simultaneous Move orders used to make the walkers replace their detours
+    // toward the same side every 26 ticks. One tick's difference in departure
+    // was enough to let one ordering pass and leave the other oscillating.
+    constexpr int west_goal=5248,east_goal=27776,z=16512;
+    for (int delay:{-2,-1,0,1,2}) {
+        vf::Sim sim(42,1,vf::Map::Scale128);
+        while (sim.tick()<1000) {
+            if (sim.tick()==static_cast<uint32_t>(std::max(0,-delay))) order(sim,1,1,east_goal,z);
+            if (sim.tick()==static_cast<uint32_t>(std::max(0,delay))) order(sim,1,2,west_goal,z);
+            step(sim,"opposing_walkers_at_passage",nullptr);
+            for (const auto& u:sim.units()) {
+                check(u.hp==100 && u.target_id==0,"opposing Move acquired or damaged an enemy");
+                if (sim.tick()>static_cast<uint32_t>(std::abs(delay))) {
+                    check(u.goal_x==(u.player?west_goal:east_goal) && u.goal_z==z && u.queue.empty(),
+                          "opposing detour changed the assigned goal");
+                    if (u.order==vf::Order::Stop) check(u.x==u.goal_x && u.z==z,"opposing walker stopped short");
+                }
+            }
+        }
+        for (const auto& u:sim.units())
+            check(u.order==vf::Order::Stop && u.x==u.goal_x && u.z==z,"opposing walkers failed to clear the passage");
+    }
+}
+
 void crossing_detours_at_rank_slots() {
     // With two walkers these ordinary orders produced a 26-tick cycle.
     // With four, staggering the middle pair also disrupted a third walker.
@@ -551,6 +576,7 @@ int main(int argc,char** argv) {
     run("stationary_chain",[&] { stationary("stationary_chain",6,out); });
     run("parked_ridge_turn",parked_ridge_turn);
     run("opposing_swap",[&] { swap(out); });
+    run("opposing_walkers_at_passage",opposing_walkers_at_passage);
     run("crossing_detours_at_rank_slots",crossing_detours_at_rank_slots);
     run("independent_slot_approaches",independent_slot_approaches);
     run("moving_blocker",[&] { moving_blocker(out); });

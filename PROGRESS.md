@@ -1,5 +1,24 @@
 # Voidfront progress
 
+## 2026-12-08 21:00 America/Los_Angeles — opposing Move orders and deposit visibility
+
+Started on clean `dev` at `ad841f4`. Two opposing walkers oscillate for
+4,000 ticks on the 128-square crossing. A one-tick guest delay lets both
+arrive. Reproduce this with ordinary canonical orders, check the fix
+against nearby departure times, combat and larger crowds, and verify it
+through separate processes. The Windows replay also places a mineral label
+over workers and the inspection panel at close zoom. Inspect both zoom
+levels after correcting the label placement.
+
+At tick 405 both enemies used to replace their blocked detours toward the
+same side of the passage. The existing one-tick yielding rule now also
+applies to opposing walkers on plain Move orders. In the original replay
+they arrive at ticks 772 and 774. The prior build fails the new swept
+clearance and exact-arrival test. All 437 tested pairs with nearby goals
+and departure times now arrive, compared with 389 before. The independent
+reviewer found two later AttackMove commands whose changed approach
+positions turned a win into mutual elimination.
+
 ## 2026-12-07 20:58 America/Los_Angeles — six workers sharing home salvage
 
 Started on clean `dev` at `d75e5bd`. In the retained Glass Reach opening,

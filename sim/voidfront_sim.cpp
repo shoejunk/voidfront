@@ -292,8 +292,7 @@ bool wait_for_passing_units(const Unit& mover,uint32_t tick,size_t roster_size) 
 bool wait_for_pair_detour(const Unit& mover,const Unit& obstacle,const std::vector<nav::Point>& prior_detour,
                           const SpatialIndex& spatial,const std::vector<nav::Point>& tick_start,
                           std::vector<uint32_t>& nearby) {
-    if (mover.blocked_ticks!=detour_retry_ticks || mover.player!=obstacle.player ||
-        mover.order!=Order::Move || obstacle.order!=Order::Move ||
+    if (mover.blocked_ticks!=detour_retry_ticks || mover.order!=Order::Move || obstacle.order!=Order::Move ||
         mover.detour.empty() || obstacle.detour.empty()) return false;
 
     const auto new_leg=obstacle.detour.front();
