@@ -97,7 +97,8 @@ double milliseconds(Clock::duration duration) { return std::chrono::duration<dou
 void validate_session_options(const SessionOptions& o) {
     if(o.player>1 || o.port<1024 || o.port>65535 || o.remote_port<1024 || o.remote_port>65535 || o.port==o.remote_port)
         throw std::invalid_argument("player must be 0/1; distinct ports must be 1024..65535");
-    if((o.map!=0 && o.map!=2) || o.session==0 || o.ticks<1 || o.ticks>kMaxSessionTicks || o.count<1 || o.count>250 || o.timeout<200 || o.tick_ms<1 || o.tick_ms>50 || o.timeout>60000)
+    vf::map_width(static_cast<vf::Map>(o.map)); // Reject unknown maps before opening the socket.
+    if(o.session==0 || o.ticks<1 || o.ticks>kMaxSessionTicks || o.count<1 || o.count>250 || o.timeout<200 || o.tick_ms<1 || o.tick_ms>50 || o.timeout>60000)
         throw std::invalid_argument("session must be nonzero; ticks 1..100000, count 1..250, timeout-ms 200..60000");
     if((o.desync!=UINT32_MAX && (o.desync==0 || o.desync>o.ticks)) || (o.exit_tick!=UINT32_MAX && o.exit_tick>o.ticks))
         throw std::invalid_argument("fault injection tick outside match");

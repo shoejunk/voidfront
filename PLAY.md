@@ -86,7 +86,8 @@ whole map. Enemy combat AI starts after five seconds.
 
 This field exposes the existing scale scenario for offline play and diagnosis.
 Dense crowds still jam, and rendering budgets and complete RTS features remain
-unfinished. Large-map network sessions are not implemented.
+unfinished. The Windows lobby offers Glass Reach for network play. Developers
+can also run the 128-square crossing between two native UDP peers.
 
 ## Experimental two-window loopback skirmish
 

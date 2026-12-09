@@ -19,6 +19,14 @@ and departure times now arrive, compared with 389 before. The independent
 reviewer found two later AttackMove commands whose changed approach
 positions turned a win into mutual elimination.
 
+The native UDP peers can now exchange commands on Scale128. Each peer
+received only its owner's input. They agreed on 1,020 ticks both before
+and after the movement change. With a 20-tick startup the old walkers were
+still moving in circles at the cutoff. The new walkers first reached their
+goals at 792 and 794, then stayed there. The audit checked all 2,042 unit
+samples for terrain and relative swept clearance. All 23 transport cases
+passed, including rejection of a Foundry/Scale128 mismatch before tick one.
+
 ## 2026-12-07 20:58 America/Los_Angeles — six workers sharing home salvage
 
 Started on clean `dev` at `d75e5bd`. In the retained Glass Reach opening,

@@ -335,6 +335,8 @@ def run_case(case, build, out, ticks):
                     args += ["--content-id", "1"]
                 elif fault == "protocol":
                     args += ["--protocol-version", "999"]
+                elif fault == "map":
+                    args += ["--map", "1"]  # Scale128 guest against a Foundry host.
                 elif fault == "desync":
                     args += ["--desync-tick", "25"]
                 elif fault == "desync-final":
@@ -462,7 +464,8 @@ def run_case(case, build, out, ticks):
             if any(code == 0 for code in codes):
                 raise AssertionError(f"{name}: fault incorrectly succeeded: {codes}")
             diagnostic = " ".join((folder / f"peer{p}.log").read_text() for p in range(2)).lower()
-            expected = {"content": "incompat", "protocol": "incompat", "input-delay": "incompat", "desync": "desync", "desync-final": "desync",
+            expected = {"content": "incompat", "protocol": "incompat", "input-delay": "incompat",
+                        "map": "incompatible match setup", "desync": "desync", "desync-final": "desync",
                         "disconnect": "timeout"}[fault]
             if expected not in diagnostic:
                 raise AssertionError(f"{name}: missing {expected} diagnostic: {diagnostic}")
@@ -471,7 +474,7 @@ def run_case(case, build, out, ticks):
                 expected_tick = reports[p]["ticks"]
                 if len(executed) != expected_tick:
                     raise AssertionError(f"{name}: report and applied trace disagree: {reports[p]}")
-                if fault in ("content", "protocol", "input-delay") and expected_tick != 0:
+                if fault in ("content", "protocol", "input-delay", "map") and expected_tick != 0:
                     raise AssertionError(f"{name}: incompatible session advanced")
                 if fault == "desync" and not 25 <= expected_tick <= 25 + 16:
                     raise AssertionError(f"{name}: desync detection exceeded verification window: {reports[p]}")
@@ -594,6 +597,7 @@ def main():
         ("lost-checksum-ack", ("Debug", "Release"), 0, 0, 0, "lost-checksum-ack"),
         ("reject-content", ("Debug", "Release"), 0, 0, 0, "content"),
         ("reject-protocol", ("Debug", "Release"), 0, 0, 0, "protocol"),
+        ("reject-map", ("Debug", "Release"), 0, 0, 0, "map"),
         ("reject-input-delay", ("Debug", "Release"), 0, 0, 0, "input-delay"),
         ("detect-desync", ("Debug", "Release"), 0, 0, 0, "desync"),
         ("detect-terminal-desync", ("Debug", "Release"), 0, 0, 0, "desync-final"),

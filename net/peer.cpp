@@ -91,8 +91,6 @@ Options parse(int argc,char** argv) {
         if (aliases(o.input_replay,o.trace) || aliases(o.input_replay,o.record) || aliases(o.input_replay,o.report))
             throw std::invalid_argument("input replay and output paths must differ");
         auto replay = vf::replay::load_replay(o.input_replay);
-        if (replay.map != vf::Map::Foundry && replay.map != vf::Map::Economy)
-            throw std::invalid_argument("input replay map is unavailable in network sessions");
         o.seed = replay.seed;
         o.map = static_cast<uint32_t>(replay.map);
         o.count = replay.count;

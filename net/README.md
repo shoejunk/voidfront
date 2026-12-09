@@ -12,7 +12,12 @@ each can supply its own side of the match. Remote orders arrive over UDP.
 A side with zero recorded orders sends empty frames. Live session rules
 apply, including empty startup frames, at most 16 commands per player per
 turn, and an immediate finish at an economy victory. The supported maps are
-Foundry and Economy. Economy starts with three workers per player.
+Foundry, Scale128 and Economy. Economy starts with three workers per player.
+
+Run `python tools/verify_opposing_pair.py --out artifacts/pair-crossing`
+to exchange simultaneous Move orders in the 128-square central passage.
+The verifier checks both walkers against their exact destinations and audits
+terrain and unit clearance throughout the crossing.
 
 To rerun a network recording with the Debug and Release peers and compare
 every applied command and confirmed tick with both standalone readers, run
