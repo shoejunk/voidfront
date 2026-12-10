@@ -1,5 +1,38 @@
 # Verification ledger
 
+## 2026-12-09 — exact clearance beside the Scale128 wall
+
+The retained tick-2 guest group Move and tick-3 host Move left all
+three active walkers idle after tick 389. The added case in
+`voidfront_crowd_tests` failed at the final-slot assertion before the
+fix. With exact-clearance corners available after a failed padded
+search, all three reached their original positions at 807, 788 and
+777. The existing swept collision oracle checks unit speed, terrain,
+relative positions, and firing immobility. The added case also checks
+canonical slots, health, queue state, and the stationary walker.
+
+`python tools/verify_wall_crossing.py --out artifacts/my-wall-crossing`
+audits independent native UDP peers with a 20-tick startup lead. Use
+`--tick-lead 0 --ticks 4000` for the original departure ticks. Both
+peers matched all 4,000 original ticks at hash `7f0439a55d1816d6`.
+The same old-content inputs had no arrivals. The 1,200-tick shifted
+exchange settled at 827, 808 and 797 and matched hash
+`1a89d38fb9f1ee9f`. The tool checks both exact input reconstructions,
+both archive readers per peer, motion through the clearance envelopes,
+and remaining at each goal after first arrival. The expected-arrival
+check rejected the historical stall. Tests also rejected inconsistent
+binary fingerprints and a changed command tick. The 23 native
+transport cases pass. These are loopback sessions with scripted input.
+
+Both headless MSVC configurations passed 12/12 and ten Release repeats
+matched the cross-build 2,000-tick trace. Both native replay suites
+rejected malformed files and passed all seven output-alias cases after
+running the hardlink checks outside the filesystem sandbox. Protocol 14,
+content `bc46bc6c366470c0`. The independent sweep and replay details
+are in `.voidfront-agent/review-wall-crossing-2026-12-09.md` and
+`artifacts/wall-review-2026-12-09/movement`. The replay and native
+transport logs are in `artifacts/wall-network-2026-12-09/`.
+
 ## 2026-12-08 — opposing walkers, live map admission and mineral labels
 
 The original simultaneous Move/Move recording started its 26-tick orbit

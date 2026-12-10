@@ -1,5 +1,30 @@
 # Continuing roadmap
 
+## 2026-12-09 — three walkers still circle beside the Scale128 wall
+
+Start with `2026-12-09-wall-orbit-{plain,pulse}.vfr` under
+`.voidfront-agent/replays`, on content `bc46bc6c366470c0`. At tick 2
+the host orders walkers 1 and 2 to (27776,15104). At tick 3 the guest
+orders walker 4 to (5248,15360). The three positions repeat every 26
+ticks from 399 through 4,000. Each walker moves at least once every
+nine ticks, so the 20-tick stationary fallback never becomes eligible.
+
+In the pulse control, walker 1 is at (16414,15582) at tick 600. Move
+it one fixed unit west and reissue its assigned goal (27776,15232) at
+601. Units 1, 2 and 4 arrive at 974, 1,005 and 988, all at full health.
+Simultaneous departures also clear the passage. The 27 tested
+Hold/reissue controls arrive after taking an eight-point hit.
+
+Inspect how the padded detour is chosen when the near side is open and
+the onward leg crosses moving traffic. At 600 the frozen scene gives
+unit 4 a tangent through (16552,15454). In the actual run it chooses
+the north leg at 601. At 607 unit 1 crosses its planned horizontal leg,
+and a south retry at 614 restarts the cycle. Test a bounded way to
+choose a viable exit while traffic is still moving. Preserve original
+slots, immobile orders and full swept clearance. The independent
+ledger, exact position cycle and short controls are in
+`artifacts/wall-review-2026-12-09/movement/remaining-probe`.
+
 ## 2026-12-08 — three walkers at the wall beside the Scale128 passage
 
 On content `803da6fd2629578b`, replay
