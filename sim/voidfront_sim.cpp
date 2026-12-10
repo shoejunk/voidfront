@@ -747,9 +747,6 @@ void Sim::step() {
                 // keep selecting the same side and oscillate indefinitely.
                 if (wait_for_pair_detour(u,obstacle,attempted_detours[blocker-1],spatial,tick_start,local))
                     continue;
-                const auto box=occupied(obstacle,detour_padding);
-                const std::array<nav::Point,4> corners{{{box.min_x,box.min_z},{box.max_x,box.min_z},
-                    {box.max_x,box.max_z},{box.min_x,box.max_z}}};
                 const auto clear=[&](nav::Point a,nav::Point b) {
                     if (!navigation_.clear(a,b)) return false;
                     constexpr int pad=2*unit_radius+movement_speed;
@@ -767,20 +764,31 @@ void Sim::step() {
                 std::vector<nav::Point> best;
                 uint64_t best_cost=std::numeric_limits<uint64_t>::max();
                 int best_side=2;
-                for (size_t a=0;a<4;++a) for (size_t b=0;b<4;++b) {
-                    if (a!=b && (a+2)%4==b) continue;
-                    const auto first=corners[a],last=corners[b];
-                    // Finish on the far half of the obstacle, avoiding repeated
-                    // near-corner maneuvers that make no progress past a blocker.
-                    if (dx*(int64_t(last.x)-obstacle.x)+dz*(int64_t(last.z)-obstacle.z)<0 ||
-                        last==here || !navigation_.clear(last,destination) || !clear(here,first) || !clear(first,last)) continue;
-                    const auto cost=length(here,first)+length(first,last)+length(last,destination);
-                    const int side=dx*(int64_t(first.z)-here.z)-dz*(int64_t(first.x)-here.x)<=0?0:1;
-                    if (std::tie(cost,side)<std::tie(best_cost,best_side)) {
-                        best_cost=cost; best_side=side; best={first};
-                        if (!(last==first)) best.push_back(last);
+                const auto try_corners=[&](nav::Rect box,bool check_traffic_to_destination) {
+                    const std::array<nav::Point,4> corners{{{box.min_x,box.min_z},{box.max_x,box.min_z},
+                        {box.max_x,box.max_z},{box.min_x,box.max_z}}};
+                    for (size_t a=0;a<4;++a) for (size_t b=0;b<4;++b) {
+                        if (a!=b && (a+2)%4==b) continue;
+                        const auto first=corners[a],last=corners[b];
+                        // Finish on the far half of the obstacle, avoiding repeated
+                        // near-corner maneuvers that make no progress past a blocker.
+                        if (dx*(int64_t(last.x)-obstacle.x)+dz*(int64_t(last.z)-obstacle.z)<0 ||
+                            last==here || !navigation_.clear(last,destination) || !clear(here,first) || !clear(first,last)) continue;
+                        if (check_traffic_to_destination && !clear(last,destination)) continue;
+                        const auto cost=length(here,first)+length(first,last)+length(last,destination);
+                        const int side=dx*(int64_t(first.z)-here.z)-dz*(int64_t(first.x)-here.x)<=0?0:1;
+                        if (std::tie(cost,side)<std::tie(best_cost,best_side)) {
+                            best_cost=cost; best_side=side; best={first};
+                            if (!(last==first)) best.push_back(last);
+                        }
                     }
-                }
+                };
+                try_corners(occupied(obstacle,detour_padding),false);
+                // In a stalled crossing, padding can put every candidate in a
+                // neighboring footprint even when an exact corner has room.
+                if (best.empty() && u.order==Order::Move && obstacle.order==Order::Move &&
+                    u.player!=obstacle.player && u.move_wait>=yield_after && obstacle.move_wait>=yield_after)
+                    try_corners(exact,true);
                 if (best.empty()) {
                     auto queue=opposing_mining_queue(spatial,units_,u,obstacle);
                     if (!queue.empty()) {

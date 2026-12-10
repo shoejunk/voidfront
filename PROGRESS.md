@@ -1,5 +1,32 @@
 # Voidfront progress
 
+## 2026-12-09 20:57 America/Los_Angeles — three walkers beside the Scale128 wall
+
+Started on clean `dev` at `675d6e6`. The retained owner-split Move
+orders leave three walkers idle from tick 389 through 4,000 on the
+same Scale128 passage that the prior pair fix cleared. The one-tick
+departure control lets all three arrive. Reproduce the original jam,
+test exact clearance when the padded detour has no usable path, and
+check the result in the separate-process peer and Windows replay.
+
+The 16-unit margin around a blocking walker discarded routes through an
+open strip between occupied footprints. When both opposing Move orders
+have waited and the padded corners fail, the planner now tries the
+same corners at exact clearance. It checks the onward leg against
+terrain and current unit sweeps before installing the turn. Each
+executed step still uses the normal collision checks. Walker 3 starts
+moving again at 412, and units 2, 3 and 4 arrive at 807, 788 and 777.
+The stationary fourth walker stays put. The earlier departure control
+preserves every recorded state.
+
+The regression failed at zero arrivals before the change. The
+standalone MSVC Debug and Release suites each passed 12/12 afterward.
+The independent 529-case sweep found four more completed three-walker
+crossings and 13 more completed six-walker crossings, with no lost
+arrivals. Eight previously completed six-walker cases took up to 94
+ticks longer. All 571,781 historical guard hashes matched. Both dense
+crossings retained zero exact arrivals through tick 4,000.
+
 ## 2026-12-08 21:00 America/Los_Angeles — opposing Move orders and deposit visibility
 
 Started on clean `dev` at `ad841f4`. Two opposing walkers oscillate for

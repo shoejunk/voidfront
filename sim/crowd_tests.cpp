@@ -121,6 +121,31 @@ void opposing_walkers_at_passage() {
     }
 }
 
+void three_walkers_at_passage_wall() {
+    vf::Sim sim(42,2,vf::Map::Scale128);
+    const std::array<vf::nav::Point,4> goals{{{4224,15744},{27776,15104},{5248,15232},{5248,14976}}};
+    while (sim.tick()<1100) {
+        if (sim.tick()==2) check(sim.submit({2,1,1,vf::Order::Move,{3,4},5248,15104}),"guest group Move rejected");
+        if (sim.tick()==3) order(sim,1,2,27776,15104);
+        step(sim,"three_walkers_at_passage_wall",nullptr);
+        const auto& parked=sim.units()[0];
+        check(parked.order==vf::Order::Stop && vf::nav::Point{parked.x,parked.z}==goals[0],
+              "wall detour displaced a stopped walker");
+        if (sim.tick()<=3) continue;
+        for (size_t i=1;i<goals.size();++i) {
+            const auto& u=sim.units()[i];
+            check(vf::nav::Point{u.goal_x,u.goal_z}==goals[i] && u.queue.empty() && u.hp==100 &&
+                  (u.order!=vf::Order::Move || !u.target_id),
+                  "wall detour changed the order or combat state");
+        }
+    }
+    for (size_t i=1;i<goals.size();++i) {
+        const auto& u=sim.units()[i];
+        check(u.order==vf::Order::Stop && vf::nav::Point{u.x,u.z}==goals[i],
+              "three walkers failed to clear the passage wall");
+    }
+}
+
 void crossing_detours_at_rank_slots() {
     // With two walkers these ordinary orders produced a 26-tick cycle.
     // With four, staggering the middle pair also disrupted a third walker.
@@ -577,6 +602,7 @@ int main(int argc,char** argv) {
     run("parked_ridge_turn",parked_ridge_turn);
     run("opposing_swap",[&] { swap(out); });
     run("opposing_walkers_at_passage",opposing_walkers_at_passage);
+    run("three_walkers_at_passage_wall",three_walkers_at_passage_wall);
     run("crossing_detours_at_rank_slots",crossing_detours_at_rank_slots);
     run("independent_slot_approaches",independent_slot_approaches);
     run("moving_blocker",[&] { moving_blocker(out); });
