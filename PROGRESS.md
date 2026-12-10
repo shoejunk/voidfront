@@ -27,6 +27,27 @@ arrivals. Eight previously completed six-walker cases took up to 94
 ticks longer. All 571,781 historical guard hashes matched. Both dense
 crossings retained zero exact arrivals through tick 4,000.
 
+The owner-split UDP replay confirmed all 4,000 ticks at hash
+`7f0439a55d1816d6`. Both exported Windows viewpoints play those same
+canonical commands. The package is
+`artifacts/wall-crossing-windows-2026-12-09/Voidfront.exe`, and the
+matched Windows film is `artifacts/wall-client-2026-12-09/wall-comparison.mp4`.
+The fixed view shows the walkers separate by tick 500. Small team
+accents and similar chassis still make the cluster hard to read.
+
+Both scripted offline outcomes restarted. Two Windows clients
+confirmed the contested win at 7,205 and returned to offline play.
+The 23 native and six packaged transport cases passed, and the
+terminal-loss control completed its rematch. See TESTING.md and
+`.voidfront-agent/last-run.json` for verification receipts.
+
+Development-host 1080p frame p99 was 21.001 ms at 200 units and
+69.709 ms at 500 units. Both exceeded the 16.67 ms budget. In the
+next movement fixture, all three walkers remain active and repeat
+the same 26-tick pattern. A one-fixed-unit Move at tick 600 clears
+the passage in the retained control. The roadmap names the exact
+commands and a six-walker control that took 94 more ticks this run.
+
 ## 2026-12-08 21:00 America/Los_Angeles — opposing Move orders and deposit visibility
 
 Started on clean `dev` at `ad841f4`. Two opposing walkers oscillate for

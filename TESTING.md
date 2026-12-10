@@ -33,6 +33,56 @@ are in `.voidfront-agent/review-wall-crossing-2026-12-09.md` and
 `artifacts/wall-review-2026-12-09/movement`. The replay and native
 transport logs are in `artifacts/wall-network-2026-12-09/`.
 
+The 4,000-tick headless crossing samples measured simulation-step
+p95/p99 of 2.158/2.455 ms at 200 units and 3.020/3.326 ms at 500 units
+on the development host. Both scenarios ended with zero arrivals.
+These timings cover the headless runs and include incidental host load.
+
+The pinned Godot 4.7.2 bridge builds also passed 12/12 in Debug and
+Release. The Debug build required a host retry after a sandboxed MSVC
+PDB error. The export is `artifacts/wall-crossing-windows-2026-12-09/`.
+All six files match the default local package. Both exported Windows
+viewpoints played all 4,000 ticks of the live archive. Both readers
+agreed with each viewer. Adding the empty pending-command field to
+the live hash reproduces all viewer hashes.
+
+Scripted offline victory occurred at 4,462 and scripted AI victory
+at 3,226. Both restarted, advanced another 80 ticks, and matched
+eleven native playbacks each.
+
+Two Windows clients confirmed the scripted contested win at tick
+7,205 with hash `7dadc23af13151cb`. The audit passed 22 full native
+playbacks, 119 prefixes, 10 offline returns, and 39 deliberate
+corruption rejections. Evidence is in
+`artifacts/wall-2026-12-09/{contested,contested-audit}`.
+
+All six packaged transport cases passed. Under the synthetic 80 ms
+RTT, 20 ms jitter and 1% loss profile, scripted execution p95 was
+141.830 and 141.839 ms across the two peers. The sparse loopback inputs
+cover client integration. The separate terminal-loss fixture completed
+both rounds and eight replay checks, with the guest receiving EOF
+after 63 confirmed ticks at the final checksum boundary.
+
+The comparison film under `artifacts/wall-client-2026-12-09/` shows
+the three walkers stop together by the wall, then separate in the
+current build. At tick 500 the old walkers still occupy the corner.
+In both versions the bright hulls and small color patches make team
+identity difficult to read at contact. The film uses a fixed camera
+and covers the turn. The full viewer and native ledgers cover arrivals.
+
+Serial 1080p development-host profiles each retained 300 focused
+frames after 60 warmup frames. At 200 units, wall interval p95/p99
+were 19.477/21.001 ms and 290 frames exceeded 16.67 ms. At 500 units
+the figures were 67.510/69.709 ms and 300 frames exceeded budget.
+Peak working sets were 237,502,464 and 293,040,128 bytes. The near
+formation obscures waypoint text at both sizes. These captures are
+ordinary offline views on the Ryzen 7 3700X and RTX 2070 SUPER.
+Reference hardware, frame-cost attribution, physical networking
+and human controls still need evidence. See
+`artifacts/wall-client-2026-12-09/profile-review.json` for the independent
+recalculation and `artifacts/wall-2026-12-09/profile-checks.json` for the
+integrity audit.
+
 ## 2026-12-08 — opposing walkers, live map admission and mineral labels
 
 The original simultaneous Move/Move recording started its 26-tick orbit

@@ -25,6 +25,14 @@ slots, immobile orders and full swept clearance. The independent
 ledger, exact position cycle and short controls are in
 `artifacts/wall-review-2026-12-09/movement/remaining-probe`.
 
+Preserve the six-walker timing control in
+`artifacts/wall-2026-12-09/longer-crossing`. The guest orders (5248,14208)
+at 2 and the host orders (27776,14720) at 9. Both builds settle all six,
+at 851 and 945 respectively. At 436 the exact route takes guest walker
+5 toward (16383,15711). Host walker 2 chooses (16248,15720) a tick later.
+The approaches interfere and retry before clearing. Use this case to
+measure whether accounting for approaching traffic improves the turn.
+
 ## 2026-12-08 — three walkers at the wall beside the Scale128 passage
 
 On content `803da6fd2629578b`, replay
