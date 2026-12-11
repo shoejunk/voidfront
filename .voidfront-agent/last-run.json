@@ -1,206 +1,103 @@
 {
-  "run": "2026-12-09-wall-crossing",
-  "checkpoint_utc": "2026-12-10T05:26:53.612499+00:00",
+  "run": "2026-12-10-wall-orbit",
+  "checkpoint_utc": "2026-12-11T05:20:51.011287+00:00",
   "branch": "dev",
-  "baseline_commit": "675d6e61eb445e6ce6414cf0bba5a97527593ec9",
-  "package_source": "5ee5bef",
+  "baseline_commit": "0e0e24fe280675ba1212da3e61b52d2abe914008",
+  "package_source": "d235c6686f2df885b8ffd306289d1ac5a8094e36",
+  "last_verified_remote_dev": "98abc20bb7c5fda4f58dc21173a015b06d3a19c4",
+  "pending_publication": "Explicit authorization is pending for the previous verification-ledger commit on this branch.",
   "protocol": 14,
-  "content_id": "bc46bc6c366470c0",
-  "package": "C:\\dev\\voidfront\\artifacts\\wall-crossing-windows-2026-12-09\\Voidfront.exe",
+  "content_id": "83f9c6eeff016ee3",
+  "package": "C:\\dev\\voidfront\\artifacts\\orbit-windows-2026-12-10\\Voidfront.exe",
   "distribution_sha256": {
-    "glass-reach-opening.vfr": "0e3a727f8a5886a1629a12ec03361579dc43d2daf3409579b3037515918496d0",
-    "GODOT_CPP_LICENSE.md": "26a5b210d90760156ce886267ce9df235787dcc6cebfd7ecd95ef5b6fdcc95bf",
-    "PLAY.md": "d895091caf7471348bab1893da900dc8ddaf626271e1026685e69e5669cccd4f",
     "Voidfront.exe": "d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562",
-    "Voidfront.pck": "4f2f54cd43459ad2ba0c5e046fc9671250c52529459c19f9b6e9135375a9ae25",
-    "voidfront_bridge.dll": "5b0d8c283507534afed1526c99c2cf2d53880c68deeb3a872e57f6666f3e4b19"
+    "Voidfront.pck": "e43d564bc8b3bcf24cdda80dcddb3d2e4700a9acedec9126e85a69a2488a3e7c",
+    "voidfront_bridge.dll": "51b77c7f136020c451f90ccf9915ae7f7641b1c264064d314b4eeface706c684",
+    "PLAY.md": "d895091caf7471348bab1893da900dc8ddaf626271e1026685e69e5669cccd4f",
+    "GODOT_CPP_LICENSE.md": "26a5b210d90760156ce886267ce9df235787dcc6cebfd7ecd95ef5b6fdcc95bf",
+    "glass-reach-opening.vfr": "dd7fb816bc10c6a8c31e42a766a66086971340491467b4a343d3e6258ff889d1"
   },
   "builds": [
-    "C:\\dev\\voidfront\\artifacts\\wall-2026-12-09\\headless-Debug.log",
-    "C:\\dev\\voidfront\\artifacts\\wall-2026-12-09\\headless-Release.log",
-    "C:\\dev\\voidfront\\artifacts\\wall-2026-12-09\\windows-Debug-host.log",
-    "C:\\dev\\voidfront\\artifacts\\wall-2026-12-09\\package.log"
+    "C:\\dev\\voidfront\\artifacts\\orbit-2026-12-10\\headless-Debug.log",
+    "C:\\dev\\voidfront\\artifacts\\orbit-2026-12-10\\headless-Release.log",
+    "C:\\dev\\voidfront\\artifacts\\orbit-2026-12-10\\windows-Debug.log",
+    "C:\\dev\\voidfront\\artifacts\\orbit-2026-12-10\\package-host.log"
   ],
   "cross_build_ticks": 2000,
   "release_repeats": 10,
-  "wall_crossing": {
-    "original": {
-      "receipt": "C:\\dev\\voidfront\\artifacts\\wall-network-2026-12-09\\tracked-original\\audit.json",
-      "arrivals": {
-        "2": 807,
-        "3": 788,
-        "4": 777
-      },
-      "ticks": 4000,
-      "hash": "7f0439a55d1816d6"
+  "wall_orbit": {
+    "receipt": "C:\\dev\\voidfront\\artifacts\\orbit-2026-12-10\\orbit-udp\\audit.json",
+    "ticks": 4000,
+    "arrivals": {
+      "1": 790,
+      "4": 800,
+      "2": 811
     },
-    "plus20": {
-      "receipt": "C:\\dev\\voidfront\\artifacts\\wall-network-2026-12-09\\tracked-plus20\\audit.json",
-      "arrivals": {
-        "2": 827,
-        "3": 808,
-        "4": 797
-      },
-      "ticks": 1200,
-      "hash": "1a89d38fb9f1ee9f"
-    }
+    "hash": "e31c06cdc70bfc34",
+    "viewer_hash": "77b7f1ee9bfe8ab4",
+    "sweep_cases": 529,
+    "historical_guard_hashes": 571781,
+    "film": "C:\\dev\\voidfront\\artifacts\\orbit-2026-12-10\\orbit-comparison-labeled.mp4",
+    "film_sha256": "fb93fb964ed9e852f616752687b8999209ae11cb89a894d033e56f4377ad293e"
   },
-  "independent_sweep": {
-    "count2_later0": {
-      "tests": 350,
-      "full_before": 344,
-      "full_after": 348,
-      "more_arrivals": 4,
-      "fewer_arrivals": 0,
-      "slower_completed": 0,
-      "max_delay": 0,
-      "changed_survivors": 0,
-      "changed_traces": 4,
-      "unit_sweeps_candidate": 1645332,
-      "terrain_sweeps_candidate": 2193776
-    },
-    "count2_later1": {
-      "tests": 18,
-      "full_before": 12,
-      "full_after": 12,
-      "more_arrivals": 0,
-      "fewer_arrivals": 0,
-      "slower_completed": 0,
-      "max_delay": 0,
-      "changed_survivors": 0,
-      "changed_traces": 0,
-      "unit_sweeps_candidate": 94308,
-      "terrain_sweeps_candidate": 139412
-    },
-    "count2_later2": {
-      "tests": 18,
-      "full_before": 12,
-      "full_after": 12,
-      "more_arrivals": 0,
-      "fewer_arrivals": 0,
-      "slower_completed": 0,
-      "max_delay": 0,
-      "changed_survivors": 0,
-      "changed_traces": 0,
-      "unit_sweeps_candidate": 94308,
-      "terrain_sweeps_candidate": 139412
-    },
-    "count2_later3": {
-      "tests": 18,
-      "full_before": 0,
-      "full_after": 0,
-      "more_arrivals": 0,
-      "fewer_arrivals": 0,
-      "slower_completed": 0,
-      "max_delay": 0,
-      "changed_survivors": 0,
-      "changed_traces": 0,
-      "unit_sweeps_candidate": 102538,
-      "terrain_sweeps_candidate": 178266
-    },
-    "count3_later0": {
-      "tests": 125,
-      "full_before": 112,
-      "full_after": 125,
-      "more_arrivals": 13,
-      "fewer_arrivals": 0,
-      "slower_completed": 8,
-      "max_delay": 94,
-      "changed_survivors": 0,
-      "changed_traces": 28,
-      "unit_sweeps_candidate": 1521825,
-      "terrain_sweeps_candidate": 1217460
-    }
-  },
-  "historical_guard_hashes": 571781,
-  "dense_arrivals_at_4000": {
-    "200": 0,
-    "500": 0
-  },
-  "rendered_replay_ticks_per_viewer": 4000,
-  "film": "C:\\dev\\voidfront\\artifacts\\wall-client-2026-12-09\\wall-comparison.mp4",
-  "native_transport_cases": 23,
-  "packaged_transport_cases": 6,
-  "terminal_rematch": true,
-  "client_rtt80": [
-    {
-      "player": 0,
-      "execution_p95_ms": 141.83,
-      "display_p95_ms": 153.315,
-      "feedback_p95_ms": 3.398
-    },
-    {
-      "player": 1,
-      "execution_p95_ms": 141.839,
-      "display_p95_ms": 153.12,
-      "feedback_p95_ms": 3.311
-    }
-  ],
-  "offline": {
-    "victory": {
-      "first_outcome_tick": 4462,
-      "winner": 0,
-      "final_hash": "ba808b494c653e4e",
-      "timing_mode": "accelerated_eight_ticks_per_frame"
-    },
-    "defeat": {
-      "first_outcome_tick": 3226,
-      "winner": 1,
-      "final_hash": "216709b59fbc1c40",
-      "timing_mode": "accelerated_eight_ticks_per_frame"
-    }
+  "native_transport": 23,
+  "packaged_transport": 6,
+  "terminal_rematch": "C:\\dev\\voidfront\\artifacts\\orbit-2026-12-10\\terminal\\summary.json",
+  "offline_outcomes": {
+    "victory": 4462,
+    "defeat": 3226
   },
   "contested": {
-    "winner": 0,
-    "ticks": 7205,
-    "final_hash": "7dadc23af13151cb",
-    "client_processes": [
-      46364,
-      69256
-    ],
-    "udp_ports": [
-      54188,
-      54189
-    ],
-    "audit_counts": {
-      "runs": 22,
-      "prefix_runs": 119,
-      "offline_return_runs": 10,
-      "rejected_corruptions": 39
-    }
-  },
-  "frame_samples": {
-    "200": {
-      "wall_interval_usec": {
-        "count": 300,
-        "mean": 17887.306666666667,
-        "p50": 17636,
-        "p95": 19477,
-        "p99": 21001,
-        "maximum": 22847,
-        "total": 5366192
-      },
-      "focused_frames": 300,
-      "over_budget": 290
+    "receipt": "C:\\dev\\voidfront\\artifacts\\orbit-2026-12-10\\contested-audit\\summary.json",
+    "match": {
+      "ticks": 7206,
+      "first_outcome_tick": 7206,
+      "final_hash": "3a6272958fef832c",
+      "winner": 0
     },
-    "500": {
-      "wall_interval_usec": {
-        "count": 300,
-        "mean": 60341.596666666665,
-        "p50": 60932,
-        "p95": 67510,
-        "p99": 69709,
-        "maximum": 71746,
-        "total": 18102479
+    "full_replays": 22,
+    "replay_prefixes": 123,
+    "offline_returns": 10
+  },
+  "development_profiles": {
+    "audit": "C:\\dev\\voidfront\\artifacts\\orbit-2026-12-10\\profile-checks.json",
+    "cases": {
+      "200": {
+        "report": "C:\\dev\\voidfront\\artifacts\\orbit-frame200-2026-12-10.json",
+        "sha256": "fb51999cc2172609c184827867345bc68a333b35afbbe8234df7f060cbf9d446",
+        "wall_interval_usec": {
+          "count": 300,
+          "maximum": 22735,
+          "mean": 17769.87,
+          "p50": 17602,
+          "p95": 19135,
+          "p99": 19408,
+          "total": 5330961.0
+        }
       },
-      "focused_frames": 300,
-      "over_budget": 300
+      "500": {
+        "report": "C:\\dev\\voidfront\\artifacts\\orbit-frame500-2026-12-10.json",
+        "sha256": "f4d0dce6488b03b5aa754ab35614c468927053b779e583d0c34774c6640b764d",
+        "wall_interval_usec": {
+          "count": 300,
+          "maximum": 75922,
+          "mean": 59231.7433333333,
+          "p50": 59828,
+          "p95": 66707,
+          "p99": 70531,
+          "total": 17769523.0
+        }
+      }
     }
   },
-  "next_replays": [
-    ".voidfront-agent/replays/2026-12-09-wall-orbit-plain.vfr",
-    ".voidfront-agent/replays/2026-12-09-wall-orbit-pulse.vfr"
-  ],
-  "review": ".voidfront-agent/review-wall-crossing-2026-12-09.md",
-  "evidence": "C:\\dev\\voidfront\\artifacts\\wall-2026-12-09"
+  "next_crowd": {
+    "walkers": 26,
+    "plain_arrivals": 19,
+    "pulse_arrivals": 26,
+    "pulse_final_arrival": 1251,
+    "original": "C:\\dev\\voidfront\\.voidfront-agent\\replays\\2026-12-10-crowd-26-plain.vfr",
+    "control": "C:\\dev\\voidfront\\.voidfront-agent\\replays\\2026-12-10-crowd-26-pulse.vfr",
+    "audit": "C:\\dev\\voidfront\\artifacts\\orbit-2026-12-10\\next-reviewed.json",
+    "shifted_udp": "C:\\dev\\voidfront\\artifacts\\orbit-2026-12-10\\next-udp-arrivals.json"
+  }
 }

@@ -1,5 +1,44 @@
 # Voidfront progress
 
+## 2026-12-10 21:01 America/Los_Angeles — recurring motion at the Scale128 wall
+
+Started on clean local `dev` at `0e0e24f`, with the prior verification
+ledger pending publication at the recorded remote tip `98abc20`.
+The three walkers in the wall-orbit replay repeat their positions
+every 26 ticks. Reproduce the loop and the one-unit Move control.
+Compare candidate detours against nearby departures and the six-walker
+slowdown. Verify canonical commands, fixed destinations and swept
+clearance in native and packaged playbacks.
+
+The lead walker now waits one tick when an opponent has just chosen a
+replacement detour and the only nearby third body is an allied
+Move unit behind the lead's blocked leg. This lets the opponent take
+its first step before the lead picks a route. The original walkers
+reach their assigned slots at ticks 790, 811 and 800, with full health
+and no extra commands. The six-walker timing control finishes at 881
+instead of 945. In the 529-case review, both remaining looping groups
+complete. Every previous arrival is retained. Fifteen individual
+arrivals take up to 12 extra ticks, while no group settles later.
+
+The Windows replay shows the selected walker's distance to its goal
+and the net change over the previous two seconds. A new destination
+starts a new measurement. In the exported payload, the recovered
+walker closed by 5.00 units over the last two seconds at tick 501.
+A stalled walker in the new 26-unit fixture closed by 0.00 at tick 800.
+At the encounter, overlapping chassis still make team accents hard
+to distinguish. See TESTING.md for the native and Windows evidence.
+
+The pinned Windows package passed both scripted offline restarts.
+Two rendered clients confirmed the contested match at 7,206 and
+returned to offline play. The development package is
+`artifacts/orbit-windows-2026-12-10/Voidfront.exe`.
+
+Next is the 26-walker crossing in the roadmap. Seven walkers stay
+at the wall while the other nineteen arrive. A 12-coordinate
+side-step for walker 6 frees all seven and settles the group at
+1,251. The retained 11-coordinate control still leaves seven behind.
+Both 200- and 500-unit opposing streams retain zero exact arrivals.
+
 ## 2026-12-09 20:57 America/Los_Angeles — three walkers beside the Scale128 wall
 
 Started on clean `dev` at `675d6e6`. The retained owner-split Move

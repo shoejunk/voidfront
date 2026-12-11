@@ -1,5 +1,44 @@
 # Continuing roadmap
 
+## 2026-12-10 — seven walkers jam after nineteen cross
+
+Replay `2026-12-10-crowd-26-{plain,pulse}.vfr` in
+`.voidfront-agent/replays` on content `83f9c6eeff016ee3`.
+The stock Scale128 crossing is clear through 12 walkers per side at the
+4,000-tick cutoff. At 13 per side, ordinary group Move delivers 19 of 26.
+Units 3, 4, 6, 14, 15, 16 and 17 remain at the near wall with full health.
+Walker 6 last moves at 417 and is at (16318,15622) at tick 800.
+
+In the control, issue Move for 6 at tick 800 toward (16318,15634), then
+restore its original slot (27776,16000) at 801. The eastward step to
+(16349,15635) succeeds at 802. Walker 14 starts south at 807 and all
+26 settle by 1,251. An 11-coordinate displacement leaves walker 6 at
+(16318,15633) and only the same 19 arrive. The working displacement
+puts walker 6 on the south boundary of walker 17's clearance box
+at z=15634. Check the exact onward sweep against every nearby unit;
+the boundary alone does not establish a safe complete detour.
+
+The padded southwest corner of walker 17 enters walker 3's footprint.
+The exact southwest corner passes the swept geometry but falls short
+of the planner's far-half test. Its onward leg still meets walker 14.
+The independent frozen route via (16318,15634) and (16470,15722) clears
+all other units and the terrain. The multi-blocker search currently
+does not admit the stalled opposing Move. Compare a budgeted search
+after single-corner exhaustion and verify how it rejoins the route
+beyond walker 14. Both native navigation probes returned the same
+bounded route through (16318,15634), (16470,15722), (16726,15722) and
+(17342,15655), and the independent oracle cleared its full path.
+Test with original group orders, fixed slots,
+immutable Stop/Hold/firing units and full motion sweeps. Preserve the
+small crossings and expand timing and roster controls before measuring
+the 200- and 500-unit streams. Their exact arrivals remain zero.
+The audit is in `artifacts/orbit-2026-12-10/next-reviewed.json`, with
+the 64 pulse recordings in `artifacts/orbit-2026-12-10/next-threshold`.
+Keep the original tick-zero inputs as the primary repro. Delaying both
+starts changes the jam. With a three-tick lead the native control
+recovers 18 to 26 arrivals. With a 20-tick lead both variants
+finish with 18 arrivals.
+
 ## 2026-12-09 — three walkers still circle beside the Scale128 wall
 
 Start with `2026-12-09-wall-orbit-{plain,pulse}.vfr` under

@@ -1,5 +1,93 @@
 # Verification ledger
 
+## 2026-12-10 — staggered wall detours and replay movement progress
+
+The original ordinary Move recording repeats a 26-tick position cycle
+beside the Scale128 wall. The new crowd regression failed on the
+frozen prior rules at its exact-arrival assertion. The candidate first
+diverges at tick 407 and units 1, 2 and 4 settle at 790, 811 and 800.
+The parked walker stays still, every goal is preserved, and the
+independent oracle checks full terrain and relative unit sweeps.
+The independent 529-case comparison preserves all prior arrivals and
+571,781 historical guard hashes. Fifteen slots take up to 12 more ticks,
+with no later group completion. See
+`.voidfront-agent/review-wall-orbit-2026-12-10.md`.
+
+`python tools/verify_wall_crossing.py --case orbit --tick-lead 0
+--ticks 4000 --out artifacts/my-orbit` uses the original departure
+times and checks exact slots and full sweeps. This run used
+`--build build/headless`. Two independent Debug and Release UDP
+processes received only their own orders, reconstructed identical
+archives and agreed at all 4,000 ticks through state hash
+`e31c06cdc70bfc34`. Four archive reads matched the live trace.
+Protocol 14, content `83f9c6eeff016ee3`. The 23-case native transport
+suite used 120-tick ordinary cases, with synthetic impairment and
+expected error controls.
+
+The standalone and bridge build layouts each passed 12/12 CTest in
+MSVC Debug and Release. Both native readers rejected 19 malformed
+replays. All 2,000 cross-build hashes and ten Release repeats agreed.
+The Windows export uses the pinned 4.7.2 engine, templates and
+godot-cpp revision. Godot's sandboxed import hit a safe-save error and
+the scoped host build/export passed. The named package is
+`artifacts/orbit-windows-2026-12-10/Voidfront.exe`.
+
+Both rendered Windows viewpoints replayed and audited the same 4,000
+ticks, ending at the viewer hash `77b7f1ee9bfe8ab4`. The viewer hash
+includes the empty pending-command field. The 12-second comparison
+film is `artifacts/orbit-2026-12-10/orbit-comparison-labeled.mp4`.
+The three walkers visibly separate by about tick 451 in the new
+film. In the old film they are still clustered at 501.
+
+`tools/test_replay_step.gd` passed with the live scene and exported
+PCK. It checks display after 40 same-goal intervals, resets on a new
+goal, and clears the readout on Hold and restart. The gather and
+replay guard tests also pass. In the rendered payload at tick 501,
+the selected walker shows 35.0 units remaining and 5.00 units closed
+over two seconds. The readout clears at arrival on tick 790. In the
+26-unit control without a nudge, the selected walker displays 44.8
+remaining and +0.00 at tick 800. The credit and progress panels use
+recorded snapshots. These captures leave manual controls, physical
+networking, larger crowd readability and production art open.
+
+Scripted offline outcomes were at 4,462 for the player and 3,226
+for the AI. Both restarts advanced another 80 ticks with AI active.
+All six packaged transport cases pass. The terminal-loss fixture
+verified both rounds and eight archive reads, including the guest
+EOF after 63 confirmed ticks. Package fingerprints and the audits
+are in `artifacts/orbit-2026-12-10/`.
+
+The two rendered clients confirmed the contested win at tick 7,206,
+hash `3a6272958fef832c`, and both returned to offline play. The
+audit passed 22 full replays, 123 prefixes, 82 phases, ten offline
+return playbacks and 39 deliberate corruption rejections.
+
+The 200- and 500-unit crossing traces retain zero exact arrivals by
+4,000 and are identical to the earlier guard traces. In the 26-unit
+fixture, Debug and Release agree on every tick in the plain, 11-unit
+and 12-unit variants. The 12-unit pulse restores all 26 final slots
+by 1,251, while the other two inputs deliver 19. The independent
+motion oracle checked 104,026 unit positions in each variant along
+with canonical commands and full relative sweeps. The roadmap
+records the exact displacement and the frozen multi-blocker route.
+Four separate peer exchanges verified all 1,320 hashes per archive
+with a shared input lead. With a three-tick lead, the plain and pulse
+variants settle 18 and 26 walkers, and the last control arrival is
+at 1,297. At a 20-tick lead both variants settle 18. The two lead
+values exercise different command timings. The tick-zero inputs match
+across the native readers and require a lead for the peer's initial
+empty input-delay frames.
+
+The serial 1920×1080 ordinary profiles retained 300 focused frames
+after 60 warmup frames at each roster size. On the Ryzen 7 3700X and
+RTX 2070 SUPER, wall-interval p95/p99 were 19.135/19.408 ms for
+200 units and 66.707/70.531 ms for 500. There were 291 and 300
+frames over 16.67 ms, with peak working sets of 271,986,688 and
+277,188,608 bytes. The integrity audit is
+`artifacts/orbit-2026-12-10/profile-checks.json`. These development
+profiles leave CPU/GPU attribution, human controls and reference
+hardware performance open.
+
 ## 2026-12-09 — exact clearance beside the Scale128 wall
 
 The retained tick-2 guest group Move and tick-3 host Move left all
