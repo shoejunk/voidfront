@@ -360,6 +360,14 @@ func _show_replay_status() -> void:
 			var delivery: Dictionary = game.replay_view.last_deliveries[game.selected[0]]
 			connection.text += "\nLast delivery by this worker: %d %s at tick %d" % [
 				delivery.amount, "flux" if delivery.kind == 1 else "salvage", delivery.tick]
+	if game.selected.size() == 1:
+		var unit: Dictionary = game.current.units[game.selected[0] - 1]
+		if unit.order == game.Action.MOVE and unit.hp > 0:
+			var progress: Array[float] = game.replay_view.move_progress(unit, tick)
+			if not progress.is_empty():
+				connection.text += "\nGoal distance %.1f units" % (progress[0] / game.SCALE)
+			if progress.size() == 2:
+				connection.text += "    ·    2 s progress %+.2f" % (progress[1] / game.SCALE)
 	result.text = ""
 
 func _status_panel_rect(allow_compact := true) -> Rect2:

@@ -1,5 +1,7 @@
 extends RefCounted
 
+const MOVE_PROGRESS_TICKS := 40
+
 var trace: FileAccess
 var report_directory := ""
 var recording_digest := ""
@@ -7,6 +9,8 @@ var effects: Dictionary[Node3D, Tween] = {}
 var mining_workers: Dictionary[int, bool] = {}
 var last_deliveries: Dictionary[int, Dictionary] = {}
 var service_wait_starts: Dictionary[int, int] = {}
+var move_starts: Dictionary[int, int] = {}
+var move_positions: Array[PackedVector2Array] = []
 
 func open(game, path: String, report: String) -> String:
 	if not game.replay_from_setup:
@@ -50,10 +54,20 @@ func next_waiting_worker(tick: int, after_id := 0) -> int:
 		if id > after_id and (next == 0 or id < next): next = id
 	return next if next else first
 
+func move_progress(unit: Dictionary, tick: int) -> Array[float]:
+	if not move_starts.has(unit.id): return []
+	var goal := Vector2(unit.goal_x, unit.goal_z)
+	var distance := goal.distance_to(Vector2(unit.x, unit.z))
+	if tick - move_starts[unit.id] < MOVE_PROGRESS_TICKS: return [distance]
+	var first := move_positions[(tick - MOVE_PROGRESS_TICKS) % move_positions.size()][unit.id - 1]
+	return [distance, goal.distance_to(first) - distance]
+
 func reset() -> void:
 	mining_workers.clear()
 	last_deliveries.clear()
 	service_wait_starts.clear()
+	move_starts.clear()
+	move_positions.clear()
 	for beam in effects:
 		effects[beam].kill()
 		beam.queue_free()
@@ -84,9 +98,27 @@ func advance_tick(game) -> bool:
 		return false
 	game.previous = game.current
 	game.current = game.bridge.snapshot()
+	_record_move_positions(game)
 	if game.economy: _record_worker_activity(game)
 	if trace: trace.store_line("%d %s" % [game.current.tick, game.current.hash])
 	return true
+
+func _record_move_positions(game) -> void:
+	if move_positions.is_empty(): move_positions.resize(MOVE_PROGRESS_TICKS + 1)
+	var positions := PackedVector2Array()
+	positions.resize(game.current.units.size())
+	var tick: int = game.current.tick
+	for unit in game.current.units:
+		if unit.player != game.local_player: continue
+		if unit.hp <= 0 or unit.order != game.Action.MOVE:
+			move_starts.erase(unit.id)
+			continue
+		var index: int = unit.id - 1
+		var prior: Dictionary = game.previous.units[index] if index < game.previous.units.size() else {}
+		if not move_starts.has(unit.id) or unit.goal_x != prior.goal_x or unit.goal_z != prior.goal_z:
+			move_starts[unit.id] = tick
+		positions[index] = Vector2(unit.x, unit.z)
+	move_positions[tick % move_positions.size()] = positions
 
 func _record_worker_activity(game) -> void:
 	mining_workers.clear()

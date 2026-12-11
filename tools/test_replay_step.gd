@@ -32,6 +32,41 @@ func click_actor(game, id: int) -> void:
 		event.pressed = pressed
 		root.push_input(event, true)
 
+func check_move_progress(live: RefCounted) -> void:
+	live.reset_scale(42, 1, false)
+	var unit: Dictionary = live.snapshot().units[0]
+	check(live.issue(1, [unit.id], unit.x + 4096, unit.z), "record progress Move")
+	for tick in 94:
+		if tick == 47:
+			check(live.issue(1, [unit.id], unit.x + 4096, unit.z + 256), "record progress retarget")
+		if tick == 92: check(live.issue(3, [unit.id], 0, 0), "record progress Hold")
+		live.advance()
+	var recording := FileAccess.create_temp(FileAccess.READ_WRITE, "voidfront-progress", "vfr")
+	if not recording or not recording.store_buffer(live.replay_bytes()):
+		failures.append("record progress inspection")
+		return
+	recording.flush()
+	key(KEY_P)
+	var picker: FileDialog = current_scene.replay_picker
+	picker.hide()
+	picker.file_selected.emit(recording.get_path_absolute())
+	await scene_changed
+	var game = current_scene
+	key(KEY_SPACE)
+	key(KEY_F2)
+	for mark in [40, 41, 48, 87, 88, 93]:
+		for step in range(game.current.tick, mark): key(KEY_N)
+		check(game.current.tick == mark, "stepped progress sample to tick %d" % mark)
+		game.hud._process(0.0)
+		var line: String = game.hud.connection.text
+		check(("Goal distance" in line) == (mark != 93), "active Move distance at tick %d" % mark)
+		check(("2 s progress" in line) == (mark in [41, 88]), "same-goal history at tick %d" % mark)
+		if mark == 41:
+			check(line.ends_with("Goal distance 10.9 units    ·    2 s progress +5.00"), "straight-line progress")
+	key(KEY_R)
+	check(game.replay_view.move_starts.is_empty() and game.replay_view.move_positions.is_empty(),
+		"replay restart clears Move history")
+
 func check_combat_reactions(live: RefCounted, team_size: int, duration: int) -> void:
 	var duel := team_size == 1
 	live.reset_scale(42, team_size, not duel)
@@ -236,6 +271,9 @@ func run() -> void:
 	key(KEY_ESCAPE)
 	await scene_changed
 	check(current_scene.setup_open, "return to setup")
+	await check_move_progress(live)
+	key(KEY_ESCAPE)
+	await scene_changed
 	await check_combat_reactions(live, 6, 620)
 	key(KEY_ESCAPE)
 	await scene_changed
