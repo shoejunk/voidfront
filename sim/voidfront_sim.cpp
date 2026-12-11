@@ -290,7 +290,8 @@ bool wait_for_passing_units(const Unit& mover,uint32_t tick,size_t roster_size) 
 }
 
 bool wait_for_pair_detour(const Unit& mover,const Unit& obstacle,const std::vector<nav::Point>& prior_detour,
-                          const SpatialIndex& spatial,const std::vector<nav::Point>& tick_start,
+                          const SpatialIndex& spatial,const std::vector<Unit>& units,
+                          const std::vector<nav::Point>& tick_start,
                           std::vector<uint32_t>& nearby) {
     if (mover.blocked_ticks!=detour_retry_ticks || mover.order!=Order::Move || obstacle.order!=Order::Move ||
         mover.detour.empty() || obstacle.detour.empty()) return false;
@@ -313,11 +314,21 @@ bool wait_for_pair_detour(const Unit& mover,const Unit& obstacle,const std::vect
     const nav::Rect region{std::min(mover.x,obstacle.x)-reach,std::min(mover.z,obstacle.z)-reach,
                            std::max(mover.x,obstacle.x)+reach,std::max(mover.z,obstacle.z)+reach};
     spatial.query(region,nearby);
-    return std::none_of(nearby.begin(),nearby.end(),[&](uint32_t id) {
+    const auto origin=tick_start[mover.id-1];
+    const int64_t dx=int64_t(mover.next_x)-origin.x,dz=int64_t(mover.next_z)-origin.z;
+    bool has_follower=false;
+    for (const auto id:nearby) {
         const auto p=tick_start[id-1];
-        return id!=mover.id && id!=obstacle.id &&
-            p.x>=region.min_x && p.x<=region.max_x && p.z>=region.min_z && p.z<=region.max_z;
-    });
+        if (id==mover.id || id==obstacle.id || p.x<region.min_x || p.x>region.max_x ||
+            p.z<region.min_z || p.z>region.max_z) continue;
+        const auto& follower=units[id-1];
+        // One allied mover behind the blocked leg can queue while the enemy
+        // takes its new turn. Other nearby traffic keeps the ordinary retry.
+        if (has_follower || mover.player==obstacle.player || follower.player!=mover.player ||
+            follower.order!=Order::Move || dx*(p.x-origin.x)+dz*(p.z-origin.z)>=0) return false;
+        has_follower=true;
+    }
+    return true;
 }
 
 void install_detour(Unit& mover,std::vector<nav::Point> route) {
@@ -745,7 +756,7 @@ void Sim::step() {
             } else if (u.detour.empty() || u.blocked_ticks>=detour_retry_ticks) {
                 // In an isolated crossing, simultaneous detour replacements can
                 // keep selecting the same side and oscillate indefinitely.
-                if (wait_for_pair_detour(u,obstacle,attempted_detours[blocker-1],spatial,tick_start,local))
+                if (wait_for_pair_detour(u,obstacle,attempted_detours[blocker-1],spatial,units_,tick_start,local))
                     continue;
                 const auto clear=[&](nav::Point a,nav::Point b) {
                     if (!navigation_.clear(a,b)) return false;

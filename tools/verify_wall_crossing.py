@@ -12,10 +12,20 @@ from verify_peer_replay import run, split_recording
 from verify_scale import audit_ledger, read_commands
 
 
-FIXTURE = ROOT / '.voidfront-agent/replays/2026-12-08-three-walkers-plain.vfr'
-COMMANDS = [dict(tick=2, sequence=1, player=1, order=1, x=5248, z=15104, units=[3, 4]),
-            dict(tick=3, sequence=1, player=0, order=1, x=27776, z=15104, units=[2])]
-DESTINATIONS = {2: (27776, 15104), 3: (5248, 15232), 4: (5248, 14976)}
+CASES = {
+    'wall': {
+        'fixture': '2026-12-08-three-walkers-plain.vfr',
+        'commands': [dict(tick=2, sequence=1, player=1, order=1, x=5248, z=15104, units=[3, 4]),
+                     dict(tick=3, sequence=1, player=0, order=1, x=27776, z=15104, units=[2])],
+        'destinations': {2: (27776, 15104), 3: (5248, 15232), 4: (5248, 14976)},
+    },
+    'orbit': {
+        'fixture': '2026-12-09-wall-orbit-plain.vfr',
+        'commands': [dict(tick=2, sequence=1, player=0, order=1, x=27776, z=15104, units=[1, 2]),
+                     dict(tick=3, sequence=1, player=1, order=1, x=5248, z=15360, units=[4])],
+        'destinations': {1: (27776, 15232), 2: (27776, 14976), 4: (5248, 15360)},
+    },
+}
 
 
 def reader_run(build, config, log, *args):
@@ -27,8 +37,8 @@ def reader_run(build, config, log, *args):
     require(result.returncode == 0, f'{config} reader failed. See {log}')
 
 
-def prepare(build, out, ticks, tick_lead):
-    original = FIXTURE.read_bytes()
+def prepare(build, out, ticks, tick_lead, case):
+    original = (ROOT / '.voidfront-agent/replays' / case['fixture']).read_bytes()
     header, _ = split_recording(original)
     require(header[:4] == b'VFR\3', 'wall jam requires Scale128 setup')
     protocol, seed, count, cutoff, _, content, map_id = struct.unpack_from('<5IQI', header, 4)
@@ -36,7 +46,7 @@ def prepare(build, out, ticks, tick_lead):
     fixture = dict(protocol=protocol, seed=seed, units_per_team=count, ticks=cutoff,
                    content_id=content, map=map_id)
     commands = read_commands(original, fixture)
-    require(commands == COMMANDS, 'retained Move orders changed')
+    require(commands == case['commands'], 'retained Move orders changed')
 
     # Use the target build's content identity and retain the fixture's setup.
     setup = out / 'setup-identity.vfr'
@@ -54,7 +64,11 @@ def prepare(build, out, ticks, tick_lead):
     return recording
 
 
-def audit(build, out, source, exchange, tick_lead, expect_arrivals):
+def audit(build, out, source, exchange, tick_lead, expect_arrivals, case_name):
+    case = CASES[case_name]
+    destinations = case['destinations']
+    first_motion = {uid: command['tick'] + tick_lead + 1
+                    for command in case['commands'] for uid in command['units']}
     raw = source.read_bytes()
     header, blocks = split_recording(raw)
     tick_limit, = struct.unpack_from('<I', header, 16)
@@ -66,7 +80,7 @@ def audit(build, out, source, exchange, tick_lead, expect_arrivals):
         build / 'sim' / config / 'voidfront_headless.exe', build / config / 'voidfront_peer.exe')]
     require(exchange_summary['binary_sha256'] == {str(path.relative_to(build)): digest(path) for path in binaries},
             'exchange used different reader or peer binaries')
-    receipt = dict(exchange=exchange_summary, tick_lead=tick_lead, archive_reads=[],
+    receipt = dict(exchange=exchange_summary, case=case_name, tick_lead=tick_lead, archive_reads=[],
                    scope='Paced loopback UDP through two native processes')
     for side, local in enumerate(('host-input.vfr', 'guest-input.vfr')):
         local_header, local_blocks = split_recording((exchange / local).read_bytes())
@@ -93,19 +107,19 @@ def audit(build, out, source, exchange, tick_lead, expect_arrivals):
                 for row in csv.reader(stream):
                     tick, uid, x, z, hp, order, goal_x, goal_z = map(int, row)
                     require(hp == 100, f'{stem.name}: walker {uid} lost health at {tick}')
-                    if uid not in DESTINATIONS or tick <= tick_lead + 2:
+                    if tick < first_motion.get(uid, tick + 1):
                         continue
-                    if (x, z) == (goal_x, goal_z) == DESTINATIONS[uid]:
+                    require((goal_x, goal_z) == destinations[uid],
+                            f'{stem.name}: walker {uid} changed assigned slot at {tick}')
+                    if (x, z) == destinations[uid]:
                         arrivals.setdefault(uid, tick)
                         require(order == 0, f'{stem.name}: walker {uid} did not Stop on arrival')
                     else:
                         require(uid not in arrivals, f'{stem.name}: walker {uid} left its assigned goal')
             require(len(arrivals) == expect_arrivals,
                     f'{stem.name}: expected {expect_arrivals} of three arrivals, observed {arrivals}')
-            units = metrics['units']
-            require(units[0]['first_motion_tick'] == -1 and
-                    [unit['first_motion_tick'] for unit in units[1:]] ==
-                    [4 + tick_lead, 3 + tick_lead, 3 + tick_lead], f'{stem.name}: unexpected motion start')
+            require(all(unit['first_motion_tick'] == first_motion.get(unit['id'], -1)
+                        for unit in metrics['units']), f'{stem.name}: unexpected motion start')
             receipt['archive_reads'].append(dict(peer=side, build=config, arrivals=arrivals,
                                                 content_id=f'{int(metrics["content_id"]):016x}',
                                                 trace_sha256=digest(trace), samples_sha256=digest(samples),
@@ -120,6 +134,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--build', type=Path, default=ROOT / 'build/windows')
     parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--case', choices=CASES, default='wall',
+                        help='stationary wall jam or three-walker orbit')
     parser.add_argument('--ticks', type=int, default=1200)
     parser.add_argument('--tick-lead', type=int, choices=(0, 20), default=20,
                         help='preserve original ticks or allow empty startup turns')
@@ -132,13 +148,13 @@ def main():
     build = args.build.resolve()
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
-    source = prepare(build, out, args.ticks, args.tick_lead)
+    source = prepare(build, out, args.ticks, args.tick_lead, CASES[args.case])
     if args.existing_exchange:
         exchange = args.existing_exchange.resolve()
     else:
         exchange = out / 'exchange'
         run(source, build, exchange, delay=2)
-    audit(build, out, source, exchange, args.tick_lead, args.expect_arrivals)
+    audit(build, out, source, exchange, args.tick_lead, args.expect_arrivals, args.case)
 
 
 if __name__ == '__main__':
