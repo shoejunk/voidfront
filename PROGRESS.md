@@ -36,6 +36,21 @@ The replay comparison film is
 Both exported viewpoints matched native replay through tick 4,000.
 The scripted offline victory and defeat both passed restart checks.
 
+Two packaged clients confirmed the win at 7,205 and returned to
+offline play. The match audit passed 22 full playbacks and 119
+prefixes. Both Windows builds passed 12/12. Development p99 wall
+intervals at 1080p were 21.042 ms and 73.980 ms for 200 and 500
+units. At 80 ms RTT one peer measured 175.311 ms p95 execution.
+Two serial repeats were near 142 ms. Each peer had only three inputs.
+
+Next open `.voidfront-agent/replays/2026-12-11-late-40-plain.vfr`.
+Three allies stop at the wall with 37 already through. Reissuing
+walker 23's unchanged destination at 800 clears the group by 1,198.
+Check for a stale terrain turn, then compare the one-tick offset
+at 36 and the search budget at 50. Keep the selection overlap and
+9.9-second wait in the independent visual review open. Publication
+still needs explicit approval for the earlier verification ledger.
+
 ## 2026-12-10 21:01 America/Los_Angeles — recurring motion at the Scale128 wall
 
 Started on clean local `dev` at `0e0e24f`, with the prior verification

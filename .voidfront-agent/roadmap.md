@@ -1,5 +1,34 @@
 # Continuing roadmap
 
+## 2026-12-11 — a stale wall turn and the 50-walker search limit
+
+Use the original 4,000-tick files under `.voidfront-agent/replays`
+with protocol 14 and content `e71274d3b7879230`. The 26-unit case is
+fixed. Simultaneous starts settle through 24 walkers per side. Start
+with `2026-12-11-late-40-{plain,reissue}.vfr`. Player 1 starts two ticks
+after player 0. Three allies stay at the wall while 37 arrive. Walker
+23 sits at (16707,15483) and aims for (16704,15424) toward walker 22.
+Repeat only its unchanged Move to (4992,16512) at 800 and it steps to
+(16676,15486) at 801. Walker 22 moves at 805 and all 40 finish at 1,198.
+Check which route and wait fields the reissue clears. Test refreshing
+an obsolete terrain turn when a direct route to the same goal becomes
+clear. Preserve queue, Stop, Hold, firing, slot and full sweep guarantees.
+Use `2026-12-11-one-late-36.vfr` as a harder offset control. Only two
+arrive after a one-tick delay there.
+
+Next compare `2026-12-11-crowd-50-{plain,short,pulse}.vfr`. Reissuing
+the goal alone fails. At 800 send 11 to (16320,16576) and restore
+(27520,16768) at 802. Two steps deliver 26 instead of 16. One step
+delivers 16. The radius-640 search sees 17 rectangles. With the same
+512 lookahead and 64 margin, 16 fit and both native probes find a
+fully clear frozen path via (16320,16576), (16458,16670), (16714,16670)
+and (16832,16462). Verify live execution and compare the 176-case
+roster and departure sweep before changing the window. The largest
+individual delay this run was 67 ticks. Check CPU cost without competing
+builds. The 200/500 cases still have zero exact arrivals.
+See `review-crowd-2026-12-11.md` and the audit directory under
+`artifacts/crowd-2026-12-11`.
+
 ## 2026-12-10 — seven walkers jam after nineteen cross
 
 Replay `2026-12-10-crowd-26-{plain,pulse}.vfr` in

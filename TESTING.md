@@ -87,6 +87,69 @@ Scripted packaged offline captures reached victory at 4,462 and defeat
 at 3,226. Both restarted with AI and passed eleven native playbacks
 each. See `victory-audit/summary.json` and `defeat-audit/summary.json`.
 
+### Remaining pathfinding controls
+
+`extra-replays.json` and `late-replays.json` check the independent
+Release traces against fresh Debug reads at 4,000 ticks each, with
+canonical commands, goals, and full relative and terrain sweeps.
+The ordinary 30- and 48-walker groups settle at 1,242 and 1,450.
+In the 50-unit case only 16 arrive. A two-step control for walker 11
+restores ten more arrivals, while one step gains none. Delaying
+player 1 one tick at 36 walkers gives just two arrivals. At 40
+walkers a two-tick offset leaves three behind and reissuing the
+same goal for 23 delivers all 40 by 1,198. The six retained VFRs
+are listed in the roadmap. The diagnostic pulses change command
+streams and are excluded from the ordinary completion counts.
+
+The single-process replay comparisons in `serial.json` alternated
+old, new, new, old on each roster while a rendered match was running.
+At 200 units the two candidate simulation p95/p99 measurements were
+2.133/2.439 and 2.148/2.549 ms. At 500 they were 3.006/3.330 and
+3.278/3.830 ms. One tick in the latter exceeded 8 ms. There was no
+consistent separation from the prior build across both measurements.
+The two fixed traces represent blocked streams. They cannot establish
+the cost of a flowing battle or performance on reference hardware.
+
+### Windows latency and frame measurements
+
+All six packaged transport cases passed, plus the two capped terminal
+rounds and eight archive reads. The guest observed EOF with 63 confirmed
+ticks. In `client-transport/summary.json` the synthetic 80 ms RTT case
+with 20 ms jitter, 1% loss and two ticks of input delay measured
+execution p95 of 175.311 and 141.849 ms across the two peers, with local
+feedback at 5.142 and 5.954 ms. The slower peer exceeded 150 ms. Other
+rendered checks were active. Two serial repeats after the match clients
+exited measured 141.920/141.765 and 141.862/141.812 ms respectively.
+Each sample contains just three software commands per peer. The repeats
+do not explain the outlier or establish a latency pass. See
+`serial-rtt80-{1,2}/summary.json`. Physical links and 30-minute play
+are still unverified.
+
+The 1920×1080 ordinary profiles used the Ryzen 7 3700X and RTX 2070 SUPER
+development host, Godot Compatibility renderer, 60 warmup and 300 focused
+measured frames per roster, one renderer at a time. The native match
+audit continued in the background. See `profile-checks.json` and
+`artifacts/crowd-frame{200,500}-2026-12-11.json`. All 300 wall intervals
+in each run exceeded 16.67 ms.
+
+| Walkers | Wall p95 / p99 ms | Main callback p95 ms | HUD draw p95 ms | Median draw calls | Peak resident bytes |
+| --- | --- | --- | --- | --- | --- |
+| 200 | 19.440 / 21.042 | 3.143 | 1.938 | 1,730 | 241,786,880 |
+| 500 | 69.881 / 73.980 | 17.665 | 5.334 | 4,170 | 295,485,440 |
+
+The 500-unit still shows one tightly packed team at the spawn. These
+profiles measure the scale scene with a standard camera. They leave
+crowded combat, CPU/GPU attribution and reference hardware open.
+The callbacks do not account for all frame work. The engine counters
+can lag, and frame budgets remain unchanged.
+
+The two rendered clients agreed on the contested victory at tick
+7,205, hash `7dadc23af13151cb`, and both returned to offline play.
+The match auditor checked 22 full playbacks, 119 prefixes, 82 phases,
+ten offline return playbacks and 39 deliberate corruption rejections.
+See `contested-audit/summary.json`. The rendered peers used local
+loopback. Neither the match nor the input probes cover a physical LAN.
+
 ## 2026-12-10 — staggered wall detours and replay movement progress
 
 The original ordinary Move recording repeats a 26-tick position cycle
