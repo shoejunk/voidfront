@@ -76,7 +76,8 @@ o = bpy.data.objects.new('Ceramic command capsule',mesh); bpy.context.collection
 bpy.context.view_layer.objects.active=o; o.select_set(True)
 finish(o,o.name,ceramic,'body',.022)
 box('Underslung reactor', (0,-.02,.76),(.43,.40,.13),dark,'body')
-box('Dorsal team stripe',(0,-.015,1.069),(.085,.39,.024),team,'body',.006)
+# Keep a broad owner panel visible from above, framed by the ivory prow.
+box('Dorsal team panel',(0,-.012,1.064),(.30,.35,.032),team,'body',.010)
 box('Front optical mask',(0,.309,.924),(.245,.055,.061),dark,'body',.012)
 rod('Single amber rangefinder',(-.055,.342,.925),(-.055,.359,.925),.031,lens,'body',12)
 box('Sensor index bar',(.061,.345,.925),(.075,.018,.024),team,'body',.002)
@@ -107,9 +108,12 @@ for side,s in [('L',-1),('R',1)]:
         legs.append((name,s,f))
         rod(name+' hip axle',(s*.18,f*.18,.8),(s*.32,f*.18,.8),.088,brass,upper,12)
         rod(name+' upper strut',hip,knee,.071,dark,upper)
-        armor=box(name+' upper ceramic',(s*.36,f*.24,.66),(.17,.19,.27),ceramic,upper,.025)
+        armor=box(name+' team pauldron',(s*.36,f*.24,.66),(.17,.19,.27),team,upper,.025)
         armor.rotation_euler[1]=s*.42
-        box(name+' team inlay',(s*.36,f*.24,.808),(.11,.105,.018),team,upper,.004)
+        # Seat the ivory inset flush on the tilted top of the upper leg.
+        inset=box(name+' ceramic inset',(s*(.36+.141*math.sin(.42)),f*.24,.66+.141*math.cos(.42)),
+                  (.054,.105,.018),ceramic,upper,.004)
+        inset.rotation_euler[1]=s*.42
         rod(name+' knee axle',(s*.36,f*.30,.47),(s*.49,f*.30,.47),.066,brass,lower,12)
         rod(name+' shin piston',knee,ankle,.04,brass,lower)
         rod(name+' shin housing',(s*.43,f*.32,.41),(s*.43,f*.385,.22),.061,dark,lower,8)

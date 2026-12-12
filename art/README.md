@@ -2,8 +2,9 @@
 
 Original procedural Blender foundation asset for Voidfront: tapered warm ceramic
 command capsule, brass joints, four articulated mechanical legs, offset induction
-tool and raised sensor flag. The asymmetry and broad cyan identification stripe
-are intended to remain recognizable from the RTS camera.
+tool and raised sensor flag. A broad dorsal team panel and four painted
+shoulders carry the player color through turns and partial occlusion.
+The runtime assigns cyan or amber to the same material surface.
 
 Run `tools/export_assets.ps1` with Blender 5.1.2 installed at the pinned path.
 `generate_walker.py` recreates the editable `cairn_walker.blend`, runtime

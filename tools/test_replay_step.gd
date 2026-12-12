@@ -23,14 +23,43 @@ func positions_match(game) -> bool:
 		if at.x * 256 != unit.x or at.z * 256 != unit.z: return false
 	return true
 
-func click_actor(game, id: int) -> void:
-	var at: Vector3 = game.actors[id].root.position + Vector3.UP * 0.5
+func click_actor(game, id: int, height := 0.5) -> void:
+	var at: Vector3 = game.actors[id].root.position + Vector3.UP * height
 	for pressed in [true, false]:
 		var event := InputEventMouseButton.new()
 		event.button_index = MOUSE_BUTTON_LEFT
 		event.position = game.camera.unproject_position(at)
 		event.pressed = pressed
 		root.push_input(event, true)
+
+func check_packed_selection(live: RefCounted) -> void:
+	live.reset_scale(42, 2, false)
+	var first: Dictionary = live.snapshot().units[0]
+	check(live.issue(1, [2], first.x, first.z + 128), "move two Striders into contact")
+	for tick in 8: live.advance()
+	var recording := FileAccess.create_temp(FileAccess.READ_WRITE, "voidfront-picking", "vfr")
+	if not recording or not recording.store_buffer(live.replay_bytes()):
+		failures.append("record close selection")
+		return
+	recording.flush()
+	key(KEY_P)
+	var picker: FileDialog = current_scene.replay_picker
+	picker.hide()
+	picker.file_selected.emit(recording.get_path_absolute())
+	await scene_changed
+	var game = current_scene
+	key(KEY_SPACE)
+	for tick in 6: key(KEY_N)
+	var left: Vector3 = game.actors[1].root.position
+	var right: Vector3 = game.actors[2].root.position
+	check(right - left == Vector3(0, 0, 0.5), "adjacent walkers at half-unit clearance")
+	for id in [1, 2]:
+		for height in [0.5, 0.93, 1.05]:
+			click_actor(game, id, height)
+			check(game.selected == [id], "inspect walker %d at height %.2f" % [id, height])
+	var center: Vector2 = game.camera.unproject_position(left + Vector3.UP * 0.5)
+	game._select(center - Vector2(6, 2), center + Vector2(6, 2), false)
+	check(game.selected == [1], "drag selection keeps its original center")
 
 func check_move_progress(live: RefCounted) -> void:
 	live.reset_scale(42, 1, false)
@@ -271,6 +300,9 @@ func run() -> void:
 	key(KEY_ESCAPE)
 	await scene_changed
 	check(current_scene.setup_open, "return to setup")
+	await check_packed_selection(live)
+	key(KEY_ESCAPE)
+	await scene_changed
 	await check_move_progress(live)
 	key(KEY_ESCAPE)
 	await scene_changed

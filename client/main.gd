@@ -1660,7 +1660,10 @@ func _select(from: Vector2, to: Vector2, additive: bool) -> void:
 	var distance := 32.0
 	for unit in current.units:
 		if unit.player != local_player or unit.hp <= 0: continue
-		var at: Vector2 = camera.unproject_position(actors[unit.id].root.position + Vector3(0, 0.5, 0))
+		# In a tight column the rear walker's center projects over the front
+		# walker's roof. Split the height between chassis and roof for clicks.
+		var height := (0.5 + 1.05) * 0.5 if not box_select and unit.kind == 0 else 0.5
+		var at: Vector2 = camera.unproject_position(actors[unit.id].root.position + Vector3.UP * height)
 		if box_select:
 			if bounds.has_point(at):
 				hit_unit = true

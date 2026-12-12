@@ -44,6 +44,49 @@ and the 200/500 crossing traces. The latter still have zero arrivals.
 See `.voidfront-agent/review-crowd-2026-12-11.md` for roster and
 timing variations and the limitations of concurrent timing samples.
 
+### Packaged crossing and selection
+
+The pinned engine, templates and godot-cpp revision passed the tool
+checks. The first Windows Debug build reported MSVC C1902 in godot-cpp.
+The host retry passed 12/12, as did Release during the named package
+export. The pre-existing shadow warning for `guard` remains. The six
+published files in the local default package match the named build in
+`artifacts/crowd-windows-2026-12-11` by SHA256. The Blender 5.1.2
+background generation reported a thumbnail-cache write error. The
+editable source, actual beauty render and GLB all saved. Reimport and
+`art/validate_walker.py` passed. The GLB retains 15 joints, five
+surfaces, 8,888 triangles, 17,436 seam-separated vertices and five
+clips. The previous and current GLBs have identical inverse bind
+matrices and all 45 channels per action (`model-diff.json`).
+The worker and Lancer still share this rig pending original models.
+
+At half-unit spacing, on the old export, clicking the second Strider
+at 0.93 and 1.05 heights selected its neighbor. The regression in
+`tools/test_replay_step.gd` passes on the new scene and exported PCK,
+including 0.50 clicks and the narrow drag box. Replay guards and gather
+tests also pass. Window-coordinate tests at 1280×720 and 1920×1080
+each found 31 wrong roof selections out of 223 in the old build and
+zero now. Above the roof at 1.10 there were still five and four misses
+respectively. These are scripted inputs. Human accuracy and physical
+input latency remain unmeasured.
+
+Both rendered viewpoints matched 4,000 recorded ticks with viewer
+hash `691b4519979173fa`, including pending inputs. In the 20 Hz film
+`visual/crowd-comparison.mp4` the cyan and orange panels are visible
+at 459, the group separates by 640 and the wall clears by 739.
+The old view retains seven clustered walkers. At tick 600 the selected
+health bar overlaps the mass of bodies and the lower ring is partly
+hidden. Walker 6 still spends 198 ticks without moving. In the retained
+SC2 mineral-line comparison, the darker armor has clearer relief against
+textured ground. The Voidfront floor is flat, ivory highlights wash out,
+and overlapping legs and firing beams obscure individual bodies.
+The reference is a different scene. Neither it nor the films measure
+response time or prove production quality.
+
+Scripted packaged offline captures reached victory at 4,462 and defeat
+at 3,226. Both restarted with AI and passed eleven native playbacks
+each. See `victory-audit/summary.json` and `defeat-audit/summary.json`.
+
 ## 2026-12-10 — staggered wall detours and replay movement progress
 
 The original ordinary Move recording repeats a 26-tick position cycle

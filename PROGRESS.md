@@ -22,6 +22,20 @@ comparison gained 2,010 arrivals and lost none. Twenty-four individual
 arrivals took up to 67 ticks longer. Both larger stress crossings still
 have zero arrivals and shifting a single start can still jam a group.
 
+The Blender walker has a wider dorsal panel and four team-colored
+shoulders with inset ceramic detail. The bind pose, all 225 animation
+channels and triangle count match the previous export. Single Strider
+clicks use the midpoint between chassis and roof. Drag selection
+retains its previous center. Across 223 matched
+samples at each of 720p and 1080p, scripted roof clicks went from
+31 wrong selections to zero. Clicks above the panel can still miss.
+
+The pinned Godot package is `artifacts/crowd-windows-2026-12-11/Voidfront.exe`.
+The replay comparison film is
+`artifacts/crowd-2026-12-11/visual/crowd-comparison.mp4`.
+Both exported viewpoints matched native replay through tick 4,000.
+The scripted offline victory and defeat both passed restart checks.
+
 ## 2026-12-10 21:01 America/Los_Angeles — recurring motion at the Scale128 wall
 
 Started on clean local `dev` at `0e0e24f`, with the prior verification
