@@ -17,6 +17,10 @@ void static_routes() {
     check(open.route({129, 137}, {129, 137}).empty(), "same-point route nonempty");
     check(open.valid({64, 64}) && !open.valid({63, 64}), "bounds clearance incorrect");
     const World box({0, 0, 4096, 4096}, {{1500, 1000, 2500, 3000}}, 64);
+    check(box.local_blocker_limit({64,64,1436,1500})==16,"tangent terrain consumed local capacity");
+    check(box.local_blocker_limit({64,64,1437,1500})==15,"expanded terrain missing from local capacity");
+    const World dense({0,0,4096,4096},std::vector<Rect>(17,{20,20,30,30}),0);
+    check(dense.local_blocker_limit({0,0,64,64})==0,"local capacity underflow");
     check(box.valid({1436, 1500}) && !box.valid({1437, 1500}), "box clearance incorrect");
     check(box.clear({1436, 64}, {1436, 4032}), "tangency rejected");
     check(!box.clear({1437, 64}, {1437, 4032}), "one-unit penetration accepted");

@@ -175,6 +175,31 @@ void three_walkers_circling_the_passage() {
     }
 }
 
+void opposing_groups_at_passage(uint32_t count) {
+    // Scale128's ordinary group orders leave seven of 26 walkers at the
+    // wall when only single-obstacle maneuvers are available.
+    // At 15 per side the same search window exceeds the rectangle cap.
+    vf::Sim sim(42,count,vf::Map::Scale128);
+    for (uint8_t side=0;side<2;++side) {
+        std::vector<uint32_t> ids;
+        for (const auto& u:sim.units()) if (u.player==side) ids.push_back(u.id);
+        check(sim.submit({0,1,side,vf::Order::Move,ids,side?5248:27776,16512}),"group Move rejected");
+    }
+    step(sim,"opposing_groups",nullptr);
+    const auto assigned=sim.units();
+    while (sim.tick()<2000) {
+        step(sim,"opposing_groups",nullptr);
+        for (const auto& u:sim.units()) {
+            const auto& slot=assigned[u.id-1];
+            check(u.goal_x==slot.goal_x && u.goal_z==slot.goal_z,"crossing reassigned a slot");
+            const bool arrived=u.x==u.goal_x && u.z==u.goal_z;
+            check(u.hp==100 && u.order==(arrived?vf::Order::Stop:vf::Order::Move),"crossing changed stance or health");
+        }
+    }
+    for (const auto& u:sim.units())
+        check(u.x==u.goal_x && u.z==u.goal_z,"opposing group failed to clear the wall");
+}
+
 void crossing_detours_at_rank_slots() {
     // With two walkers these ordinary orders produced a 26-tick cycle.
     // With four, staggering the middle pair also disrupted a third walker.
@@ -633,6 +658,8 @@ int main(int argc,char** argv) {
     run("opposing_walkers_at_passage",opposing_walkers_at_passage);
     run("three_walkers_at_passage_wall",three_walkers_at_passage_wall);
     run("three_walkers_circling_the_passage",three_walkers_circling_the_passage);
+    run("opposing_groups_at_passage",[] { opposing_groups_at_passage(13); });
+    run("dense_groups_at_passage",[] { opposing_groups_at_passage(15); });
     run("crossing_detours_at_rank_slots",crossing_detours_at_rank_slots);
     run("independent_slot_approaches",independent_slot_approaches);
     run("moving_blocker",[&] { moving_blocker(out); });

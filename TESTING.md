@@ -1,5 +1,49 @@
 # Verification ledger
 
+## 2026-12-11 — opposing groups in the Scale128 passage
+
+Artifacts below are relative to `artifacts/crowd-2026-12-11`. Baseline
+`8272494` stopped seven walkers at the wall while 19 arrived. The
+11-coordinate pulse still left seven there and the 12-coordinate
+control delivered all 26. The new C++ regression failed on the old
+rules (`red.log`). After the fix, walker 17 begins a turn south at
+tick 612 and walker 6 moves at 616. No extra command is needed.
+The two-tick retry phases distribute work within the existing eight
+searches per tick. The four-tile lookahead and one-tile margin halve
+together only if the window exceeds the 16-rectangle limit including
+terrain. Waiting requests retain their age. Movement still checks
+live sweeps. The new navigation tests cover tangent terrain, a
+one-coordinate intersection and an exhausted budget.
+
+Run `python tools/verify_wall_crossing.py --build build/headless
+--case crowd --native-only --out artifacts/my-crowd` and repeat with
+`--case crowd-pulse` and a new directory. The exact tick-zero orders
+use both readers. The recorded 4,000 state hashes agree, ending at
+`258d8a0eaf7298ba` and `169e2c99bcbb5b5c`. Each read verified 104,026
+positions, the active goals, terrain and relative swept clearance.
+All 26 finish at full health by 1,066. Protocol 14, content
+`e71274d3b7879230`. Original VFRs remain unchanged. The verifier
+checks their command bytes and uses a fresh compatible setup.
+
+For loopback replace `--native-only` with `--tick-lead 3 --ticks 1320`
+or `--tick-lead 20 --ticks 1320`. The two initial empty turns require
+shifted orders. Four separate-process exchanges sent owner-only inputs,
+reconstructed identical archives, and agreed through every tick and
+four archive reads per exchange. Last arrivals at 1,047 and 1,069.
+A changed live hash was caught at tick 10. See `peer/verified/summary.json`
+and each case's audit. These are synthetic sessions on one machine.
+
+Both standalone builds passed 12/12 with `tools/build.ps1 -SimOnly`
+and each configuration. Both replay readers rejected 19 malformed
+archives, preserved output aliases, agreed on 2,000 hashes and passed
+ten Release repeats. The hard-link test required a host retry.
+`tools/verify_network.py --build build/headless --ticks 120 --jobs 2`
+passed 23 transport cases. Historical review in `replay-audit.json`
+retained 571,781 economy guard hashes, both earlier wall-orbit traces
+and the 200/500 crossing traces. The latter still have zero arrivals.
+See `.voidfront-agent/review-crowd-2026-12-11.md` for roster and
+timing variations and the limitations of concurrent timing samples.
+
 ## 2026-12-10 — staggered wall detours and replay movement progress
 
 The original ordinary Move recording repeats a 26-tick position cycle

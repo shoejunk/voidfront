@@ -1,5 +1,27 @@
 # Voidfront progress
 
+## 2026-12-11 20:59 America/Los_Angeles — stalled opposing groups
+
+Started on clean local `dev` at `8272494`, four commits ahead of the
+last verified remote. The 26-walker crossing leaves seven behind after
+4,000 ticks. Reproduce the clearance threshold, test a bounded route
+through the jam with the original Move orders, and check for regressions
+across roster sizes, separate peers and the Windows replay.
+
+After both single-blocker maneuvers fail, stalled opposing Move units
+can now search around the settled cluster. The planner reserves room
+for terrain and halves the search window if needed. The original
+26 walkers reach their exact slots by tick 1,066. The 30- and 48-unit
+orders complete at 1,242 and 1,450. No extra orders are required.
+
+MSVC standalone Debug and Release each passed 12/12. Both readers
+agreed across 4,000 ticks, and the motion oracle checked 104,026
+positions per read. Four separate-process UDP sessions using three-
+and twenty-tick starts passed at 1,320 ticks. The independent 176-case
+comparison gained 2,010 arrivals and lost none. Twenty-four individual
+arrivals took up to 67 ticks longer. Both larger stress crossings still
+have zero arrivals and shifting a single start can still jam a group.
+
 ## 2026-12-10 21:01 America/Los_Angeles — recurring motion at the Scale128 wall
 
 Started on clean local `dev` at `0e0e24f`, with the prior verification

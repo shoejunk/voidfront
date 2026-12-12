@@ -48,6 +48,9 @@ public:
     // integer coordinate units; stable lexicographic vertices break ties.
     std::vector<Point> route(Point start, Point goal) const;
 
+    // Reserve room for terrain before scheduling a local search.
+    std::size_t local_blocker_limit(Rect window) const;
+
     // Route a short prefix of the terrain path around stationary footprints.
     // Blockers are already expanded for the moving unit. An empty result also
     // covers windows exceeding the local search budget.

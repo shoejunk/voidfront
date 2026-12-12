@@ -10,6 +10,9 @@ namespace {
 constexpr std::int32_t input_limit = 32768;
 constexpr std::int32_t expanded_limit = input_limit * 2;
 constexpr std::size_t max_rectangles = 64;
+// Sixteen rectangles plus the boundary generate at most 4*17 corners
+// and four intersections per unordered pair, below the world vertex cap.
+constexpr std::size_t max_local_rectangles = 16;
 constexpr std::size_t max_vertices = 1024;
 
 bool bounded(std::int32_t value, std::int32_t limit) {
@@ -217,11 +220,20 @@ std::vector<Point> World::route(Point start, Point goal) const {
     return result;
 }
 
+static bool intersects(Rect rect, Rect window) {
+    return rect.min_x < window.max_x && rect.max_x > window.min_x &&
+           rect.min_z < window.max_z && rect.max_z > window.min_z;
+}
+
+std::size_t World::local_blocker_limit(Rect window) const {
+    auto remaining = max_local_rectangles;
+    for (const auto rect : obstacles_)
+        if (intersects(rect, window) && --remaining == 0) break;
+    return remaining;
+}
+
 std::vector<Point> World::local_detour(Point start, Point goal, std::vector<Rect> blockers,
                                       std::int32_t lookahead, std::int32_t margin) const {
-    // Sixteen rectangles plus the boundary generate at most 4*17 corners
-    // and four intersections per unordered pair, below the world vertex cap.
-    constexpr std::size_t max_local_rectangles = 16;
     if (lookahead <= 0 || margin < 0 || lookahead > input_limit || margin > input_limit ||
         blockers.empty() || blockers.size() > max_local_rectangles) return {};
 
@@ -246,8 +258,7 @@ std::vector<Point> World::local_detour(Point start, Point goal, std::vector<Rect
                       std::min(bounds_.max_x, start.x + radius), std::min(bounds_.max_z, start.z + radius)};
     if (!proper(window, input_limit)) return {};
     for (const auto rect : obstacles_) {
-        if (rect.min_x < window.max_x && rect.max_x > window.min_x &&
-            rect.min_z < window.max_z && rect.max_z > window.min_z) blockers.push_back(rect);
+        if (intersects(rect, window)) blockers.push_back(rect);
     }
     if (blockers.size() > max_local_rectangles ||
         !std::all_of(blockers.begin(), blockers.end(), [](Rect r) { return proper(r, input_limit); })) return {};
