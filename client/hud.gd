@@ -448,12 +448,13 @@ func _draw() -> void:
 		var actor: Node3D = game.actors[u.id].root
 		if game.camera.is_position_behind(actor.position): continue
 		var bar_width: float = clampf(24.0 * 27.0 / game.camera.size, 3, 24) if game.scale128 else 36.0
-		var bar := _health_bar_rect(actor.position, bar_width, label_rects, bar_cells, view)
+		var inspected: bool = game.replay_playback and game.selected.size() == 1 and selected_ids.has(u.id)
+		var bar := _health_bar_rect(actor.position, bar_width, label_rects, bar_cells, view, inspected)
 		drawn_health_bars[u.id] = bar
 		var color := Color("64e5df") if u.player == 0 else Color("fda06d")
 		draw_rect(bar, Color("102128"))
 		draw_rect(Rect2(bar.position, Vector2(bar_width * clampf(float(u.hp) / float(u.max_hp), 0, 1), 3)), color)
-		if game.replay_playback and game.selected.size() == 1 and selected_ids.has(u.id):
+		if inspected:
 			draw_rect(bar.grow(2), Color("eaf1e9"), false, 1.5)
 	if game.economy:
 		var corners := PackedVector2Array()
@@ -480,7 +481,7 @@ func _economy_label_rects() -> Array[Rect2]:
 		rects.append(world_label_rect(label, pixels_per_unit))
 	return rects
 
-func _health_bar_rect(position_on_map: Vector3, width: float, labels: Array[Rect2], bar_cells: Dictionary, view: Vector2) -> Rect2:
+func _health_bar_rect(position_on_map: Vector3, width: float, labels: Array[Rect2], bar_cells: Dictionary, view: Vector2, inspected := false) -> Rect2:
 	var screen: Vector2 = game.camera.unproject_position(position_on_map + Vector3(0, 1.8, 0))
 	var desired := Rect2(screen - Vector2(width / 2.0, 0), Vector2(width, 4))
 	var bar := desired if labels.is_empty() else _place_health_bar(desired, labels, view.y)
@@ -492,6 +493,19 @@ func _health_bar_rect(position_on_map: Vector3, width: float, labels: Array[Rect
 	var reach := bar.grow_individual(0, MAX_SHIFT, 0, MAX_SHIFT)
 	var cell := Vector2i((bar.get_center() / CELL_SIZE).floor())
 	var blockers: Array[Rect2] = []
+	# Only the single inspected walker gets an outline. Keep it off nearby
+	# click targets, including walkers without a visible health bar.
+	if inspected and game.scale128:
+		var camera: Camera3D = game.camera
+		var center: Vector3 = game.camera_target
+		# The orthographic camera projects the same vertical span everywhere.
+		var to_aim := camera.unproject_position(center + Vector3.UP * 0.775) - camera.unproject_position(center + Vector3.UP * 1.05)
+		for unit in game.current.units:
+			if unit.hp <= 0 or not game.actors.has(unit.id) or not game._entity_visible(unit): continue
+			var actor: Node3D = game.actors[unit.id].root
+			var roof := camera.unproject_position(actor.position + Vector3.UP * 1.05)
+			var target := Rect2(roof, to_aim).abs().grow(5)
+			if reach.intersects(target): blockers.append(target)
 	for cy in range(cell.y - 1, cell.y + 2):
 		for cx in range(cell.x - 1, cell.x + 2):
 			var key := Vector2i(cx, cy)

@@ -22,6 +22,20 @@ ticks each, including the +20 start that strands 26 of 40. See
 `artifacts/stagger-2026-12-12` and the movement review under
 `.voidfront-agent`. Next test the forward search described there.
 
+The single inspected walker in Scale128 replays now keeps its
+outlined bar clear of nearby roof targets when vertical space permits.
+The two-unit selection test failed at both roof heights before the
+change and passed in source and the exported PCK afterward. The
+pre-HUD package overlapped walker 22 in 51 of 75 samples and the
+new one in zero. At 1080p, 25 of 319 wider samples still overlap.
+The visual review documents the 720p click miss and remaining debt.
+
+The six files under `artifacts/package` match the named export
+`artifacts/ranks-windows-2026-12-12/Voidfront.exe`. Both exported
+viewpoints matched native playback for 4,000 ticks. Inspect
+`artifacts/stagger-2026-12-12/visual/stagger-comparison.mp4`.
+
+
 
 ## 2026-12-11 20:59 America/Los_Angeles — stalled opposing groups
 

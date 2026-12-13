@@ -57,6 +57,13 @@ func check_packed_selection(live: RefCounted) -> void:
 		for height in [0.5, 0.93, 1.05]:
 			click_actor(game, id, height)
 			check(game.selected == [id], "inspect walker %d at height %.2f" % [id, height])
+	# Selecting the nearer walker used to cover the far walker's roof
+	# with the health bar and its selection outline.
+	var labels: Array[Rect2] = []
+	var bar: Rect2 = game.hud._health_bar_rect(right, 24, labels, {}, game.hud.get_viewport_rect().size, true)
+	for height in [0.775, 0.93, 1.05]:
+		var roof: Vector2 = game.camera.unproject_position(left + Vector3.UP * height)
+		check(not bar.grow(3).has_point(roof), "inspected bar obscures adjacent roof at %.2f" % height)
 	var center: Vector2 = game.camera.unproject_position(left + Vector3.UP * 0.5)
 	game._select(center - Vector2(6, 2), center + Vector2(6, 2), false)
 	check(game.selected == [1], "drag selection keeps its original center")
