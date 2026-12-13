@@ -35,6 +35,14 @@ The six files under `artifacts/package` match the named export
 viewpoints matched native playback for 4,000 ticks. Inspect
 `artifacts/stagger-2026-12-12/visual/stagger-comparison.mp4`.
 
+The 50-walker control is preserved as four original VFRs. One
+coordinate of southward movement from walker 23 at 1,500 frees
+all 50 by 2,078. An unchanged Move leaves 17 behind. Both readers
+agree through all 4,000 ticks. See `TESTING.md` for replay, match
+and sweep receipts. The 200/500 runs passed collision checks at
+2.200/3.055 ms step p95 on this host but neither made an arrival.
+
+
 
 
 ## 2026-12-11 20:59 America/Los_Angeles — stalled opposing groups

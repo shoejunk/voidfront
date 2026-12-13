@@ -12,12 +12,18 @@ from verify_peer_replay import run, split_recording
 from verify_scale import assigned_slots, audit_ledger, read_commands
 
 
-CROWD_MOVES = [
-    dict(tick=0, sequence=1, player=0, order=1, x=27776, z=16512, units=list(range(1, 14))),
-    dict(tick=0, sequence=1, player=1, order=1, x=5248, z=16512, units=list(range(14, 27))),
-]
-CROWD_SLOTS = {uid: slot for move in CROWD_MOVES
-               for uid, slot in zip(move['units'], assigned_slots(move), strict=True)}
+def crossing(fixture, count, guest_tick=0, *followups):
+    opening = [
+        dict(tick=0, sequence=1, player=0, order=1, x=27776, z=16512, units=list(range(1, count+1))),
+        dict(tick=guest_tick, sequence=1, player=1, order=1, x=5248, z=16512,
+             units=list(range(count+1, 2*count+1))),
+    ]
+    # Even with a pulse or reissue, only the opening formation slots count.
+    destinations = {uid: slot for move in opening
+                    for uid, slot in zip(move['units'], assigned_slots(move), strict=True)}
+    return dict(fixture=fixture, count=count, commands=[*opening, *followups],
+                destinations=destinations, ticks=4000)
+
 
 CASES = {
     'wall': {
@@ -34,21 +40,39 @@ CASES = {
                      dict(tick=3, sequence=1, player=1, order=1, x=5248, z=15360, units=[4])],
         'destinations': {1: (27776, 15232), 2: (27776, 14976), 4: (5248, 15360)},
     },
-    'crowd': {
-        'count': 13,
-        'fixture': '2026-12-10-crowd-26-plain.vfr',
-        'commands': CROWD_MOVES,
-        'destinations': CROWD_SLOTS,
-    },
-    'crowd-pulse': {
-        'count': 13,
-        'fixture': '2026-12-10-crowd-26-pulse.vfr',
-        'commands': CROWD_MOVES + [
-            dict(tick=800, sequence=2, player=0, order=1, x=16318, z=15634, units=[6]),
-            dict(tick=801, sequence=3, player=0, order=1, x=27776, z=16000, units=[6]),
-        ],
-        'destinations': CROWD_SLOTS,
-    },
+    'crowd': crossing('2026-12-10-crowd-26-plain.vfr', 13),
+    'crowd-pulse': crossing(
+        '2026-12-10-crowd-26-pulse.vfr', 13, 0,
+        dict(tick=800, sequence=2, player=0, order=1, x=16318, z=15634, units=[6]),
+        dict(tick=801, sequence=3, player=0, order=1, x=27776, z=16000, units=[6]),
+    ),
+    'late-40': crossing('2026-12-11-late-40-plain.vfr', 20, guest_tick=2),
+    'late-40-reissue': crossing(
+        '2026-12-11-late-40-reissue.vfr', 20, 2,
+        dict(tick=800, sequence=2, player=1, order=1, x=4992, z=16512, units=[23]),
+    ),
+    'one-late-36': crossing('2026-12-11-one-late-36.vfr', 18, guest_tick=1),
+    'crowd-50': crossing('2026-12-11-crowd-50-plain.vfr', 25),
+    'crowd-50-short': crossing(
+        '2026-12-11-crowd-50-short.vfr', 25, 0,
+        dict(tick=800, sequence=2, player=0, order=1, x=16320, z=16576, units=[11]),
+        dict(tick=801, sequence=3, player=0, order=1, x=27520, z=16768, units=[11]),
+    ),
+    'crowd-50-pulse': crossing(
+        '2026-12-11-crowd-50-pulse.vfr', 25, 0,
+        dict(tick=800, sequence=2, player=0, order=1, x=16320, z=16576, units=[11]),
+        dict(tick=802, sequence=3, player=0, order=1, x=27520, z=16768, units=[11]),
+    ),
+    'ranks-50': crossing('2026-12-12-ranks-50-plain.vfr', 25),
+    'ranks-50-same': crossing(
+        '2026-12-12-ranks-50-same.vfr', 25, 0,
+        dict(tick=1500, sequence=2, player=0, order=1, x=27520, z=17024, units=[23]),
+    ),
+    **{f'ranks-50-{label}': crossing(
+        f'2026-12-12-ranks-50-{label}.vfr', 25, 0,
+        dict(tick=1500, sequence=2, player=0, order=1, x=16342, z=z, units=[23]),
+        dict(tick=1501, sequence=3, player=0, order=1, x=27520, z=17024, units=[23]),
+    ) for label, z in [('one', 15743), ('step', 15870)]},
 }
 
 
@@ -162,7 +186,7 @@ def audit(build, out, source, exchange, tick_lead, expect_arrivals, case_name):
                     if tick < first_motion.get(uid, tick + 1):
                         continue
                     # audit_ledger checks the active goal against every command,
-                    # including the one-tick pulse. Count only original slots.
+                    # including pulses and reissues. Count only original slots.
                     if (x, z) == destinations[uid]:
                         arrivals.setdefault(uid, tick)
                         require(order == 0 and (goal_x, goal_z) == destinations[uid],
@@ -194,10 +218,10 @@ def main():
     parser.add_argument('--build', type=Path, default=ROOT / 'build/windows')
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--case', choices=CASES, default='wall',
-                        help='wall jam, orbit, 26 walkers, or 26 with a one-tick Move control')
+                        help='wall jam, orbit, simultaneous or staggered group crossings')
     parser.add_argument('--ticks', type=int, help='default 4000 for crowd cases, 1200 otherwise')
     parser.add_argument('--tick-lead', type=int, choices=range(21), metavar='0..20',
-                        help='shift all orders, including the pulse (native default 0, UDP default 20)')
+                        help='shift all orders equally (native default 0, UDP default 20)')
     parser.add_argument('--expect-arrivals', type=int, help='default all ordered walkers')
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--native-only', action='store_true', help='use both readers without UDP')
@@ -209,7 +233,7 @@ def main():
     if args.tick_lead is None:
         args.tick_lead = 0 if args.native_only else 20
     if args.ticks is None:
-        args.ticks = 4000 if args.case.startswith('crowd') else 1200
+        args.ticks = case.get('ticks', 1200)
     if args.expect_arrivals is None:
         args.expect_arrivals = len(case['destinations'])
     if not 0 <= args.expect_arrivals <= len(case['destinations']):

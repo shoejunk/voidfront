@@ -1,5 +1,30 @@
 # Continuing roadmap
 
+## 2026-12-12 — open space ahead of the last 17 walkers
+
+Start with `.voidfront-agent/replays/2026-12-12-ranks-50-*.vfr`,
+protocol 14, content `80e1126df5cf93e8`. Simultaneous orders strand
+17 at 4,000 ticks. Reissuing walker 23's original goal at 1,500
+does nothing. Moving one coordinate south for a tick first frees
+the group. See the independent movement review and `TESTING.md`.
+
+Try limiting the trailing part of the search to 256 when all four
+symmetric windows exceed capacity. For a 512 prefix and 64 margin,
+walker 23 at (16342,15742) then sees 15 instead of 17 rectangles.
+Use exactly matching collection, terrain and visibility bounds,
+rotate with the intended travel direction and retain swept checks.
+The known frozen route turns at (16342,15826) and (16737,15826)
+before (16854,15800). Validate actual progress and the 176 starts
+including 24 per side with player 0 eight ticks late. Add the
+20 vs 22 start that still strands 26 of 40. Check the 200/500
+chokes, per-unit delay, search fairness and cost under load.
+
+At tick 520 in the staggered 40 replay, selecting 14 still masks 11.
+Compare a short lateral leader when the 18-pixel vertical allowance
+fails, without moving resting bars or obscuring the owner. Preserve
+the independent 720p rounded-pixel miss as a separate input case.
+
+
 ## 2026-12-11 — a stale wall turn and the 50-walker search limit
 
 Use the original 4,000-tick files under `.voidfront-agent/replays`

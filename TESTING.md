@@ -1,5 +1,105 @@
 # Verification ledger
 
+## 2026-12-12 — staggered traffic at Scale128
+
+Evidence under `artifacts/stagger-2026-12-12`. The original Debug and
+Release reads at content `e71274d3b7879230` ended at 37/40, 40/40
+with a reissue and 2/36. See `verifier` and `red.log`. At the old
+40-unit finish walker 23 still had (16704,15424) before (4992,16512)
+on its path despite sitting at (16707,15483). A new order cleared
+that cache. Skipping a visible obsolete turn alone recovered all
+three missing arrivals. The narrower searches address other jams.
+The four-tile wait check limits early rerouting. When both existing
+windows exceed capacity, try 512+64 then 320+64 with matching
+collection and graph extents. The stationary search admits nine
+rectangles for waiting Move orders after an intermediate build trapped
+22 and 45 in the final ranks. All searches still share eight grants
+per tick. See `.voidfront-agent/review-stagger-2026-12-12.md` for
+alternative builds, timing regressions and peer stalls.
+
+Run `python tools/verify_wall_crossing.py --build build/headless
+--case late-40 --native-only --out artifacts/my-late-40`. Switch
+case and output path for each row. For UDP replace `--native-only`
+with `--tick-lead N --ticks 1600` using the listed shift.
+For partial rows pass `--expect-arrivals` with the exact count to
+reproduce the failure. Omit that argument to require everyone.
+
+| Case | Shift | Arrived | Last arrival | State hash |
+| --- | ---: | ---: | ---: | --- |
+| late-40 | 0 | 40/40 | 1128 | b1dd4c55392ddbd7 |
+| late-40-reissue | 0 | 40/40 | 1128 | c2412823a867beac |
+| one-late-36 | 0 | 36/36 | 1408 | b7413a10bde9acef |
+| crowd-50 | 0 | 33/50 | 1295 | 02c2a5ee5bb25bd6 |
+| late-40 | 3 | 40/40 | 1290 | ae140e43f011fb78 |
+| late-40 | 20 | 14/40 | 1035 | 91ca06740a21ce16 |
+| one-late-36 | 20 | 36/36 | 1166 | bd3ca94750937b40 |
+| crowd-50 | 20 | 50/50 | 1515 | 4213d5a095059c8d |
+
+Unshifted reads cover 4,000 ticks. Both readers checked all
+positions, sweeps, health, goals and Stop on arrival. UDP sessions
+used separate loopback peers with local inputs only and four archive
+reads per session. Each folder `<case>-<shift>` contains `audit.json`.
+Moving the start changes retry phases and cooperative priority.
+Deterministic agreement includes the stalled results.
+
+MSVC Debug and Release passed 12/12 each with `tools/build.ps1`
+both with and without `-SimOnly` (Windows Release via package).
+Protocol 14, content `80e1126df5cf93e8`. Standalone replay checks
+rejected 19 malformed recordings per reader and matched 2,000
+hashes across builds and ten Release repeats. The 23-case native
+network suite passed at 120 ticks. Historical replay checks matched
+571,781 economy hashes and both four-walker orbits. Dense 200/500
+traces changed at 438/496. Neither reached any assigned slot.
+The existing MSVC shadow warning for `guard` remains.
+
+The new retained `ranks-50`, `ranks-50-same`, `ranks-50-one` and
+`ranks-50-step` cases all passed the same 4,000-tick native audit.
+Plain and the unchanged Move control reach 33, ending respectively
+at `02c2a5ee5bb25bd6` and `9673433ec31d7fb4`. For one tick at 1,500
+order walker 23 south by one coordinate or one full step, then restore
+its opening slot. Both reach 50, by 2,078 and 2,044. They converge
+at `bc3043845fa2a190` despite different motion histories.
+
+### Windows replay and HUD
+
+The pinned 4.7.2 export under `artifacts/ranks-windows-2026-12-12`
+matches all six default files by SHA256 (`distribution.json`).
+`tools/test_replay_step.gd` failed on the original two-walker scene at
+0.93 and 1.05. It passes in the edited scene and on the exported PCK
+with its matching bridge (`exported-step/engine.log`). The single
+inspected Scale128 bar treats projected heights 0.775 through 1.05
+as obstacles, with a five-pixel margin. It retains the 18-pixel
+shift bound. The independent visual review reports 70 to 24 and
+71 to 25 overlapped points in 319 samples at 720p and 1080p. One
+720p roof click still selects 9 instead of 11. See `visual/stills.png`
+and `visual/after-sc2-reference.png`. The grid lacks terrain material
+variation, adjacent cream silhouettes still merge and the bar can
+appear attached to a different walker. Both full viewpoints matched
+`07da8179442e7cb7` through tick 4,000 using the viewer hash mode.
+The fixed-rate film does not measure frame pacing.
+
+### Dense motion and matches
+
+`dense-audit.json` checks 800,200 and 2,000,500 position records
+including relative motion, terrain, commands and exact repeats of
+the independently collected Release state traces. Active step p95/p99
+2.200/2.558 and 3.055/3.290 ms with other work running. Zero arrivals
+in both cases means neither satisfies pathfinding acceptance.
+
+Named export, automated victory and defeat via `tools/capture.ps1`
+with `-Victory -Ticks 4512` and `-Match -Ticks 3227`. Native
+`tools/verify_match_capture.py` checks passed on each including
+restart, outcome ticks 4,462 and 3,226. See `victory-audit` and
+`defeat-audit`. All six cases in `client-transport/summary.json`
+passed including the held frame, incompatible delay and disconnect.
+At simulated 80 ms RTT the package reported execution p95 of
+141.801/141.923 ms and feedback p95 of 4.329/4.033 ms. These
+are automated local observations. The terminal loss test verified
+two capped rounds and eight archive reads.
+
+
+
+
 ## 2026-12-11 — opposing groups in the Scale128 passage
 
 Artifacts below are relative to `artifacts/crowd-2026-12-11`. Baseline
