@@ -175,7 +175,7 @@ void three_walkers_circling_the_passage() {
     }
 }
 
-void opposing_groups_at_passage(uint32_t count) {
+void opposing_groups_at_passage(uint32_t count,uint32_t host_tick=0,uint32_t guest_tick=0) {
     // Scale128's ordinary group orders leave seven of 26 walkers at the
     // wall when only single-obstacle maneuvers are available.
     // At 15 per side the same search window exceeds the rectangle cap.
@@ -183,9 +183,9 @@ void opposing_groups_at_passage(uint32_t count) {
     for (uint8_t side=0;side<2;++side) {
         std::vector<uint32_t> ids;
         for (const auto& u:sim.units()) if (u.player==side) ids.push_back(u.id);
-        check(sim.submit({0,1,side,vf::Order::Move,ids,side?5248:27776,16512}),"group Move rejected");
+        check(sim.submit({side?guest_tick:host_tick,1,side,vf::Order::Move,ids,side?5248:27776,16512}),"group Move rejected");
     }
-    step(sim,"opposing_groups",nullptr);
+    while (sim.tick()<=std::max(host_tick,guest_tick)) step(sim,"opposing_groups",nullptr);
     const auto assigned=sim.units();
     while (sim.tick()<2000) {
         step(sim,"opposing_groups",nullptr);
@@ -660,6 +660,9 @@ int main(int argc,char** argv) {
     run("three_walkers_circling_the_passage",three_walkers_circling_the_passage);
     run("opposing_groups_at_passage",[] { opposing_groups_at_passage(13); });
     run("dense_groups_at_passage",[] { opposing_groups_at_passage(15); });
+    run("stale_turn_at_passage",[] { opposing_groups_at_passage(20,0,2); });
+    run("compact_window_at_passage",[] { opposing_groups_at_passage(18,0,1); });
+    run("return_through_settled_ranks",[] { opposing_groups_at_passage(24,8,0); });
     run("crossing_detours_at_rank_slots",crossing_detours_at_rank_slots);
     run("independent_slot_approaches",independent_slot_approaches);
     run("moving_blocker",[&] { moving_blocker(out); });

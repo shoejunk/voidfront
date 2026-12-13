@@ -1,5 +1,28 @@
 # Voidfront progress
 
+## 2026-12-12 21:01 America/Los_Angeles — staggered crossings
+
+Starting on clean dev at 4d4e503. Reproduce the two-tick stagger
+that strands three of 40 walkers, examine stale terrain turns and
+check the effect of a tighter search on the 16/50 crossing. Compare
+individual arrivals, swept motion, replay hashes and separate peers.
+
+Waiting Move units now skip an obsolete tangent when they have a
+direct terrain-clear route and nearby movers have waited a second.
+After the two existing searches exceed the obstacle cap, shorter
+windows can still find a path. Settled ranks now admit the central
+blocker plus eight neighbors. All committed steps retain live checks.
+
+The staggered 40 and 36 finish by 1,128 and 1,408. Simultaneous 50
+improve from 16 to 33. Independent review of 176 cases found 462
+additional arrivals, none lost, 186 later by up to 142 ticks. Both
+dense crossings remain jammed. Debug and Release MSVC passed 12/12
+in both build trees. Four two-process UDP sessions agreed for 1,600
+ticks each, including the +20 start that strands 26 of 40. See
+`artifacts/stagger-2026-12-12` and the movement review under
+`.voidfront-agent`. Next test the forward search described there.
+
+
 ## 2026-12-11 20:59 America/Los_Angeles — stalled opposing groups
 
 Started on clean local `dev` at `8272494`, four commits ahead of the

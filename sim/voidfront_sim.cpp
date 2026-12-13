@@ -111,10 +111,31 @@ nav::Rect occupied_sweep(const Unit& other,nav::Point old,int padding=0) {
             std::max(old.x,other.x)+clearance,std::max(old.z,other.z)+clearance};
 }
 
+struct DetourWindow {
+    int lookahead=detour_lookahead;
+    int margin=detour_margin(lookahead);
+};
+
 struct StalledGroup {
     std::vector<nav::Rect> blockers;
-    int lookahead=detour_lookahead;
+    DetourWindow window;
 };
+
+// Avoid changing lanes while a column is still filing through the choke.
+// move_wait is from the last completed tick, including cooperative steps.
+bool waiting_column(const SpatialIndex& spatial,const std::vector<Unit>& units,
+                    const std::vector<nav::Point>& tick_start,const Unit& u) {
+    constexpr int reach=detour_lookahead;
+    std::vector<uint32_t> nearby;
+    spatial.query({u.x-reach,u.z-reach,u.x+reach,u.z+reach},nearby);
+    for (const auto id:nearby) {
+        const auto& other=units[id-1];
+        const auto p=tick_start[id-1];
+        if (other.order==Order::Move && other.move_wait<yield_after &&
+            std::max(std::abs(u.x-p.x),std::abs(u.z-p.z))<=reach) return false;
+    }
+    return true;
+}
 
 // A turn around one walker may lead straight into the next. Search only
 // settled traffic. If the full window exceeds the graph budget, shorten
@@ -127,8 +148,18 @@ StalledGroup stalled_group(const nav::World& terrain,const SpatialIndex& spatial
     const auto retry=u.detour.empty()?2:detour_retry_ticks;
     if (u.blocked_ticks==retry && (tick/2)%detour_retry_ticks!=u.id%detour_retry_ticks) return {};
     std::vector<uint32_t> nearby;
-    for (const int lookahead:{detour_lookahead,detour_lookahead/2}) {
-        const int window=lookahead+detour_margin(lookahead);
+    // First trim just the margin to one radius, then shorten the
+    // target to one tile plus a radius. These compact searches wait
+    // for nearby Move orders so they don't cut across flowing traffic.
+    constexpr DetourWindow windows[]={{},{detour_lookahead/2},{detour_lookahead/2,unit_radius},
+        {kScale+unit_radius,unit_radius}};
+    bool checked_column=false;
+    for (const auto search:windows) {
+        if (!checked_column && search.margin==unit_radius) {
+            if (!waiting_column(spatial,units,tick_start,u)) return {};
+            checked_column=true;
+        }
+        const int window=search.lookahead+search.margin;
         const int radius=window+2*unit_radius+movement_speed;
         const auto limit=terrain.local_blocker_limit({u.x-window,u.z-window,u.x+window,u.z+window});
         spatial.query({u.x-radius,u.z-radius,u.x+radius,u.z+radius},nearby);
@@ -149,7 +180,7 @@ StalledGroup stalled_group(const nav::World& terrain,const SpatialIndex& spatial
         }
         if (blockers.size()>limit) continue;
         if (passing || blockers.size()<2) return {};
-        return {std::move(blockers),lookahead};
+        return {std::move(blockers),search};
     }
     return {};
 }
@@ -292,7 +323,9 @@ std::vector<nav::Rect> stationary_group(const nav::World& terrain,const SpatialI
             !(in_gap(goal.z,obstacle.z,other.z) && beside_both(goal.x,obstacle.x,other.x))) continue;
         if (distance>touching) narrow_goal=true;
         blockers.push_back({other.x-clearance,other.z-clearance,other.x+clearance,other.z+clearance});
-        if (blockers.size()>8) return {};
+        // A full rank can surround the obstacle with eight touching
+        // neighbors. Include the obstacle itself in that 3x3 search.
+        if (blockers.size()>(mover.order==Order::Move && mover.move_wait>=yield_after?9u:8u)) return {};
     }
     // Outside a narrow slot retain the original bucket-wide traffic priority.
     if (fringe_traffic && !narrow_goal) return {};
@@ -660,7 +693,7 @@ void Sim::step() {
         nav::Point goal;
         std::vector<nav::Rect> blockers;
         std::vector<nav::Point> fallback;
-        int lookahead=detour_lookahead;
+        DetourWindow window{};
     };
     std::vector<GroupRequest> group_requests;
     constexpr int64_t attack_range2 = int64_t(strider_range_tiles * kScale) * (strider_range_tiles * kScale);
@@ -755,6 +788,12 @@ void Sim::step() {
             u.path=navigation_.route(here,goal);
             if (u.path.empty()) { u.next_x=u.x; u.next_z=u.z; continue; }
         }
+        // Rounded steps can leave a waiting walker past a terrain turn.
+        // Skip it only if the remaining line is clear. Each actual step
+        // still checks the live sweeps below.
+        if (u.order==Order::Move && u.move_wait>=yield_after && u.detour.empty() &&
+            u.path.size()>1 && navigation_.clear(here,goal) && waiting_column(spatial,units_,tick_start,u))
+            u.path.assign(1,goal);
         const auto waypoint = u.detour.empty()?u.path.front():u.detour.front();
         u.next_x=waypoint.x; u.next_z=waypoint.z;
         step_candidates(here,waypoint,candidates);
@@ -852,7 +891,7 @@ void Sim::step() {
                 if (best.empty() && stalled_crossing) {
                     auto cluster=stalled_group(navigation_,spatial,units_,tick_start,u,tick_);
                     if (!cluster.blockers.empty()) {
-                        group_requests.push_back({u.id,goal,std::move(cluster.blockers),{},cluster.lookahead});
+                        group_requests.push_back({u.id,goal,std::move(cluster.blockers),{},cluster.window});
                         continue;
                     }
                 }
@@ -900,7 +939,8 @@ void Sim::step() {
     }
     for (auto& request:group_requests) {
         auto& u=units_[request.unit_id-1];
-        auto route=navigation_.local_detour({u.x,u.z},request.goal,std::move(request.blockers),request.lookahead,detour_margin(request.lookahead));
+        auto route=navigation_.local_detour({u.x,u.z},request.goal,std::move(request.blockers),
+            request.window.lookahead,request.window.margin);
         install_detour(u,route.empty()?std::move(request.fallback):std::move(route));
     }
 
