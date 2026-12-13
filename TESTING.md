@@ -97,6 +97,27 @@ At simulated 80 ms RTT the package reported execution p95 of
 are automated local observations. The terminal loss test verified
 two capped rounds and eight archive reads.
 
+`tools/run_net_match.ps1 -Contested -SuccessReturn -Ticks 8500`
+with the named export produced two identical archives. Player 0
+won at 7,205, hash `7dadc23af13151cb`. The two clients ran for
+368.58 s on loopback. `tools/verify_net_match.py --require-cargo`
+checked 22 full playbacks, 122 prefixes, 44 commands, 82 phases,
+10 offline return reads and 39 corruptions (`contested-audit/summary.json`).
+After the match audit and profiles completed, the isolated 50-walker
++20 exchange repeated all arrivals, sweeps and final hash. Both peers
+reported zero stalls and 48 retransmissions, with maximum intervals
+58.187 and 52.442 ms. See `isolated-50/exchange`. The earlier stalls
+have no established cause.
+
+Packaged 1080p `tools/profile.ps1` at 100 and 250 per team with
+60 warmup and 300 measured frames gave 20.782 and 72.444 ms wall
+interval p99, both above target. Check `profile-checks.json` and
+`runtime-review.jpg`. Concurrent native match audit, development
+hardware and an opening formation limit the measurement. Human
+play, balance, representative hardware, physical links, sustained
+30-minute matches and shipping gates remain open.
+
+
 
 
 

@@ -42,6 +42,15 @@ agree through all 4,000 ticks. See `TESTING.md` for replay, match
 and sweep receipts. The 200/500 runs passed collision checks at
 2.200/3.055 ms step p95 on this host but neither made an arrival.
 
+The Windows package passed both offline outcomes and restarts,
+six transport cases and a two-client loopback victory at 7,205.
+The isolated +20 crossing confirmed all 50 without the earlier
+stalls. Frame p99 was 20.782/72.444 ms at 1080p for 200/500.
+No shipping claim. Remote dev still points to 98abc20. Publication
+remains blocked on explicit authorization for the earlier verification
+ledger in the outgoing history.
+
+
 
 
 

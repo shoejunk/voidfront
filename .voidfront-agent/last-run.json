@@ -1,365 +1,220 @@
 {
-  "run": "2026-12-11-crowd",
-  "checkpoint_utc": "2026-12-12T05:24:30.185789+00:00",
+  "run": "2026-12-12-stagger",
   "branch": "dev",
-  "baseline_commit": "827249460cbf8c5186789704bd650a7937edd774",
-  "simulation_commit": "9bf1405ab870787ec50d53ee37915a30fc741377",
-  "package_source": "b1f7440821062b6ddd586877324d8535af6d9e1f",
+  "baseline_commit": "4d4e503e0e6024581e5abbfecee8aa9d82ef3eff",
+  "simulation_commit": "7171bfe615a15ff979f6097bf36a17afc3f05b96",
+  "package_source": "a235e2e36b7d9ad92ba80291cf989837b509a813",
   "last_verified_remote_dev": "98abc20bb7c5fda4f58dc21173a015b06d3a19c4",
-  "pending_publication": "Prior automatic approval rejection requires explicit authorization for the verification ledger in the outgoing history.",
+  "pending_publication": "Prior automatic approval rejection requires explicit authorization for the outgoing ledger.",
   "protocol": 14,
-  "content_id": "e71274d3b7879230",
-  "package": "C:\\dev\\voidfront\\artifacts\\crowd-windows-2026-12-11\\Voidfront.exe",
+  "content_id": "80e1126df5cf93e8",
+  "package": "C:\\dev\\voidfront\\artifacts\\ranks-windows-2026-12-12\\Voidfront.exe",
   "distribution_sha256": {
-    "glass-reach-opening.vfr": "42363b24035550932a5c6e0d1fee6076a11dbedf636cc96acf69e938a1a7b10d",
+    "glass-reach-opening.vfr": "30c45f2ff2a83a6bc693107b09ad309ebf6f19e20755c371ccf4967b47f23b2c",
     "GODOT_CPP_LICENSE.md": "26a5b210d90760156ce886267ce9df235787dcc6cebfd7ecd95ef5b6fdcc95bf",
     "PLAY.md": "d895091caf7471348bab1893da900dc8ddaf626271e1026685e69e5669cccd4f",
     "Voidfront.exe": "d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562",
-    "Voidfront.pck": "396f482ec1dcfdd3b42d224d17848b2fff2041724eb4f074ab2e965410823dd7",
-    "voidfront_bridge.dll": "1abdc449e66be9d0feb5303b3805c33b283a29efeb6fec712ed21482ba5ed3eb"
+    "Voidfront.pck": "2971627f6e287d5a16864b16339f2bd6f2a9ff54af34fb7152701fa75a295c6b",
+    "voidfront_bridge.dll": "7eb0fc45a76071c6acd24e1fe0e17a1e0211ee1877f2c82cbee87ff1cafb6d7e"
   },
-  "builds": [
-    "C:\\dev\\voidfront\\artifacts\\crowd-2026-12-11\\headless-Debug.log",
-    "C:\\dev\\voidfront\\artifacts\\crowd-2026-12-11\\headless-Release.log",
-    "C:\\dev\\voidfront\\artifacts\\crowd-2026-12-11\\windows-Debug-host.log",
-    "C:\\dev\\voidfront\\artifacts\\crowd-2026-12-11\\package-host.log"
-  ],
-  "cross_build_ticks": 2000,
-  "release_repeats": 10,
-  "crossing": {
-    "cases": [
-      {
-        "case": "crowd",
-        "lead": 0,
-        "content": "e71274d3b7879230",
-        "scope": "Native replay only",
-        "hash": "258d8a0eaf7298ba",
-        "ticks": 4000,
-        "reads": 2,
-        "rows_per_read": 104026,
-        "last": 1066,
-        "arrivals": 26
-      },
-      {
-        "case": "crowd-pulse",
-        "lead": 0,
-        "content": "e71274d3b7879230",
-        "scope": "Native replay only",
-        "hash": "169e2c99bcbb5b5c",
-        "ticks": 4000,
-        "reads": 2,
-        "rows_per_read": 104026,
-        "last": 1066,
-        "arrivals": 26
-      },
-      {
-        "case": "crowd-pulse",
-        "lead": 3,
-        "content": "e71274d3b7879230",
-        "scope": "Paced loopback UDP through two native processes",
-        "hash": "37ed741ff14c213a",
-        "ticks": 1320,
-        "reads": 4,
-        "rows_per_read": 34346,
-        "last": 1047,
-        "arrivals": 26
-      },
-      {
-        "case": "crowd",
-        "lead": 3,
-        "content": "e71274d3b7879230",
-        "scope": "Paced loopback UDP through two native processes",
-        "hash": "a35a21da61c0aa48",
-        "ticks": 1320,
-        "reads": 4,
-        "rows_per_read": 34346,
-        "last": 1047,
-        "arrivals": 26
-      },
-      {
-        "case": "crowd-pulse",
-        "lead": 20,
-        "content": "e71274d3b7879230",
-        "scope": "Paced loopback UDP through two native processes",
-        "hash": "34d30a2ffdc63359",
-        "ticks": 1320,
-        "reads": 4,
-        "rows_per_read": 34346,
-        "last": 1069,
-        "arrivals": 26
-      },
-      {
-        "case": "crowd",
-        "lead": 20,
-        "content": "e71274d3b7879230",
-        "scope": "Paced loopback UDP through two native processes",
-        "hash": "15c4e5322a3a179b",
-        "ticks": 1320,
-        "reads": 4,
-        "rows_per_read": 34346,
-        "last": 1069,
-        "arrivals": 26
-      }
-    ],
-    "viewer_hash": "691b4519979173fa",
-    "film": "C:\\dev\\voidfront\\artifacts\\crowd-2026-12-11\\visual\\crowd-comparison.mp4",
-    "film_sha256": "aa67755bef96d8c5485ddcf85f56e91dce7d38b7e0a9db23370ee22c7cab38b6",
-    "sweep": "C:\\dev\\voidfront\\artifacts\\crowd-2026-12-11\\audit\\final-diff.json",
-    "small_cases": 529,
-    "historical_guard_hashes": 571781,
-    "complete_groups": [
-      18,
-      101
-    ],
-    "exact_arrivals": [
-      2108,
-      4118
-    ]
-  },
-  "picking": {
-    "1280x720": {
-      "before": {
-        "50": 0,
-        "55": 0,
-        "60": 0,
-        "65": 0,
-        "70": 0,
-        "75": 0,
-        "80": 3,
-        "85": 8,
-        "90": 16,
-        "93": 22,
-        "95": 23,
-        "100": 28,
-        "105": 31,
-        "110": 39
-      },
-      "after": {
-        "50": 0,
-        "55": 0,
-        "60": 0,
-        "65": 0,
-        "70": 0,
-        "75": 0,
-        "80": 0,
-        "85": 0,
-        "90": 0,
-        "93": 0,
-        "95": 0,
-        "100": 0,
-        "105": 0,
-        "110": 5
-      }
+  "evidence": "C:\\dev\\voidfront\\artifacts\\stagger-2026-12-12",
+  "crossings": {
+    "late-40-0": {
+      "ticks": 4000,
+      "hash": "b1dd4c55392ddbd7",
+      "arrived": 40,
+      "last": 1128,
+      "reads": 2
     },
-    "1920x1080": {
-      "before": {
-        "50": 0,
-        "55": 0,
-        "60": 0,
-        "65": 0,
-        "70": 0,
-        "75": 0,
-        "80": 1,
-        "85": 6,
-        "90": 15,
-        "93": 18,
-        "95": 23,
-        "100": 25,
-        "105": 31,
-        "110": 38
-      },
-      "after": {
-        "50": 0,
-        "55": 0,
-        "60": 0,
-        "65": 0,
-        "70": 0,
-        "75": 0,
-        "80": 0,
-        "85": 0,
-        "90": 0,
-        "93": 0,
-        "95": 0,
-        "100": 0,
-        "105": 0,
-        "110": 4
-      }
+    "late-40-reissue-0": {
+      "ticks": 4000,
+      "hash": "c2412823a867beac",
+      "arrived": 40,
+      "last": 1128,
+      "reads": 2
+    },
+    "one-late-36-0": {
+      "ticks": 4000,
+      "hash": "b7413a10bde9acef",
+      "arrived": 36,
+      "last": 1408,
+      "reads": 2
+    },
+    "crowd-50-0": {
+      "ticks": 4000,
+      "hash": "02c2a5ee5bb25bd6",
+      "arrived": 33,
+      "last": 1295,
+      "reads": 2
+    },
+    "late-40-3": {
+      "ticks": 1600,
+      "hash": "ae140e43f011fb78",
+      "arrived": 40,
+      "last": 1290,
+      "reads": 4,
+      "transport": [
+        {
+          "retransmits": 54,
+          "stall_count": 0,
+          "stall_ms": 0,
+          "confirmed_ticks": 1600,
+          "tick_interval_max_ms": 75.7934
+        },
+        {
+          "retransmits": 53,
+          "stall_count": 0,
+          "stall_ms": 0,
+          "confirmed_ticks": 1600,
+          "tick_interval_max_ms": 72.7492
+        }
+      ]
+    },
+    "one-late-36-20": {
+      "ticks": 1600,
+      "hash": "bd3ca94750937b40",
+      "arrived": 36,
+      "last": 1166,
+      "reads": 4,
+      "transport": [
+        {
+          "retransmits": 63,
+          "stall_count": 0,
+          "stall_ms": 0,
+          "confirmed_ticks": 1600,
+          "tick_interval_max_ms": 94.6296
+        },
+        {
+          "retransmits": 65,
+          "stall_count": 0,
+          "stall_ms": 0,
+          "confirmed_ticks": 1600,
+          "tick_interval_max_ms": 70.6229
+        }
+      ]
+    },
+    "late-40-20": {
+      "ticks": 1600,
+      "hash": "91ca06740a21ce16",
+      "arrived": 14,
+      "last": 1035,
+      "reads": 4,
+      "transport": [
+        {
+          "retransmits": 48,
+          "stall_count": 0,
+          "stall_ms": 0,
+          "confirmed_ticks": 1600,
+          "tick_interval_max_ms": 63.7035
+        },
+        {
+          "retransmits": 48,
+          "stall_count": 0,
+          "stall_ms": 0,
+          "confirmed_ticks": 1600,
+          "tick_interval_max_ms": 58.7675
+        }
+      ]
+    },
+    "crowd-50-20": {
+      "ticks": 1600,
+      "hash": "4213d5a095059c8d",
+      "arrived": 50,
+      "last": 1515,
+      "reads": 4,
+      "transport": [
+        {
+          "retransmits": 87,
+          "stall_count": 0,
+          "stall_ms": 0,
+          "confirmed_ticks": 1600,
+          "tick_interval_max_ms": 106.2133
+        },
+        {
+          "retransmits": 1410,
+          "stall_count": 4,
+          "stall_ms": 126,
+          "confirmed_ticks": 1600,
+          "tick_interval_max_ms": 119.3501
+        }
+      ]
+    },
+    "isolated-50": {
+      "ticks": 1600,
+      "hash": "4213d5a095059c8d",
+      "arrived": 50,
+      "last": 1515,
+      "reads": 4,
+      "transport": [
+        {
+          "retransmits": 48,
+          "stall_count": 0,
+          "stall_ms": 0,
+          "confirmed_ticks": 1600,
+          "tick_interval_max_ms": 58.1869
+        },
+        {
+          "retransmits": 48,
+          "stall_count": 0,
+          "stall_ms": 0,
+          "confirmed_ticks": 1600,
+          "tick_interval_max_ms": 52.4418
+        }
+      ]
+    },
+    "ranks-50": {
+      "ticks": 4000,
+      "hash": "02c2a5ee5bb25bd6",
+      "arrived": 33,
+      "last": 1295,
+      "reads": 2
+    },
+    "ranks-50-same": {
+      "ticks": 4000,
+      "hash": "9673433ec31d7fb4",
+      "arrived": 33,
+      "last": 1295,
+      "reads": 2
+    },
+    "ranks-50-one": {
+      "ticks": 4000,
+      "hash": "bc3043845fa2a190",
+      "arrived": 50,
+      "last": 2078,
+      "reads": 2
+    },
+    "ranks-50-step": {
+      "ticks": 4000,
+      "hash": "bc3043845fa2a190",
+      "arrived": 50,
+      "last": 2044,
+      "reads": 2
     }
   },
-  "native_transport": 23,
-  "packaged_transport": 6,
-  "terminal_rematch": "C:\\dev\\voidfront\\artifacts\\crowd-2026-12-11\\terminal\\summary.json",
-  "offline_outcomes": {
-    "victory": 4462,
-    "defeat": 3226
-  },
-  "contested": {
-    "receipt": "C:\\dev\\voidfront\\artifacts\\crowd-2026-12-11\\contested-audit\\summary.json",
-    "match": {
-      "ticks": 7205,
-      "winner": 0,
-      "final_hash": "7dadc23af13151cb",
-      "first_outcome_tick": 7205
+  "dense": {
+    "100": {
+      "rows": 800200,
+      "oblique_steps": 47554,
+      "stationary_stop_samples": 0,
+      "verified_commands": 2,
+      "stop_hold_subjects": 0,
+      "full_swept_clearance": true
     },
-    "full_replays": 22,
-    "replay_prefixes": 119,
-    "offline_returns": 10,
-    "rejected": 39
+    "250": {
+      "rows": 2000500,
+      "oblique_steps": 119659,
+      "stationary_stop_samples": 0,
+      "verified_commands": 2,
+      "stop_hold_subjects": 0,
+      "full_swept_clearance": true
+    }
   },
-  "development_profiles": {
-    "audit": "C:\\dev\\voidfront\\artifacts\\crowd-2026-12-11\\profile-checks.json",
-    "cases": {
-      "200": {
-        "report": "C:\\dev\\voidfront\\artifacts\\crowd-frame200-2026-12-11.json",
-        "sha256": "cc7d21497b4c503236ad88c2330b54da8aae330010d9fd151fd93cd313fbfbb3",
-        "wall_interval_usec": {
-          "count": 300,
-          "maximum": 23755,
-          "mean": 18096.8,
-          "p50": 17952,
-          "p95": 19440,
-          "p99": 21042,
-          "total": 5429040.0
-        }
-      },
-      "500": {
-        "report": "C:\\dev\\voidfront\\artifacts\\crowd-frame500-2026-12-11.json",
-        "sha256": "03d07f30cdc12afd8f16a17140398aecffcd4e3c2b71525c5d6bf5c8128cab5f",
-        "wall_interval_usec": {
-          "count": 300,
-          "maximum": 76014,
-          "mean": 61300.7,
-          "p50": 61578,
-          "p95": 69881,
-          "p99": 73980,
-          "total": 18390210.0
-        }
-      }
-    },
-    "headless": [
-      {
-        "count": 200,
-        "build": "before",
-        "p95": 2.1728,
-        "p99": 2.576,
-        "peak": 5586944,
-        "over4": 0,
-        "over8": 0
-      },
-      {
-        "count": 200,
-        "build": "final",
-        "p95": 2.1328,
-        "p99": 2.4392,
-        "peak": 5722112,
-        "over4": 0,
-        "over8": 0
-      },
-      {
-        "count": 200,
-        "build": "final",
-        "p95": 2.1481,
-        "p99": 2.5487,
-        "peak": 5722112,
-        "over4": 0,
-        "over8": 0
-      },
-      {
-        "count": 200,
-        "build": "before",
-        "p95": 2.6791,
-        "p99": 3.4571,
-        "peak": 5582848,
-        "over4": 24,
-        "over8": 1
-      },
-      {
-        "count": 500,
-        "build": "before",
-        "p95": 2.9293,
-        "p99": 3.149,
-        "peak": 5922816,
-        "over4": 0,
-        "over8": 0
-      },
-      {
-        "count": 500,
-        "build": "final",
-        "p95": 3.0058,
-        "p99": 3.3298,
-        "peak": 6025216,
-        "over4": 3,
-        "over8": 0
-      },
-      {
-        "count": 500,
-        "build": "final",
-        "p95": 3.2779,
-        "p99": 3.8298,
-        "peak": 6021120,
-        "over4": 28,
-        "over8": 1
-      },
-      {
-        "count": 500,
-        "build": "before",
-        "p95": 3.3333,
-        "p99": 3.754,
-        "peak": 5922816,
-        "over4": 19,
-        "over8": 0
-      }
-    ],
-    "rtt80": [
-      {
-        "suite": "client-transport",
-        "execution_p95_ms": [
-          175.311,
-          141.849
-        ],
-        "feedback_p95_ms": [
-          5.142,
-          5.954
-        ]
-      },
-      {
-        "suite": "serial-rtt80-1",
-        "execution_p95_ms": [
-          141.92,
-          141.765
-        ],
-        "feedback_p95_ms": [
-          3.984,
-          3.961
-        ]
-      },
-      {
-        "suite": "serial-rtt80-2",
-        "execution_p95_ms": [
-          141.862,
-          141.812
-        ],
-        "feedback_p95_ms": [
-          3.864,
-          4.676
-        ]
-      }
-    ]
+  "match": {
+    "ticks": 7205,
+    "winner": 0,
+    "runs": 22,
+    "prefixes": 122,
+    "archive_sha256": "cd9bccc922c2c061fa98cbb7f08dba480f4a240872a030c214932dbebea06401"
   },
-  "next_crowd": {
-    "original": "late-40-plain",
-    "control": "late-40-reissue",
-    "fixtures": {
-      "C:\\dev\\voidfront\\.voidfront-agent\\replays\\2026-12-11-crowd-50-plain.vfr": "c618d44c9ddbda8b5b0c29e6c186b4aaa90e848fad744f36dddacbce6844c5bd",
-      "C:\\dev\\voidfront\\.voidfront-agent\\replays\\2026-12-11-crowd-50-pulse.vfr": "0593e050d873f1099f0f57037da8e3287df5f569267e308584ba823bded5e226",
-      "C:\\dev\\voidfront\\.voidfront-agent\\replays\\2026-12-11-crowd-50-short.vfr": "d4bc711baeddc52f8d63bcb4cd21229ef35458ec590f914b8921a0f5cec49ed6",
-      "C:\\dev\\voidfront\\.voidfront-agent\\replays\\2026-12-11-late-40-plain.vfr": "941e60f0ccfbcb1dcfa25cd29971239e6a7df1fb17ae3abe9a4b92935312f447",
-      "C:\\dev\\voidfront\\.voidfront-agent\\replays\\2026-12-11-late-40-reissue.vfr": "f3f2039939ae6befd08f5ea8338e6d399c042dca35b78020d523f67cbd4d9e23",
-      "C:\\dev\\voidfront\\.voidfront-agent\\replays\\2026-12-11-one-late-36.vfr": "efe05dcbebfb7bcaf8de969e8cc7b8b69968762a130fdee46d0af191e15755d6"
-    },
-    "audits": [
-      "C:\\dev\\voidfront\\artifacts\\crowd-2026-12-11\\late-replays.json",
-      "C:\\dev\\voidfront\\artifacts\\crowd-2026-12-11\\extra-replays.json"
-    ]
-  }
+  "checkpoint_utc": "2026-12-13T05:24:52.832734+00:00"
 }
