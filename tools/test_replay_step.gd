@@ -61,12 +61,52 @@ func check_packed_selection(live: RefCounted) -> void:
 	# with the health bar and its selection outline.
 	var labels: Array[Rect2] = []
 	var bar: Rect2 = game.hud._health_bar_rect(right, 24, labels, {}, game.hud.get_viewport_rect().size, true)
+	check(game.hud._inspection_leader(right, bar).is_empty(), "vertical clearance needs no leader")
 	for height in [0.775, 0.93, 1.05]:
 		var roof: Vector2 = game.camera.unproject_position(left + Vector3.UP * height)
 		check(not bar.grow(3).has_point(roof), "inspected bar obscures adjacent roof at %.2f" % height)
 	var center: Vector2 = game.camera.unproject_position(left + Vector3.UP * 0.5)
 	game._select(center - Vector2(6, 2), center + Vector2(6, 2), false)
 	check(game.selected == [1], "drag selection keeps its original center")
+	check_packed_inspection(game)
+
+func check_packed_inspection(game) -> void:
+	# Freeze the projected column from tick 520 of the 20 vs 20 crossing
+	# (guest two ticks late). Use displayed poses so a route change cannot
+	# silently remove this layout from the regression.
+	var poses := [Vector2(16337, 16532), Vector2(16352, 16352), # 14, 11
+		Vector2(16352, 16224), Vector2(16224, 16320)] # 9, 30
+	game.camera_target = Vector3(64, 0, 60.862694)
+	game._update_camera()
+	for i in poses.size():
+		game.actors[i + 1].root.position = Vector3(poses[i].x, 0, poses[i].y) / 256.0
+	var owner: Vector3 = game.actors[1].root.position
+	var labels: Array[Rect2] = []
+	var view: Vector2 = game.hud.get_viewport_rect().size
+	var bar: Rect2 = game.hud._health_bar_rect(owner, 24, labels, {}, view, true)
+	var leader: PackedVector2Array = game.hud._inspection_leader(owner, bar)
+	var screen: Vector2 = game.camera.unproject_position(owner + Vector3.UP * 1.8)
+	check(leader.size() == 2, "a lateral bar needs a leader")
+	if leader.size() != 2: return
+	check(absf(bar.get_center().x - screen.x) <= 48 and absf(bar.position.y - screen.y) <= 18,
+		"inspected bar stays local")
+	var roof: Vector2 = game.camera.unproject_position(owner + Vector3.UP * 0.93)
+	check(bar.grow(1).has_point(leader[0]) and roof.distance_to(leader[1]) <= 7, "leader links bar and owner")
+	for i in poses.size():
+		for height in [0.775, 0.93, 1.05]:
+			var at: Vector3 = game.actors[i + 1].root.position + Vector3.UP * height
+			var target: Vector2 = game.camera.unproject_position(at)
+			check(not bar.grow(3).has_point(target), "column bar covers pose %d at %.3f" % [i, height])
+			var nearest := Geometry2D.get_closest_point_to_segment(target, leader[0], leader[1])
+			check(nearest.distance_to(target) >= 3, "leader covers pose %d at %.3f" % [i, height])
+	# Reserve the first choice as an existing health bar and try again.
+	var cell := Vector2i((bar.get_center() / 48.0).floor())
+	var cells := {cell: [bar.grow(3)]}
+	var alternate: Rect2 = game.hud._health_bar_rect(owner, 24, labels, cells, view, true)
+	check(cells[cell][0] == bar.grow(3) and not alternate.grow(3).intersects(bar), "respect a resting bar")
+	check(not game.hud._inspection_leader(owner, alternate).is_empty(), "use another free side")
+	var plain: Rect2 = game.hud._health_bar_rect(owner, 24, labels, {}, view)
+	check(is_equal_approx(plain.get_center().x, screen.x), "uninspected health remains centered")
 
 func check_move_progress(live: RefCounted) -> void:
 	live.reset_scale(42, 1, false)

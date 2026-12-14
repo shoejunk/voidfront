@@ -382,6 +382,9 @@ func _status_panel_rect(allow_compact := true) -> Rect2:
 		panel_size.y += maxi(0, connection.get_line_count() - 2) * 18
 	return Rect2(Vector2(16, 12), panel_size)
 
+func _replay_selection_panel(view: Vector2) -> Rect2:
+	return Rect2(16, view.y - 67, minf(965, selection.get_minimum_size().x + 48), 50)
+
 func _draw_info_panels(view: Vector2) -> void:
 	var panel := _status_panel_rect()
 	draw_rect(panel, Color(0.025, 0.047, 0.055, 0.94))
@@ -389,8 +392,7 @@ func _draw_info_panels(view: Vector2) -> void:
 	var extra_help_height := 32 if is_instance_valid(game) and game.economy else 0
 	if selection.visible:
 		var info_panel := Rect2(16, view.y - 131 - extra_help_height, 965, 114 + extra_help_height)
-		if game.replay_playback:
-			info_panel = Rect2(16, view.y - 67, minf(965, selection.get_minimum_size().x + 48), 50)
+		if game.replay_playback: info_panel = _replay_selection_panel(view)
 		draw_rect(info_panel, Color(0.025, 0.047, 0.055, 0.96))
 		draw_line(info_panel.position, info_panel.position + Vector2(info_panel.size.x, 0), Color("4b777b"), 1)
 
@@ -433,6 +435,7 @@ func _draw() -> void:
 	var bar_cells := {}
 	var resting: Array[Dictionary] = []
 	var active: Array[Dictionary] = []
+	var inspection: Dictionary = {}
 	for u in game.current.units:
 		if u.hp <= 0 or not game._entity_visible(u):
 			continue
@@ -440,10 +443,14 @@ func _draw() -> void:
 		var at := map_rect.position + Vector2(u.x, u.z) / 256.0 * map_scale
 		draw_circle(at, 2.5, color)
 		if game.actors.has(u.id) and (not game.scale128 or selected_ids.has(u.id) or u.hp < game.max_hp):
-			if u.order == game.Action.STOP or u.order == game.Action.HOLD: resting.append(u)
+			if game.scale128 and game.replay_playback and game.selected.size() == 1 and selected_ids.has(u.id):
+				inspection = u
+			elif u.order == game.Action.STOP or u.order == game.Action.HOLD: resting.append(u)
 			else: active.append(u)
 	# Allocate resting bars first so a passing unit cannot displace a holder's bar.
 	resting.append_array(active)
+	# The replay callout must work around all existing bars.
+	if not inspection.is_empty(): resting.append(inspection)
 	for u in resting:
 		var actor: Node3D = game.actors[u.id].root
 		if game.camera.is_position_behind(actor.position): continue
@@ -452,6 +459,13 @@ func _draw() -> void:
 		var bar := _health_bar_rect(actor.position, bar_width, label_rects, bar_cells, view, inspected)
 		drawn_health_bars[u.id] = bar
 		var color := Color("64e5df") if u.player == 0 else Color("fda06d")
+		if inspected and game.scale128:
+			var leader := _inspection_leader(actor.position, bar)
+			if not leader.is_empty():
+				draw_line(leader[0], leader[1], Color("102128"), 4, true)
+				draw_circle(leader[1], 3.25, Color("102128"), true, -1, true)
+				draw_line(leader[0], leader[1], Color("eaf1e9"), 1.5, true)
+				draw_circle(leader[1], 1.75, Color("eaf1e9"), true, -1, true)
 		draw_rect(bar, Color("102128"))
 		draw_rect(Rect2(bar.position, Vector2(bar_width * clampf(float(u.hp) / float(u.max_hp), 0, 1), 3)), color)
 		if inspected:
@@ -481,22 +495,65 @@ func _economy_label_rects() -> Array[Rect2]:
 		rects.append(world_label_rect(label, pixels_per_unit))
 	return rects
 
+const SIDE_REACH := 48
+const MAX_SHIFT := 18.0
+
+func _side_leader(roof: Vector2, bar: Rect2, side: float) -> PackedVector2Array:
+	# End on the near shoulder, outside the five-pixel target margin.
+	var tip := roof + Vector2(side * 6, 0)
+	var edge := bar.get_center() - Vector2(side * bar.size.x / 2, 0)
+	return PackedVector2Array([edge, tip])
+
+func _inspection_leader(position_on_map: Vector3, bar: Rect2) -> PackedVector2Array:
+	var roof: Vector2 = game.camera.unproject_position(position_on_map + Vector3.UP * 0.93)
+	var shift := bar.get_center().x - roof.x
+	if absf(shift) < 0.5: return PackedVector2Array()
+	return _side_leader(roof, bar, signf(shift))
+
+func _side_bar(roof: Vector2, bar: Rect2, blockers: Array[Rect2], view: Vector2) -> Rect2:
+	for panel in world_label_panels(): blockers.append(panel.grow(3))
+	if selection.visible: blockers.append(_replay_selection_panel(view).grow(3))
+	# Try the shortest leaders first. Require clearance across the whole
+	# connector's bounding box, even when the stroke is horizontal.
+	for distance in range(30, SIDE_REACH + 1, 9):
+		for offset in [0, -6, 6, -12, 12]:
+			for side in [-1, 1]:
+				var candidate := bar
+				candidate.position.x += side * distance
+				candidate.position.y = clampf(roof.y + offset - bar.size.y / 2,
+					bar.position.y - MAX_SHIFT, bar.position.y + MAX_SHIFT)
+				var line := _side_leader(roof, candidate, side)
+				var span := Rect2(line[0], line[1] - line[0]).abs()
+				if not Rect2(Vector2.ZERO, view).encloses(candidate.grow(3).merge(span)): continue
+				var clear := true
+				for blocker in blockers:
+					if blocker.intersects(candidate) or blocker.intersects(span, true):
+						clear = false
+						break
+				if clear: return candidate
+	return bar
+
 func _health_bar_rect(position_on_map: Vector3, width: float, labels: Array[Rect2], bar_cells: Dictionary, view: Vector2, inspected := false) -> Rect2:
 	var screen: Vector2 = game.camera.unproject_position(position_on_map + Vector3(0, 1.8, 0))
 	var desired := Rect2(screen - Vector2(width / 2.0, 0), Vector2(width, 4))
 	var bar := desired if labels.is_empty() else _place_health_bar(desired, labels, view.y)
 	if not Rect2(Vector2.ZERO, view).intersects(bar): return bar
-	# Keep each bar horizontally centered on its unit. Nearby bars can share
-	# that span, so look for a small vertical separation.
-	const MAX_SHIFT := 18.0
+	# Prefer a small vertical separation. Only a lone replay inspection can
+	# use the extra space to either side if that fails.
 	const CELL_SIZE := 48.0 # Wider than any health bar including its gutter.
 	var reach := bar.grow_individual(0, MAX_SHIFT, 0, MAX_SHIFT)
 	var cell := Vector2i((bar.get_center() / CELL_SIZE).floor())
 	var blockers: Array[Rect2] = []
+	var horizontal_cells := 1
+	var inspected_roof := Vector2.ZERO
 	# Only the single inspected walker gets an outline. Keep it off nearby
 	# click targets, including walkers without a visible health bar.
 	if inspected and game.scale128:
+		horizontal_cells = 2
+		reach = reach.grow_individual(SIDE_REACH, 0, SIDE_REACH, 0)
 		var camera: Camera3D = game.camera
+		inspected_roof = camera.unproject_position(position_on_map + Vector3.UP * 0.93)
+		reach = reach.expand(inspected_roof)
 		var center: Vector3 = game.camera_target
 		# The orthographic camera projects the same vertical span everywhere.
 		var to_aim := camera.unproject_position(center + Vector3.UP * 0.775) - camera.unproject_position(center + Vector3.UP * 1.05)
@@ -507,7 +564,7 @@ func _health_bar_rect(position_on_map: Vector3, width: float, labels: Array[Rect
 			var target := Rect2(roof, to_aim).abs().grow(5)
 			if reach.intersects(target): blockers.append(target)
 	for cy in range(cell.y - 1, cell.y + 2):
-		for cx in range(cell.x - 1, cell.x + 2):
+		for cx in range(cell.x - horizontal_cells, cell.x + horizontal_cells + 1):
 			var key := Vector2i(cx, cy)
 			if not bar_cells.has(key): continue
 			for neighbor: Rect2 in bar_cells[key]:
@@ -518,6 +575,8 @@ func _health_bar_rect(position_on_map: Vector3, width: float, labels: Array[Rect
 		# In a saturated crowd, keep the readout attached to its own unit.
 		if absf(separated.position.y - bar.position.y) <= MAX_SHIFT:
 			bar = separated
+		elif inspected and game.scale128:
+			bar = _side_bar(inspected_roof, bar, blockers, view)
 	cell = Vector2i((bar.get_center() / CELL_SIZE).floor())
 	if not bar_cells.has(cell): bar_cells[cell] = []
 	bar_cells[cell].append(bar.grow(3))

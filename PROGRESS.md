@@ -21,6 +21,18 @@ lost, 41 earlier and 52 later by up to 67 ticks. The 200/500 traces
 still have no arrivals despite passing full motion audits. See
 `artifacts/forward-2026-12-13` and the movement review.
 
+The single inspected Scale128 replay bar can move sideways and
+point back to the walker when vertical separation fails. The
+tick 520 regression failed before and passed in source and the
+exported PCK. Across 319 sampled roof points per resolution,
+overlaps fell from 24 to five at 720p and 25 to five at 1080p.
+One 720p click still picks 9 instead of 11. Inspect the jump at
+541 in `visual/after-hud.mp4`. No click behavior changed.
+
+Debug and Release passed all 12 CTest cases in both build trees.
+All six files in `artifacts/package` match the named build
+`artifacts/forward-windows-2026-12-13/Voidfront.exe`.
+
 ## 2026-12-12 21:01 America/Los_Angeles — staggered crossings
 
 Starting on clean dev at 4d4e503. Reproduce the two-tick stagger
