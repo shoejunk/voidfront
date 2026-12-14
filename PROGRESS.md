@@ -47,6 +47,17 @@ the 38-unit host-late case. Moving 9 north by 63 coordinates at 800
 leaves 36 stuck. Moving it 64 clears all by 1,515. The roadmap and
 both independent reviews describe the paired experiment to try next.
 
+The two packaged Windows clients agreed on player 0 winning at
+7,176. All 22 full and 153 partial replay checks passed. Replaying
+the Dec 12 commands on this build matched the prior 7,205 hashes.
+At 1080p, wall interval p99 was 27.601/77.186 ms for 200/500 units.
+The first isolated 48-walker exchange timed out on both peers at
+1,173 despite matching hashes. The repeat confirmed all 1,600 ticks
+without stalls. Keep the timeout and extra Stop open. See TESTING.md
+for the commands and evidence. No human or shipping acceptance.
+Remote dev checked at 98abc20. The earlier automatic approval rejection
+still requires explicit authorization to push the verification ledger.
+
 ## 2026-12-12 21:01 America/Los_Angeles — staggered crossings
 
 Starting on clean dev at 4d4e503. Reproduce the two-tick stagger

@@ -88,6 +88,44 @@ under concurrent rendering do not establish input acceptance.
 `tools/run_terminal_loss.py` verified two rounds and eight archive
 reads. These are local two-process tests.
 
+The two rendered clients in `contested` finished in 367.96 s.
+`tools/run_net_match.ps1 -Contested -SuccessReturn -Ticks 8500`
+produced identical archives and player 0 won at tick 7,176, hash
+`18f872ee75040131`. Both players' commands differ in timing from
+Dec 12. Across all 44 ordered records, every payload outside its
+tick matches, and every tick differs. Replaying the previous
+recording with only its content identity updated reproduced the
+previous 7,205 state hashes exactly (`prior-match.json`).
+
+`tools/profile.ps1` with the named package, 60 warmup and 300
+measured frames at 1080p recorded wall interval p99 of 27.601 ms
+at 200 and 77.186 ms at 500. Both miss 16.67 ms. See
+`profile-checks.json` and `frames.jpg`. The opening formations,
+unfocused windows, concurrent archive audit and development GPU
+limit interpretation. Human, physical-link, sustained 30-minute
+match, hardware, content and shipping gates remain open.
+
+`tools/verify_net_match.py --require-cargo` checked 22 playbacks,
+153 prefixes, 82 phases, ten offline return reads and 39 corruptions
+for the Windows win (`contested-audit/summary.json`).
+
+The initial three concurrent crossing sessions had long host tick
+intervals and guest stalls. See the independent movement review.
+After all audits and rendering finished, the isolated stagger-48
+repeat timed out on both peers at 1,173. Both live traces equal
+the first 1,173 Debug hashes, with 1,172 confirmed ticks.
+Last recorded maximum intervals were 57.465 and 54.819 ms.
+Neither peer recorded a stall before the timeout. Keep
+`isolated-48/exchange` as failure evidence. The session watchdog
+checks elapsed time before draining packets. Current diagnostics
+cannot separate a scheduling pause from lost progress on the link.
+
+A second isolated exchange outside the sandbox used the same 2,000 ms
+watchdog. Both peers confirmed 1,600 ticks with zero stalls, 48
+retransmissions each and maximum intervals 57.504 and 53.345 ms.
+`repeat-48/audit.json` matches the original state hash and all 48
+arrivals across four archive reads. The timeout remains unexplained.
+
 ## 2026-12-12 — staggered traffic at Scale128
 
 Evidence under `artifacts/stagger-2026-12-12`. The original Debug and

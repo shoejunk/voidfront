@@ -1,122 +1,78 @@
 {
-  "run": "2026-12-12-stagger",
+  "run": "2026-12-13-forward",
   "branch": "dev",
-  "baseline_commit": "4d4e503e0e6024581e5abbfecee8aa9d82ef3eff",
-  "simulation_commit": "7171bfe615a15ff979f6097bf36a17afc3f05b96",
-  "package_source": "a235e2e36b7d9ad92ba80291cf989837b509a813",
+  "baseline_commit": "f9c218b7e442afaa018a0280f133d3c298214d96",
+  "simulation_commit": "e33bd468758c649366c5eb6465591121f690fb4f",
+  "package_source": "97959994a1f92d5e2e82953f6c83d2e52acb92e7",
   "last_verified_remote_dev": "98abc20bb7c5fda4f58dc21173a015b06d3a19c4",
   "pending_publication": "Prior automatic approval rejection requires explicit authorization for the outgoing ledger.",
   "protocol": 14,
-  "content_id": "80e1126df5cf93e8",
-  "package": "C:\\dev\\voidfront\\artifacts\\ranks-windows-2026-12-12\\Voidfront.exe",
+  "content_id": "1f9d798f42cc7798",
+  "package": "C:\\dev\\voidfront\\artifacts\\forward-windows-2026-12-13\\Voidfront.exe",
   "distribution_sha256": {
-    "glass-reach-opening.vfr": "30c45f2ff2a83a6bc693107b09ad309ebf6f19e20755c371ccf4967b47f23b2c",
+    "glass-reach-opening.vfr": "4a8aa646d39c86ec80ad748de805d33a02dba7977014f65e69c0dbd95b7a3178",
     "GODOT_CPP_LICENSE.md": "26a5b210d90760156ce886267ce9df235787dcc6cebfd7ecd95ef5b6fdcc95bf",
     "PLAY.md": "d895091caf7471348bab1893da900dc8ddaf626271e1026685e69e5669cccd4f",
     "Voidfront.exe": "d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562",
-    "Voidfront.pck": "2971627f6e287d5a16864b16339f2bd6f2a9ff54af34fb7152701fa75a295c6b",
-    "voidfront_bridge.dll": "7eb0fc45a76071c6acd24e1fe0e17a1e0211ee1877f2c82cbee87ff1cafb6d7e"
+    "Voidfront.pck": "7637d4e0041c9a981911e091fec0eced2afadf8bbbf04148ee839bdac7a9cfd1",
+    "voidfront_bridge.dll": "b0140793f3753d5fb03ff37d2931a22cbd785cc915c2748f7f9d3628c9bb523a"
   },
-  "evidence": "C:\\dev\\voidfront\\artifacts\\stagger-2026-12-12",
+  "evidence": "C:\\dev\\voidfront\\artifacts\\forward-2026-12-13",
   "crossings": {
-    "late-40-0": {
-      "ticks": 4000,
-      "hash": "b1dd4c55392ddbd7",
-      "arrived": 40,
-      "last": 1128,
-      "reads": 2
-    },
-    "late-40-reissue-0": {
-      "ticks": 4000,
-      "hash": "c2412823a867beac",
-      "arrived": 40,
-      "last": 1128,
-      "reads": 2
-    },
-    "one-late-36-0": {
-      "ticks": 4000,
-      "hash": "b7413a10bde9acef",
-      "arrived": 36,
-      "last": 1408,
-      "reads": 2
-    },
-    "crowd-50-0": {
-      "ticks": 4000,
-      "hash": "02c2a5ee5bb25bd6",
-      "arrived": 33,
-      "last": 1295,
-      "reads": 2
-    },
-    "late-40-3": {
-      "ticks": 1600,
-      "hash": "ae140e43f011fb78",
-      "arrived": 40,
-      "last": 1290,
-      "reads": 4,
-      "transport": [
-        {
-          "retransmits": 54,
-          "stall_count": 0,
-          "stall_ms": 0,
-          "confirmed_ticks": 1600,
-          "tick_interval_max_ms": 75.7934
-        },
-        {
-          "retransmits": 53,
-          "stall_count": 0,
-          "stall_ms": 0,
-          "confirmed_ticks": 1600,
-          "tick_interval_max_ms": 72.7492
-        }
-      ]
-    },
-    "one-late-36-20": {
-      "ticks": 1600,
-      "hash": "bd3ca94750937b40",
-      "arrived": 36,
-      "last": 1166,
-      "reads": 4,
-      "transport": [
-        {
-          "retransmits": 63,
-          "stall_count": 0,
-          "stall_ms": 0,
-          "confirmed_ticks": 1600,
-          "tick_interval_max_ms": 94.6296
-        },
-        {
-          "retransmits": 65,
-          "stall_count": 0,
-          "stall_ms": 0,
-          "confirmed_ticks": 1600,
-          "tick_interval_max_ms": 70.6229
-        }
-      ]
-    },
     "late-40-20": {
       "ticks": 1600,
-      "hash": "91ca06740a21ce16",
-      "arrived": 14,
-      "last": 1035,
+      "hash": "2b7e5daf09af5a35",
+      "arrived": 40,
+      "last": 1322,
       "reads": 4,
       "transport": [
         {
-          "retransmits": 48,
+          "retransmits": 101,
           "stall_count": 0,
           "stall_ms": 0,
           "confirmed_ticks": 1600,
-          "tick_interval_max_ms": 63.7035
+          "tick_interval_max_ms": 144.332
         },
         {
-          "retransmits": 48,
-          "stall_count": 0,
-          "stall_ms": 0,
+          "retransmits": 1996,
+          "stall_count": 18,
+          "stall_ms": 719,
           "confirmed_ticks": 1600,
-          "tick_interval_max_ms": 58.7675
+          "tick_interval_max_ms": 167.3965
         }
       ]
     },
-    "crowd-50-20": {
+    "ranks-50-0": {
+      "ticks": 4000,
+      "hash": "df0944ff6782fcf0",
+      "arrived": 50,
+      "last": 1517,
+      "reads": 2
+    },
+    "ranks-50-3": {
+      "ticks": 1600,
+      "hash": "77ad17e2c8e38ab9",
+      "arrived": 26,
+      "last": 1073,
+      "reads": 4,
+      "transport": [
+        {
+          "retransmits": 66,
+          "stall_count": 0,
+          "stall_ms": 0,
+          "confirmed_ticks": 1600,
+          "tick_interval_max_ms": 139.1372
+        },
+        {
+          "retransmits": 675,
+          "stall_count": 6,
+          "stall_ms": 289,
+          "confirmed_ticks": 1600,
+          "tick_interval_max_ms": 120.2982
+        }
+      ]
+    },
+    "ranks-50-20": {
       "ticks": 1600,
       "hash": "4213d5a095059c8d",
       "arrived": 50,
@@ -124,26 +80,49 @@
       "reads": 4,
       "transport": [
         {
-          "retransmits": 87,
+          "retransmits": 137,
           "stall_count": 0,
           "stall_ms": 0,
           "confirmed_ticks": 1600,
-          "tick_interval_max_ms": 106.2133
+          "tick_interval_max_ms": 200.9889
         },
         {
-          "retransmits": 1410,
-          "stall_count": 4,
-          "stall_ms": 126,
+          "retransmits": 1955,
+          "stall_count": 35,
+          "stall_ms": 1928,
           "confirmed_ticks": 1600,
-          "tick_interval_max_ms": 119.3501
+          "tick_interval_max_ms": 205.339
         }
       ]
     },
-    "isolated-50": {
+    "stagger-48-3": {
       "ticks": 1600,
-      "hash": "4213d5a095059c8d",
-      "arrived": 50,
-      "last": 1515,
+      "hash": "b18d7473f858d724",
+      "arrived": 48,
+      "last": 1395,
+      "reads": 4,
+      "transport": [
+        {
+          "retransmits": 137,
+          "stall_count": 0,
+          "stall_ms": 0,
+          "confirmed_ticks": 1600,
+          "tick_interval_max_ms": 194.1272
+        },
+        {
+          "retransmits": 1362,
+          "stall_count": 37,
+          "stall_ms": 2250,
+          "confirmed_ticks": 1600,
+          "tick_interval_max_ms": 180.1094
+        }
+      ]
+    },
+    "repeat-48": {
+      "ticks": 1600,
+      "hash": "b18d7473f858d724",
+      "arrived": 48,
+      "last": 1395,
       "reads": 4,
       "transport": [
         {
@@ -151,43 +130,50 @@
           "stall_count": 0,
           "stall_ms": 0,
           "confirmed_ticks": 1600,
-          "tick_interval_max_ms": 58.1869
+          "tick_interval_max_ms": 57.5044
         },
         {
           "retransmits": 48,
           "stall_count": 0,
           "stall_ms": 0,
           "confirmed_ticks": 1600,
-          "tick_interval_max_ms": 52.4418
+          "tick_interval_max_ms": 53.3449
         }
       ]
     },
-    "ranks-50": {
+    "ranks-52-retry": {
       "ticks": 4000,
-      "hash": "02c2a5ee5bb25bd6",
-      "arrived": 33,
-      "last": 1295,
+      "hash": "e6371a7a08c603cd",
+      "arrived": 26,
+      "last": 1091,
       "reads": 2
     },
-    "ranks-50-same": {
+    "host-late-38-0": {
       "ticks": 4000,
-      "hash": "9673433ec31d7fb4",
-      "arrived": 33,
-      "last": 1295,
+      "hash": "ed76574544d124e2",
+      "arrived": 2,
+      "last": 776,
       "reads": 2
     },
-    "ranks-50-one": {
+    "host-late-38-short-0": {
       "ticks": 4000,
-      "hash": "bc3043845fa2a190",
-      "arrived": 50,
-      "last": 2078,
+      "hash": "1d75faa34d4aab97",
+      "arrived": 2,
+      "last": 776,
       "reads": 2
     },
-    "ranks-50-step": {
+    "host-late-38-near-0": {
       "ticks": 4000,
-      "hash": "bc3043845fa2a190",
-      "arrived": 50,
-      "last": 2044,
+      "hash": "33c99c0627065ff3",
+      "arrived": 2,
+      "last": 776,
+      "reads": 2
+    },
+    "host-late-38-pulse-0": {
+      "ticks": 4000,
+      "hash": "a0fc881c1f336a0f",
+      "arrived": 38,
+      "last": 1515,
       "reads": 2
     }
   },
@@ -210,11 +196,26 @@
     }
   },
   "match": {
-    "ticks": 7205,
+    "ticks": 7176,
     "winner": 0,
     "runs": 22,
-    "prefixes": 122,
-    "archive_sha256": "cd9bccc922c2c061fa98cbb7f08dba480f4a240872a030c214932dbebea06401"
+    "prefixes": 153,
+    "archive_sha256": "0079a31ff67b42c60fca6939cdab753859a5348d78f9eecaf30a8d98821376c7",
+    "final_hash": "18f872ee75040131"
   },
-  "checkpoint_utc": "2026-12-13T05:24:52.832734+00:00"
+  "checkpoint_utc": "2026-12-14T05:22:06.457729+00:00",
+  "independent_review_commit": "23e4fa04b3bad21f2d59271623c07479b82f4cd5",
+  "transport": "transport-repeat (all six passed), extra guest Stop in initial client-transport/clean",
+  "next": "Use host-late-38 near and pulse, test a two-unit lateral detour without issuing new orders",
+  "incomplete_exchange": {
+    "path": "isolated-48/exchange",
+    "error": "Both peers timed out waiting for input/checksum",
+    "ticks": 1173,
+    "confirmed": 1172,
+    "matching_prefix": true
+  },
+  "profile_wall_p99_ms": [
+    27.601,
+    77.186
+  ]
 }

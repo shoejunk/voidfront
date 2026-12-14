@@ -22,6 +22,14 @@ In the inspected replay, test retaining a valid side placement across
 518–550 to remove the jump at 541. Recheck reverse stepping and seeks,
 bar ownership and the independent 720p roof miss. See the visual review.
 
+For transport, preserve the failed `isolated-48/exchange` under
+`artifacts/forward-2026-12-13`. Both peers timed out at 1,173 after
+matching every tick. Record loop gaps, elapsed time since last progress
+and latest received frame/checksum when the watchdog trips. Compare
+the isolated 48 +3 with intentional loss and disconnect cases before
+changing timeout behavior. Keep the three-input Windows smoke assertion
+and investigate the extra guest Stop in `client-transport/clean`.
+
 ## 2026-12-12 — open space ahead of the last 17 walkers
 
 Start with `.voidfront-agent/replays/2026-12-12-ranks-50-*.vfr`,
