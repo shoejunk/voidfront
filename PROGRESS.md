@@ -33,6 +33,20 @@ Debug and Release passed all 12 CTest cases in both build trees.
 All six files in `artifacts/package` match the named build
 `artifacts/forward-windows-2026-12-13/Voidfront.exe`.
 
+Both 4,000-tick packaged viewpoints matched native playback. Watch
+`visual/after-crossing.mp4` for the old and new passage. Even with
+all 50 arriving, walker 22 waits 31.2 seconds. The 23 native transport
+cases passed. Four 1,600-tick UDP crossings agreed, including a +3
+start that leaves 24 of 50 behind. The +3 start of 48 incurred 2.25 s
+of guest stalls during concurrent work. Both offline outcomes and
+restarts passed. The first Windows transport run captured an extra
+Stop. Six fresh cases and the two-round disconnect test passed.
+
+Six new recordings preserve the next jams and controls. Start with
+the 38-unit host-late case. Moving 9 north by 63 coordinates at 800
+leaves 36 stuck. Moving it 64 clears all by 1,515. The roadmap and
+both independent reviews describe the paired experiment to try next.
+
 ## 2026-12-12 21:01 America/Los_Angeles — staggered crossings
 
 Starting on clean dev at 4d4e503. Reproduce the two-tick stagger

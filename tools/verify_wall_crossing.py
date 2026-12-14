@@ -12,12 +12,13 @@ from verify_peer_replay import run, split_recording
 from verify_scale import assigned_slots, audit_ledger, read_commands
 
 
-def crossing(fixture, count, guest_tick=0, *followups):
+def crossing(fixture, count, guest_tick=0, *followups, host_tick=0):
     opening = [
-        dict(tick=0, sequence=1, player=0, order=1, x=27776, z=16512, units=list(range(1, count+1))),
+        dict(tick=host_tick, sequence=1, player=0, order=1, x=27776, z=16512, units=list(range(1, count+1))),
         dict(tick=guest_tick, sequence=1, player=1, order=1, x=5248, z=16512,
              units=list(range(count+1, 2*count+1))),
     ]
+    opening.sort(key=lambda command: command['tick'])
     # Even with a pulse or reissue, only the opening formation slots count.
     destinations = {uid: slot for move in opening
                     for uid, slot in zip(move['units'], assigned_slots(move), strict=True)}
@@ -73,6 +74,15 @@ CASES = {
         dict(tick=1500, sequence=2, player=0, order=1, x=16342, z=z, units=[23]),
         dict(tick=1501, sequence=3, player=0, order=1, x=27520, z=17024, units=[23]),
     ) for label, z in [('one', 15743), ('step', 15870)]},
+    'stagger-48': crossing('2026-12-13-stagger-48.vfr', 24),
+    'host-late-38': crossing('2026-12-13-host-late-38-plain.vfr', 19, host_tick=1),
+    **{f'host-late-38-{label}': crossing(
+        f'2026-12-13-host-late-38-{label}.vfr', 19, 0,
+        dict(tick=800, sequence=2, player=0, order=1, x=16320, z=z, units=[9]),
+        dict(tick=restore, sequence=3, player=0, order=1, x=27264, z=16512, units=[9]),
+        host_tick=1,
+    ) for label, z, restore in [('short', 16096, 801), ('near', 16065, 802), ('pulse', 16064, 802)]},
+    'ranks-52': crossing('2026-12-13-ranks-52.vfr', 26),
 }
 
 

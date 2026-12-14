@@ -1,5 +1,93 @@
 # Verification ledger
 
+## 2026-12-13 — forward detours at Scale128
+
+Protocol 14, content `1f9d798f42cc7798`. Evidence under
+`artifacts/forward-2026-12-13`. The two added crowd cases fail on
+f9c218b (`red.log`). A clipped trailing extent fixes only the
+simultaneous case (`forward.log`). Allowing the paired retry beside
+waiting ranks also fixes the delayed case (`pair.log`). See
+`.voidfront-agent/review-forward-2026-12-13.md` for all 177 starts,
+the 26-tick orbit and arrival delays. The 50-walker finish still
+includes ten waits of at least 20 seconds, with walker 22 waiting
+31.2 seconds (`visual/after-wait.json`).
+
+Run `python tools/verify_wall_crossing.py --build build/headless
+--case ranks-50 --native-only --out artifacts/my-forward` with a
+fresh destination. For positive shifts replace `--native-only`
+with `--tick-lead N --ticks 1600` to use two separate paced UDP
+peers. Use `--expect-arrivals N` for the partial cases to reproduce
+their current counts. This verifies the failure, not pathfinding
+acceptance. Each audit checks both reader builds, authority hashes,
+full position sweeps, health, assigned goals and Stop on arrival.
+
+| Case | Shift | Arrivals | Last arrival | State hash |
+| --- | ---: | ---: | ---: | --- |
+| ranks-50 | 0 | 50/50 | 1517 | df0944ff6782fcf0 |
+| ranks-50 | 3 | 26/50 | 1073 | 77ad17e2c8e38ab9 |
+| ranks-50 | 20 | 50/50 | 1515 | 4213d5a095059c8d |
+| stagger-48 | 3 | 48/48 | 1395 | b18d7473f858d724 |
+| late-40 | 20 | 40/40 | 1322 | 2b7e5daf09af5a35 |
+| ranks-52 | 0 | 26/52 | 1091 | e6371a7a08c603cd |
+| host-late-38 | 0 | 2/38 | 776 | ed76574544d124e2 |
+| host-late-38-short | 0 | 2/38 | 776 | 1d75faa34d4aab97 |
+| host-late-38-near | 0 | 2/38 | 776 | 33c99c0627065ff3 |
+| host-late-38-pulse | 0 | 38/38 | 1515 | a0fc881c1f336a0f |
+
+Each unshifted run lasts 4,000 ticks. See `<case>-<shift>/audit.json`
+except for `ranks-52-retry`. Its first Debug read timed out at 60 s
+under concurrent load. Repeating with the same limit passed. Walker 9
+in the host-late cases starts the jam at (16320,16128). The near and
+pulse recordings send it to z=16065 and 16064 respectively at 800,
+restoring its original goal at 802. The shorter control restores it
+at 801 after one 32-coordinate step.
+
+`tools/build.ps1` with and without `-SimOnly` passed all 12 tests in
+Debug and Release, including the Windows Release run through
+`tools/package.ps1 -Name forward-windows-2026-12-13`. The Windows
+Debug build needed a retry outside the sandbox after MSVC C1902.
+The first network attempt held the headless Debug peer open during
+linking and ran with stale content. After relinking, all 23 cases of
+`tools/verify_network.py --build build/headless --ticks 120 --jobs 2`
+passed in `net-final`. Each standalone reader rejected 19 malformed
+inputs. All 2,000 ticks matched across builds and ten Release repeats.
+The historical comparison matched 571,781 economy hashes and both
+four-walker orbit traces. The dense traces match the immediately
+preceding build. Both crossings remain at zero arrivals. Full motion
+checks passed for 800,200 and 2,000,500 samples. Release step p95/p99
+was 2.532/2.926 and 3.496/4.130 ms under variable load (`dense.log`).
+
+### Windows build and viewer
+
+The SHA256 values in `distribution.json` match all six files in
+the default package and the named export. `tools/test_replay_step.gd`
+failed on the frozen scene before the change (`hud/red.log`) then
+passed on source and in the exported PCK with its matching bridge
+(`exported-step/engine.log`). Both 50-unit viewpoints matched all
+4,000 Debug and Release viewer hashes through `6b39ee73b90ffaf0`.
+One initial player 0 run ended without a report and was repeated.
+The viewer uses a different hash mode from the crossing table.
+See `visual/after-crossing.mp4` and `visual/after-hud.mp4`. The
+short connector leaves five overlaps per 319 sampled roof points
+at both resolutions. Its 44.96-pixel jump near 541 is worse than
+the old 21-pixel maximum. The 720p click miss persists. See
+`.voidfront-agent/review-forward-visual-2026-12-13.md`.
+
+Packaged `tools/capture.ps1` with `-Victory -Ticks 4512` and
+`-Match -Ticks 3227` passed `tools/verify_match_capture.py`.
+First outcomes were at 4,462 and 3,226. Both restarted. See
+`victory-audit`, `defeat-audit` and `outcomes.jpg`.
+
+First `tools/verify_client_network.py` run failed the three-input
+assertion in `client-transport/clean`. Guest received an additional
+Stop at event tick 45 and confirmed all 240 ticks. Cause unknown.
+Kept those reports. All six cases then passed in `transport-repeat`.
+At synthetic 80 ms RTT, execution p95 was 134.538/134.992 ms,
+display 183.099/168.565 and feedback 16.510/16.488. Sparse samples
+under concurrent rendering do not establish input acceptance.
+`tools/run_terminal_loss.py` verified two rounds and eight archive
+reads. These are local two-process tests.
+
 ## 2026-12-12 — staggered traffic at Scale128
 
 Evidence under `artifacts/stagger-2026-12-12`. The original Debug and

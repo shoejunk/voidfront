@@ -1,5 +1,27 @@
 # Continuing roadmap
 
+## 2026-12-13 — opposing pairs at exact contact
+
+Start with `.voidfront-agent/replays/2026-12-13-host-late-38-*.vfr`
+and the movement review. Player 0 moves one tick after player 1.
+Walkers 9 and 28 meet at x=16320/16448, z=16128. Moving 9 north by
+63 coordinates strands 36 walkers. Moving it 64 frees everyone.
+The independent paired intervention improved all 37 trials. Moving
+the eastbound unit south and the westbound unit north freed all 12
+one-tick staggered groups with 19 through 24 per side.
+
+Try a bounded, deterministic pair maneuver for opposing Move orders
+in a settled queue at exact contact. Check both lateral sweeps and
+the parallel continuation before proposing it. Preserve assigned
+slots, firing rules and the queue. Check live sweeps, transaction
+rollback, Stop, Hold and retargeting every step. Compare the 177
+starts, individual waits and both dense armies. Keep the 50-walker
++3 start and `2026-12-13-ranks-52.vfr` as separate controls.
+
+In the inspected replay, test retaining a valid side placement across
+518–550 to remove the jump at 541. Recheck reverse stepping and seeks,
+bar ownership and the independent 720p roof miss. See the visual review.
+
 ## 2026-12-12 — open space ahead of the last 17 walkers
 
 Start with `.voidfront-agent/replays/2026-12-12-ranks-50-*.vfr`,
