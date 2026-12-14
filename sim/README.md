@@ -83,6 +83,18 @@ Scale diagnostic: `voidfront_headless --map scale128 --profile crossing --units-
 Process verification: `pwsh -NoProfile -File sim/verify_replay.ps1 -Executable build/sim/Release/voidfront_headless.exe -OutputDirectory build/sim/replay-evidence`. The script compares full record/replay traces, verifies empty-input playback has no AI, and requires nonzero exits for malformed headers, truncated frames, excessive limits, out-of-range command ticks, foreign ownership and trailing data. Repeat with Debug and compare configuration traces. These are separate file-playback processes, not a network transport test.
 
 Cooperative following: after ordinary movement and combat decisions, unfinished
+Opposing Move orders can request a local visibility search after one
+second of waiting. Up to eight searches run per tick in blocked-age
+order, breaking ties by entity ID. Terrain and expanded swept footprints
+share a cap of 16 rectangles. If all four square searches exceed that
+cap, a final window extends 576 coordinates to the front and sides and
+256 behind the mover along the dominant axis toward its assigned slot.
+The same clipped bounds govern footprint collection, terrain capacity
+and the graph. The route targets a 512-coordinate prefix. No partial
+set of footprints is used. A distant waiting rank outside either
+walker's contact range no longer prevents a pair from staggering
+detour retries. Actual steps still check every relevant live sweep.
+
 Move units that have not moved may retry their current waypoint as an atomic
 dependency transaction. Exact relative sweeps replace the conservative occupied
 sweep box for this retry, so tangent followers can advance together. Stop, Hold,

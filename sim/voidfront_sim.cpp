@@ -114,6 +114,7 @@ nav::Rect occupied_sweep(const Unit& other,nav::Point old,int padding=0) {
 struct DetourWindow {
     int lookahead=detour_lookahead;
     int margin=detour_margin(lookahead);
+    int trailing=0;
 };
 
 struct StalledGroup {
@@ -151,18 +152,21 @@ StalledGroup stalled_group(const nav::World& terrain,const SpatialIndex& spatial
     // First trim just the margin to one radius, then shorten the
     // target to one tile plus a radius. These compact searches wait
     // for nearby Move orders so they don't cut across flowing traffic.
+    // Only after all square windows overflow, keep two tiles of progress
+    // ahead but spend just one tile of the graph on the column behind.
     constexpr DetourWindow windows[]={{},{detour_lookahead/2},{detour_lookahead/2,unit_radius},
-        {kScale+unit_radius,unit_radius}};
+        {kScale+unit_radius,unit_radius},{detour_lookahead/2,unit_radius,kScale}};
     bool checked_column=false;
     for (const auto search:windows) {
         if (!checked_column && search.margin==unit_radius) {
             if (!waiting_column(spatial,units,tick_start,u)) return {};
             checked_column=true;
         }
-        const int window=search.lookahead+search.margin;
-        const int radius=window+2*unit_radius+movement_speed;
-        const auto limit=terrain.local_blocker_limit({u.x-window,u.z-window,u.x+window,u.z+window});
-        spatial.query({u.x-radius,u.z-radius,u.x+radius,u.z+radius},nearby);
+        const auto window=terrain.local_window({u.x,u.z},{u.goal_x,u.goal_z},
+            search.lookahead+search.margin,search.trailing);
+        constexpr int pad=2*unit_radius+movement_speed;
+        const auto limit=terrain.local_blocker_limit(window);
+        spatial.query({window.min_x-pad,window.min_z-pad,window.max_x+pad,window.max_z+pad},nearby);
         std::vector<nav::Rect> blockers;
         bool passing=false;
         for (const auto id:nearby) {
@@ -170,8 +174,8 @@ StalledGroup stalled_group(const nav::World& terrain,const SpatialIndex& spatial
             const auto& other=units[id-1];
             const auto old=tick_start[id-1];
             const auto box=occupied_sweep(other,old);
-            if (box.min_x>=u.x+window || box.max_x<=u.x-window ||
-                box.min_z>=u.z+window || box.max_z<=u.z-window) continue;
+            if (box.min_x>=window.max_x || box.max_x<=window.min_x ||
+                box.min_z>=window.max_z || box.max_z<=window.min_z) continue;
             if (old!=nav::Point{other.x,other.z} ||
                 (!holds_position(other) && (other.order!=Order::Move || other.move_wait<yield_after)))
                 passing=true;
@@ -405,6 +409,15 @@ bool wait_for_pair_detour(const Unit& mover,const Unit& obstacle,const std::vect
         if (id==mover.id || id==obstacle.id || p.x<region.min_x || p.x>region.max_x ||
             p.z<region.min_z || p.z>region.max_z) continue;
         const auto& follower=units[id-1];
+        // A waiting rank near an opposing pair can keep both walkers
+        // switching sides together. Ignore only settled Move neighbors
+        // beyond possible contact with either walker on this step.
+        constexpr int contact=2*unit_radius+2*movement_speed;
+        const auto distant=[&](nav::Point q) {
+            return std::max(std::abs(p.x-q.x),std::abs(p.z-q.z))>contact;
+        };
+        if (mover.player!=obstacle.player && follower.order==Order::Move && follower.move_wait>=yield_after &&
+            distant(origin) && distant(tick_start[obstacle.id-1])) continue;
         // One allied mover behind the blocked leg can queue while the enemy
         // takes its new turn. Other nearby traffic keeps the ordinary retry.
         if (has_follower || mover.player==obstacle.player || follower.player!=mover.player ||
@@ -940,7 +953,7 @@ void Sim::step() {
     for (auto& request:group_requests) {
         auto& u=units_[request.unit_id-1];
         auto route=navigation_.local_detour({u.x,u.z},request.goal,std::move(request.blockers),
-            request.window.lookahead,request.window.margin);
+            request.window.lookahead,request.window.margin,request.window.trailing);
         install_detour(u,route.empty()?std::move(request.fallback):std::move(route));
     }
 

@@ -1,5 +1,26 @@
 # Voidfront progress
 
+## 2026-12-13 20:57 America/Los_Angeles — forward detours and replay inspection
+
+Starting on clean dev at f9c218b. Reproduce the 17 stranded walkers
+in the 50-unit crossing and the 26 stranded when orders start at
+20 and 22. Test a shorter trailing search extent with live sweeps,
+individual arrival comparisons and separate peers. Check whether a
+leader can keep the inspected replay bar clear at tick 520.
+
+Both new crowd tests failed on f9c218b. A one-tile rear limit after
+four over-capacity square searches clears the simultaneous 50 by
+1,517 and the +3 start of 48 by 1,395. The 20/22 start needed a
+separate change. Walkers 17 and 37 repeated a 26-tick cycle because
+two distant, stationary Move orders prevented a staggered retry.
+Ignoring those neighbors outside contact range for that decision
+clears all 40 by 1,322. Live sweeps and slot assignments still apply.
+
+Independent comparison of 177 starts found 60 added arrivals, none
+lost, 41 earlier and 52 later by up to 67 ticks. The 200/500 traces
+still have no arrivals despite passing full motion audits. See
+`artifacts/forward-2026-12-13` and the movement review.
+
 ## 2026-12-12 21:01 America/Los_Angeles — staggered crossings
 
 Starting on clean dev at 4d4e503. Reproduce the two-tick stagger

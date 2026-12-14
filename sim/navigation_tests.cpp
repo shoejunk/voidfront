@@ -41,6 +41,31 @@ void static_routes() {
     const World narrow({0, 0, 4096, 4096}, {{1900, 0, 2100, 1985}, {1900, 2112, 2100, 4096}}, 64);
     check(narrow.route({512, 2048}, {3584, 2048}).empty(), "too-narrow passage accepted");
 }
+void forward_windows() {
+    const World world({0,0,4096,4096}, {{600,900,768,1100}}, 0);
+    const Point start{1024,1024};
+    const auto check_window=[&](Point goal, Rect expected) {
+        const auto r=world.local_window(start,goal,576,256);
+        check(r.min_x==expected.min_x && r.min_z==expected.min_z &&
+              r.max_x==expected.max_x && r.max_z==expected.max_z,"incorrect trailing extent");
+    };
+    check_window({2048,1088},{768,448,1600,1600});
+    check_window({0,1088},{448,448,1280,1600});
+    check_window({960,2048},{448,768,1600,1600});
+    check_window({960,0},{448,448,1600,1280});
+    const auto edge=world.local_window({32,32},{2048,32},576,256);
+    check(edge.min_x==0 && edge.min_z==0,"forward window escaped map");
+    // Against the trailing edge the terrain is tangent. One coordinate
+    // farther back consumes the last available graph rectangle.
+    const Point goal{2048,1024};
+    const std::vector<Rect> blockers(16,{1100,960,1200,1100});
+    check(world.local_blocker_limit(world.local_window(start,goal,576,256))==16,
+          "trailing tangent consumed graph capacity");
+    const auto path=world.local_detour(start,goal,blockers,512,64,256);
+    check(!path.empty() && path.back()==Point{1536,1024},"forward detour missing");
+    check(world.local_detour(start,goal,blockers,512,64,257).empty(),
+          "over-budget trailing terrain ignored");
+}
 void malformed_worlds() {
     auto rejects = [](Rect bounds, std::vector<Rect> obstacles, int clearance) {
         try { const World world(bounds, obstacles, clearance); }
@@ -60,7 +85,7 @@ void malformed_worlds() {
 }
 }
 int main() {
-    try { static_routes(); malformed_worlds(); }
+    try { static_routes(); forward_windows(); malformed_worlds(); }
     catch (const std::exception& error) { std::cerr << error.what() << '\n'; return 1; }
     std::cout << "Navigation static geometry and malformed-input tests passed\n";
 }

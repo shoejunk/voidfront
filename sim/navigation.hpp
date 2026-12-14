@@ -48,14 +48,17 @@ public:
     // integer coordinate units; stable lexicographic vertices break ties.
     std::vector<Point> route(Point start, Point goal) const;
 
-    // Reserve room for terrain before scheduling a local search.
+    // Use the same clipped region for gathering sweeps, reserving terrain
+    // capacity and building the local visibility graph. Zero keeps a square.
+    Rect local_window(Point start, Point goal, std::int32_t radius, std::int32_t trailing = 0) const;
     std::size_t local_blocker_limit(Rect window) const;
 
     // Route a short prefix of the terrain path around stationary footprints.
     // Blockers are already expanded for the moving unit. An empty result also
     // covers windows exceeding the local search budget.
     std::vector<Point> local_detour(Point start, Point goal, std::vector<Rect> blockers,
-                                    std::int32_t lookahead, std::int32_t margin) const;
+                                    std::int32_t lookahead, std::int32_t margin,
+                                    std::int32_t trailing = 0) const;
 
 private:
     struct Edge {

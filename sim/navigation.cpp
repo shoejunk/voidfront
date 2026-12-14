@@ -225,6 +225,24 @@ static bool intersects(Rect rect, Rect window) {
            rect.min_z < window.max_z && rect.max_z > window.min_z;
 }
 
+Rect World::local_window(Point start, Point goal, int radius, int trailing) const {
+    if (!bounded(start, input_limit) || !bounded(goal, input_limit) ||
+        radius <= 0 || radius > expanded_limit || trailing < 0 || trailing > radius) return {};
+    Rect window{std::max(bounds_.min_x, start.x - radius), std::max(bounds_.min_z, start.z - radius),
+                std::min(bounds_.max_x, start.x + radius), std::min(bounds_.max_z, start.z + radius)};
+    if (trailing && start != goal) {
+        const int dx = goal.x - start.x, dz = goal.z - start.z;
+        if (std::abs(dx) >= std::abs(dz)) {
+            if (dx > 0) window.min_x = std::max(window.min_x, start.x - trailing);
+            else window.max_x = std::min(window.max_x, start.x + trailing);
+        } else {
+            if (dz > 0) window.min_z = std::max(window.min_z, start.z - trailing);
+            else window.max_z = std::min(window.max_z, start.z + trailing);
+        }
+    }
+    return window;
+}
+
 std::size_t World::local_blocker_limit(Rect window) const {
     auto remaining = max_local_rectangles;
     for (const auto rect : obstacles_)
@@ -233,7 +251,7 @@ std::size_t World::local_blocker_limit(Rect window) const {
 }
 
 std::vector<Point> World::local_detour(Point start, Point goal, std::vector<Rect> blockers,
-                                      std::int32_t lookahead, std::int32_t margin) const {
+                                      std::int32_t lookahead, std::int32_t margin, std::int32_t trailing) const {
     if (lookahead <= 0 || margin < 0 || lookahead > input_limit || margin > input_limit ||
         blockers.empty() || blockers.size() > max_local_rectangles) return {};
 
@@ -253,9 +271,7 @@ std::vector<Point> World::local_detour(Point start, Point goal, std::vector<Rect
         remaining -= length;
     }
     if (target == start) return {};
-    const int radius = lookahead + margin;
-    const Rect window{std::max(bounds_.min_x, start.x - radius), std::max(bounds_.min_z, start.z - radius),
-                      std::min(bounds_.max_x, start.x + radius), std::min(bounds_.max_z, start.z + radius)};
+    const auto window = local_window(start, goal, lookahead + margin, trailing);
     if (!proper(window, input_limit)) return {};
     for (const auto rect : obstacles_) {
         if (intersects(rect, window)) blockers.push_back(rect);

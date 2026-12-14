@@ -663,6 +663,8 @@ int main(int argc,char** argv) {
     run("stale_turn_at_passage",[] { opposing_groups_at_passage(20,0,2); });
     run("compact_window_at_passage",[] { opposing_groups_at_passage(18,0,1); });
     run("return_through_settled_ranks",[] { opposing_groups_at_passage(24,8,0); });
+    run("forward_window_at_passage",[] { opposing_groups_at_passage(25); });
+    run("shifted_stagger_at_passage",[] { opposing_groups_at_passage(20,20,22); });
     run("crossing_detours_at_rank_slots",crossing_detours_at_rank_slots);
     run("independent_slot_approaches",independent_slot_approaches);
     run("moving_blocker",[&] { moving_blocker(out); });
