@@ -29,12 +29,19 @@ owner inputs, full live agreement and four archive reads.
 | slots-40-3 | 0 | 4000 | 37/40 | 1126 | 274c57e70c2e934d |
 | slots-40-4 | 0 | 4000 | 40/40 | 1460 | 6147a78bf222be14 |
 | host-late-38 | 3 | 1600 | 38/38 | 1230 | eebd83e276e298d1 |
+| stagger-48 | 3 | 1600 | 48/48 | 1395 | b18d7473f858d724 |
 
-The last row is under `udp38`. Maximum polling gaps reached
+The shifted 38-walker row is under `udp38`. Maximum polling gaps reached
 182.346 and 54.229 ms during other work. The guest recorded
 37 stalls totaling 1,311 ms. Both confirmed tick 1,600.
 The new command fixtures intervene at 1,400 and restore two
 original goals at 1,403 or 1,404. The plain failure remains.
+
+After the other tests completed, `isolated-48` repeated the
+previous timeout case. Both peers confirmed all 1,600 ticks with
+zero stalls. Maximum poll gaps were 14.203/4.648 ms. Longest tick
+intervals were 56.243/52.322 ms. The tick 1,173 timeout has no
+confirmed cause. Keep the failed Dec 13 exchange for comparison.
 
 ### Verification details
 
@@ -75,6 +82,36 @@ The 720p click at (637,403) is ambiguous between 11's roof and 9's
 chassis. No picking code changed. The cropped comparison loses the
 owner near its right edge at the end. These scripted checks cannot
 establish human control quality, sustained performance or release readiness.
+
+### Windows contested match and performance
+
+`tools/run_net_match.ps1 -Contested -SuccessReturn -Ticks 8500`
+with the named package and seed 7 produced a player 0 victory at
+7,212 and offline returns on both clients. Host record under
+`contested` gives 369.78 seconds and 240,115,712/241,754,112 peak
+resident bytes. The independent client views in `combat.jpg`
+show crowded ranks and multiple dotted paths over the fog.
+Thirteen of 44 command ticks changed since Dec 13. All other
+command bytes match. With just the recording's content ID updated,
+both final native builds reproduced all 7,176 prior state hashes
+(`prior-match.json`). Use `--hash-mode state` for this comparison.
+The default reader hash differs from the first tick.
+
+Both recordings matched byte for byte. The contested audit with
+`--require-cargo` matched 22 full native replays, 154 prefixes
+and ten offline-return checks and rejected 39 corruptions.
+Final state hash `4f73642f857babef`. See `contested-audit/summary.json`.
+
+On the development host, `tools/profile.ps1` measured 300 frames
+after 60 warmup frames at 1080p. Wall interval p95/p99 in ms was
+26.586/27.965 for 200 and 87.517/93.573 for 500. Both miss the
+16.67 ms p99 budget. See `profile-checks.json` and `frames.jpg`.
+Opening ranks dominate these scenes. The 500-unit window was
+not continuously focused and native archive checks ran concurrently.
+The independent sequential headless crossing steps measured
+2.567/2.966 and 3.887/4.633 ms p95/p99, with a 12.941 ms spike
+at 500. Neither army delivered any units. These measurements
+do not satisfy the representative battle requirement.
 
 ## 2026-12-13 — forward detours at Scale128
 

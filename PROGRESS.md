@@ -41,6 +41,19 @@ Both offline outcomes and restarts passed. All six distribution
 files match artifacts/passage-windows-2026-12-14/Voidfront.exe and
 its companion files. No shipping or human-play claim.
 
+The contested Windows peers agreed on player 0 at 7,212, hash
+4f73642f857babef, and returned offline. All 22 full and 154 partial
+replays matched. Both builds reproduced all 7,176 prior match hashes
+on the old inputs. Isolated stagger-48 passed 1,600 ticks with no
+stalls. The old timeout remains unexplained. 1080p wall p99 was
+27.965/93.573 ms at 200/500, both over budget. See TESTING.
+
+Next reproduce the three friendly walkers blocked near formation
+slots in slots-40. Only restoring after four steps of a paired
+retreat and sidestep clears the new three-versus-four controls.
+See the roadmap. Remote dev verified at 98abc20. Publishing the
+outgoing ledger still requires approval after prior automatic review.
+
 ## 2026-12-13 20:57 America/Los_Angeles — forward detours and replay inspection
 
 Starting on clean dev at f9c218b. Reproduce the 17 stranded walkers

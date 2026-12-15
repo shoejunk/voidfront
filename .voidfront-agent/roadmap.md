@@ -1,5 +1,37 @@
 # Continuing roadmap
 
+## 2026-12-14 — three friendly walkers at their destination slots
+
+Start with `.voidfront-agent/replays/2026-12-14-slots-40-*.vfr`
+and the passage reviews. On the guest-late crossing 37 arrive.
+Walkers 1, 18 and 17 are in contact on z=16384 near their assigned
+slots. The first two are trying to travel east and 17 west.
+
+At tick 1,400 moving 1 west by 128 and 18 south by 128, then
+restoring both goals after three ticks leaves all three blocked.
+After four ticks, 17 can take the center and all arrive by 1,460.
+Test a bounded cooperative retreat and lateral clearance with the
+same ordinary inputs as the plain case. Validate both exits and
+the follow-through. Keep every assigned slot and queued order,
+reject blocked exits, test interruptions and audit relative sweeps.
+An explicit Move resets routes and wait history. Preserve the
+three-tick control, both 24-per-side two-tick controls, all 177
+starts and the 32 extra starts. Measure the 174-tick delay on
+22_8_0 and the 41.2 s wait on 28_0_0. Dense streams are still stuck.
+
+In replay inspection, walker 14's bar stays fixed through tick 541
+but at 512 looks attached to enemy 30. Check gutters and ownership
+through 510–517 and 543–546 in both seek directions. At 720p
+(637,403) can mean 11's roof or 9's chassis. Before changing hit
+priority, compare roof and body clicks at both resolutions. Consider
+explicit cycling through overlapping units in the replay viewer.
+
+Preserve the previous 1,173-tick timeout and extra guest Stop
+evidence. The new native peer watchdog distinguishes long gaps
+between polls from input starvation. It samples before socket drain,
+and the latest frame number can decrease on a duplicate. Keep
+the original timeout threshold and the three-event smoke assertion.
+
 ## 2026-12-13 — opposing pairs at exact contact
 
 Start with `.voidfront-agent/replays/2026-12-13-host-late-38-*.vfr`
