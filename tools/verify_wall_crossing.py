@@ -83,6 +83,14 @@ CASES = {
         host_tick=1,
     ) for label, z, restore in [('short', 16096, 801), ('near', 16065, 802), ('pulse', 16064, 802)]},
     'ranks-52': crossing('2026-12-13-ranks-52.vfr', 26),
+    'slots-40': crossing('2026-12-14-slots-40-plain.vfr', 20, guest_tick=1),
+    **{f'slots-40-{duration}': crossing(
+        f'2026-12-14-slots-40-{duration}.vfr', 20, 1,
+        dict(tick=1400, sequence=2, player=0, order=1, x=27136, z=16384, units=[1]),
+        dict(tick=1400, sequence=3, player=0, order=1, x=27392, z=16512, units=[18]),
+        dict(tick=1400+duration, sequence=4, player=0, order=1, x=27776, z=16512, units=[1]),
+        dict(tick=1400+duration, sequence=5, player=0, order=1, x=28288, z=16256, units=[18]),
+    ) for duration in (3, 4)},
 }
 
 

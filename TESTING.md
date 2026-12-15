@@ -1,5 +1,81 @@
 # Verification ledger
 
+## 2026-12-14 — exact-contact crossings, peer diagnostics and replay inspection
+
+Protocol 14, content `3e54bab62fe133cd`. Evidence under
+`artifacts/passage-2026-12-14`. See both passage reviews under
+`.voidfront-agent` for per-walker comparisons and viewer caveats.
+
+The previous simulation failed both new one-tick crossings
+(`red.log`). Early sidesteps failed both two-tick controls
+(`early-red.log`). Requiring the failed retry to coincide with
+follower rotation missed the guest-late control (`retry.log`).
+The independent retry check passed all four and the queue and
+interrupt case (`independent.log`). The tests independently
+intersect each tick's relative paths with open collision interiors.
+
+Run `python tools/verify_wall_crossing.py --build build/headless
+--case host-late-38 --native-only --out artifacts/my-passage`
+in a fresh output directory. For both partial rows supply
+`--expect-arrivals 37`. For UDP replace `--native-only` with
+`--tick-lead 3 --ticks 1600`. Each native row used both MSVC
+readers. UDP rows require two distinct processes with separate
+owner inputs, full live agreement and four archive reads.
+
+| Case | Shift | Ticks | Arrivals | Last arrival | State hash |
+| --- | ---: | ---: | ---: | ---: | --- |
+| host-late-38 | 0 | 4000 | 38/38 | 1069 | a508cce26d5cb657 |
+| slots-40 | 0 | 4000 | 37/40 | 1126 | 6115a564b8ec2738 |
+| slots-40-3 | 0 | 4000 | 37/40 | 1126 | 274c57e70c2e934d |
+| slots-40-4 | 0 | 4000 | 40/40 | 1460 | 6147a78bf222be14 |
+| host-late-38 | 3 | 1600 | 38/38 | 1230 | eebd83e276e298d1 |
+
+The last row is under `udp38`. Maximum polling gaps reached
+182.346 and 54.229 ms during other work. The guest recorded
+37 stalls totaling 1,311 ms. Both confirmed tick 1,600.
+The new command fixtures intervene at 1,400 and restore two
+original goals at 1,403 or 1,404. The plain failure remains.
+
+### Verification details
+
+Godot 4.7.2 and the pinned template and godot-cpp checks passed.
+The Windows Debug sandbox build hit C1902. The first external
+retry spanned a candidate change and still ran the earlier crowd
+executable. A sandboxed parallel headless build stopped making
+progress and was stopped. The final serial builds passed CTest
+12/12 each in both configurations of both trees. See `head-final.log`,
+`win-final.log` and `pack.log`. A blocked hard-link check passed on
+external retry. Each reader rejected 19 malformed recordings and
+passed alias checks. All 2,000 hashes matched across configurations
+and ten Release repeats (`replay-final.log`).
+
+All 23 cases passed `tools/verify_network.py --build build/headless
+--ticks 120 --jobs 2` in `network`. The session tests distinguish a
+deliberate polling pause with a buffered turn from handshake timeout.
+The CLI disconnect at 25 left the host with no next frame buffered.
+See the movement review for the difference between stall time,
+polling gaps and delayed progress. The threshold remains 2 seconds
+in these fixtures.
+
+The named package under `artifacts/passage-windows-2026-12-14`
+matches the six default distribution files (`distribution.json`).
+The offline victory and defeat first appeared at 4,462 and 3,226.
+Both restarted and passed `tools/verify_match_capture.py` including
+11 native replays each. See `victory-audit`, `defeat-audit` and
+`outcomes.jpg`. Six packaged transport cases passed in
+`client-transport`. At synthetic 80 ms RTT the three inputs per
+player had p95 execution 134.241/133.880 ms, display 166.646/166.609
+and feedback 16.526/16.417. The prior extra Stop did not recur.
+
+The live Debug scene and the PCK passed `tools/test_replay_step.gd`.
+See `visual/final.mp4` and the visual review including the excluded
+shifted camera attempt. A separate reviewer found that at 512 the
+bar is closer to enemy 30 than its owner 14. See `watchdog/review.png`.
+The 720p click at (637,403) is ambiguous between 11's roof and 9's
+chassis. No picking code changed. The cropped comparison loses the
+owner near its right edge at the end. These scripted checks cannot
+establish human control quality, sustained performance or release readiness.
+
 ## 2026-12-13 — forward detours at Scale128
 
 Protocol 14, content `1f9d798f42cc7798`. Evidence under
