@@ -1,5 +1,27 @@
 # Voidfront progress
 
+## 2026-12-14 21:02 America/Los_Angeles — passing at exact contact
+
+Clean dev 786a2cb. Reproduce the 2/38 host-late crossing and test
+paired lateral movement without changing orders. Compare individual
+arrivals across the prior 177 starts. Diagnose peer watchdog failures
+and inspect selected replay bar stability during a crossing.
+
+Two opposite Move orders at exact contact can now pass after the
+ordinary group retry finds no route. Both walkers step one radius
+sideways and travel in parallel. Each actual step still checks live
+traffic. Both the one-tick and two-tick starts are covered, including
+a queued leg and mid-pass Stop, Hold and replacement Move. The first
+candidate lost 37 previous arrivals. Waiting for a retry and checking
+it independently of the follower rotation recovered all 37.
+
+Across 177 starts, exact arrivals rose from 4,654 to 5,403 with
+none lost. Of prior arrivals 49 took longer, up to 174 ticks.
+Host-late 38 improved from two arrivals to all by 1,069. Both dense
+streams still have zero arrivals. See the independent passage review
+and artifacts/passage-2026-12-14. Both MSVC trees passed 12/12 in
+Debug and Release, plus 2,000 matching ticks and ten repeats.
+
 ## 2026-12-13 20:57 America/Los_Angeles — forward detours and replay inspection
 
 Starting on clean dev at f9c218b. Reproduce the 17 stranded walkers

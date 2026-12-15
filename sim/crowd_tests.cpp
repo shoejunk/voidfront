@@ -175,10 +175,7 @@ void three_walkers_circling_the_passage() {
     }
 }
 
-void opposing_groups_at_passage(uint32_t count,uint32_t host_tick=0,uint32_t guest_tick=0) {
-    // Scale128's ordinary group orders leave seven of 26 walkers at the
-    // wall when only single-obstacle maneuvers are available.
-    // At 15 per side the same search window exceeds the rectangle cap.
+vf::Sim passage_orders(uint32_t count,uint32_t host_tick,uint32_t guest_tick) {
     vf::Sim sim(42,count,vf::Map::Scale128);
     for (uint8_t side=0;side<2;++side) {
         std::vector<uint32_t> ids;
@@ -186,6 +183,43 @@ void opposing_groups_at_passage(uint32_t count,uint32_t host_tick=0,uint32_t gue
         check(sim.submit({side?guest_tick:host_tick,1,side,vf::Order::Move,ids,side?5248:27776,16512}),"group Move rejected");
     }
     while (sim.tick()<=std::max(host_tick,guest_tick)) step(sim,"opposing_groups",nullptr);
+    return sim;
+}
+
+void interrupt_passing_lanes() {
+    auto sim=passage_orders(19,1,0);
+    order(sim,2,9,28000,17000,vf::Order::QueueMove);
+    while (sim.tick()<800) {
+        step(sim,"pair_approach",nullptr);
+        const auto& a=sim.units()[8];
+        const auto& b=sim.units()[27];
+        if (a.x==16320 && a.z==16160 && b.x==16448 && b.z==16096) break;
+    }
+    check(sim.tick()<800,"opposing pair never started separating");
+    const auto& a=sim.units()[8];
+    check(a.goal_x==27264 && a.goal_z==16512 && a.queue.size()==1 &&
+          a.queue.front().x==28000 && a.queue.front().z==17000,"passing replaced queued Move");
+    for (const auto command:{vf::Order::Stop,vf::Order::Hold,vf::Order::Move}) {
+        auto interrupted=sim;
+        order(interrupted,3,9,a.x,a.z-32,command);
+        for (int i=0;i<10;++i) {
+            step(interrupted,"pair_cancel",nullptr);
+            const auto& u=interrupted.units()[8];
+            const bool redirected=command==vf::Order::Move;
+            check(u.x==a.x && u.z==a.z-(redirected?32:0) && u.queue.empty() && u.detour.empty() &&
+                  u.order==(redirected?vf::Order::Stop:command),"pair continued after replacement order");
+        }
+    }
+    for (int i=0;i<9;++i) step(sim,"pair_pass",nullptr);
+    check(a.x==16576 && a.z==16192 && a.queue.size()==1 && sim.units()[27].x==16192 &&
+          sim.units()[27].z==16064,"opposing walkers did not pass in parallel");
+}
+
+void opposing_groups_at_passage(uint32_t count,uint32_t host_tick=0,uint32_t guest_tick=0) {
+    // Scale128's ordinary group orders leave seven of 26 walkers at the
+    // wall when only single-obstacle maneuvers are available.
+    // At 15 per side the same search window exceeds the rectangle cap.
+    auto sim=passage_orders(count,host_tick,guest_tick);
     const auto assigned=sim.units();
     while (sim.tick()<2000) {
         step(sim,"opposing_groups",nullptr);
@@ -665,6 +699,11 @@ int main(int argc,char** argv) {
     run("return_through_settled_ranks",[] { opposing_groups_at_passage(24,8,0); });
     run("forward_window_at_passage",[] { opposing_groups_at_passage(25); });
     run("shifted_stagger_at_passage",[] { opposing_groups_at_passage(20,20,22); });
+    run("host_late_contact",[] { opposing_groups_at_passage(19,1,0); });
+    run("guest_late_contact",[] { opposing_groups_at_passage(24,0,1); });
+    run("host_two_ticks_late",[] { opposing_groups_at_passage(24,2,0); });
+    run("guest_two_ticks_late",[] { opposing_groups_at_passage(24,0,2); });
+    run("interrupt_passing_lanes",interrupt_passing_lanes);
     run("crossing_detours_at_rank_slots",crossing_detours_at_rank_slots);
     run("independent_slot_approaches",independent_slot_approaches);
     run("moving_blocker",[&] { moving_blocker(out); });

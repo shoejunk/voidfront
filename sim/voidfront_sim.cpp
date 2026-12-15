@@ -432,6 +432,48 @@ void install_detour(Unit& mover,std::vector<nav::Point> route) {
     mover.detour=std::move(route);
     mover.blocked_ticks=0;
 }
+
+// At face-to-face contact neither walker can cross the other's footprint
+// alone. Separate by one radius each, then pass at exactly one diameter.
+// Check both full lanes before installing either. These are ordinary detours,
+// so every actual step is swept again and new commands can cancel either leg.
+bool passing_lanes(Unit& a,Unit& b,const nav::World& terrain,const SpatialIndex& spatial,
+                   const std::vector<Unit>& units,const std::vector<nav::Point>& tick_start) {
+    constexpr int diameter=2*unit_radius;
+    const int dx=b.x-a.x,dz=b.z-a.z;
+    if (!((std::abs(dx)==diameter && dz==0) || (std::abs(dz)==diameter && dx==0))) return false;
+    const int x=dx/diameter,z=dz/diameter;
+    constexpr int run=2*diameter;
+    if ((a.goal_x-a.x)*x+(a.goal_z-a.z)*z<run ||
+        (b.x-b.goal_x)*x+(b.z-b.goal_z)*z<run) return false;
+    if (!waiting_column(spatial,units,tick_start,a) || !waiting_column(spatial,units,tick_start,b)) return false;
+
+    std::vector<uint32_t> neighbors;
+    const auto lane=[&](const Unit& u,int direction,int hand,std::vector<nav::Point>& route) {
+        const nav::Point start{u.x,u.z};
+        const nav::Point turn{u.x-z*direction*hand*unit_radius,u.z+x*direction*hand*unit_radius};
+        const nav::Point end{turn.x+x*direction*run,turn.z+z*direction*run};
+        if (!terrain.clear(start,turn) || !terrain.clear(turn,end)) return false;
+        constexpr int reach=run+diameter+movement_speed;
+        spatial.query({u.x-reach,u.z-reach,u.x+reach,u.z+reach},neighbors);
+        for (const auto id:neighbors) {
+            if (id==a.id || id==b.id) continue;
+            const auto box=occupied_sweep(units[id-1],tick_start[id-1]);
+            if (!nav::segment_clear(start,turn,box) || !nav::segment_clear(turn,end,box)) return false;
+        }
+        route={turn,end};
+        return true;
+    };
+    for (int hand:{1,-1}) {
+        std::vector<nav::Point> first,second;
+        if (lane(a,1,hand,first) && lane(b,-1,hand,second)) {
+            install_detour(a,std::move(first));
+            install_detour(b,std::move(second));
+            return true;
+        }
+    }
+    return false;
+}
 }
 
 Sim::Sim(uint32_t seed, uint32_t count, Map map) : map_(map), rng_(seed ? seed : 1), navigation_(terrain_bounds(map), map_terrain(map), unit_radius) {
@@ -1077,6 +1119,29 @@ void Sim::step() {
         }
         for (const auto member:members) planned[member]=0;
         members.clear();
+    }
+    // Let the ordinary group search try its scheduled retry first. Check
+    // failed retries independently of the follower roots above, since a
+    // walker's phase may never coincide with its turn as a root.
+    size_t retries=0;
+    for (size_t n=0;n<units_.size() && retries<group_search_budget;++n) {
+        const auto index=static_cast<uint32_t>((n+tick_)%units_.size());
+        auto& u=units_[index];
+        if (!reconsidered_detour[index] || u.move_wait<yield_after || !u.detour.empty() ||
+            u.blocked_ticks || (tick_/2)%detour_retry_ticks!=u.id%detour_retry_ticks || !eligible(index)) continue;
+        ++retries;
+        constexpr int d=2*unit_radius;
+        spatial.query({u.x-d,u.z-d,u.x+d,u.z+d},nearby);
+        bool granted=false;
+        for (const auto id:nearby) {
+            auto& v=units_[id-1];
+            if (u.player!=v.player && v.move_wait>=yield_after && v.detour.empty() && eligible(id-1) &&
+                passing_lanes(u,v,navigation_,spatial,units_,tick_start)) {
+                granted=true;
+                break;
+            }
+        }
+        if (granted) break;
     }
     for (size_t i = 0; i < units_.size(); ++i) {
         auto& u=units_[i];
