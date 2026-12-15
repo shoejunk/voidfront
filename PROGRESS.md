@@ -22,6 +22,25 @@ streams still have zero arrivals. See the independent passage review
 and artifacts/passage-2026-12-14. Both MSVC trees passed 12/12 in
 Debug and Release, plus 2,000 matching ticks and ten repeats.
 
+Native peer reports now preserve polling gaps, last accepted frame
+and checksum, and whether a turn was already buffered at timeout.
+The watchdog threshold and network protocol are unchanged. All 23
+native cases and six packaged cases passed. A three-tick shift of
+host-late 38 delivered all walkers by 1,230 over two UDP processes.
+The guest still spent 1,311 ms stalled during concurrent tests.
+
+The inspected replay health bar uses a short horizontal leader when
+vertical placement would jump across a crowded column. It also
+rechecks the exact vertical limit after pixel rounding. Both fixes
+failed their regressions before and passed on live Debug and the
+exported Release. Roof overlaps fell from five to zero in 319 probes
+per size. The tick 541 jump is gone. Independent review found a
+39.75-pixel jump at 512 and the 720p click on 11 still selects 9.
+
+Both offline outcomes and restarts passed. All six distribution
+files match artifacts/passage-windows-2026-12-14/Voidfront.exe and
+its companion files. No shipping or human-play claim.
+
 ## 2026-12-13 20:57 America/Los_Angeles — forward detours and replay inspection
 
 Starting on clean dev at f9c218b. Reproduce the 17 stranded walkers

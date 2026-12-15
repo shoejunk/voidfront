@@ -510,13 +510,16 @@ func _inspection_leader(position_on_map: Vector3, bar: Rect2) -> PackedVector2Ar
 	if absf(shift) < 0.5: return PackedVector2Array()
 	return _side_leader(roof, bar, signf(shift))
 
-func _side_bar(roof: Vector2, bar: Rect2, blockers: Array[Rect2], view: Vector2) -> Rect2:
+func _side_bar(roof: Vector2, bar: Rect2, blockers: Array[Rect2], view: Vector2, fallback: Rect2) -> Rect2:
 	for panel in world_label_panels(): blockers.append(panel.grow(3))
 	if selection.visible: blockers.append(_replay_selection_panel(view).grow(3))
 	# Try the shortest leaders first. Require clearance across the whole
 	# connector's bounding box, even when the stroke is horizontal.
-	for distance in range(30, SIDE_REACH + 1, 9):
-		for offset in [0, -6, 6, -12, 12]:
+	for distance in [24, 30, 39, SIDE_REACH]:
+		for offset in [0, -6, 6, -12, 12, -18]:
+			# If vertical placement is viable, only prefer a short,
+			# horizontal connector. Never trade it for a long detour.
+			if fallback != bar and (distance != 24 or offset != 0): return fallback
 			for side in [-1, 1]:
 				var candidate := bar
 				candidate.position.x += side * distance
@@ -531,7 +534,19 @@ func _side_bar(roof: Vector2, bar: Rect2, blockers: Array[Rect2], view: Vector2)
 						clear = false
 						break
 				if clear: return candidate
-	return bar
+	# Rounding away from a roof can put a legal gap just beyond the
+	# travel limit. Recheck the exact ends against every original gutter.
+	for shift in [-MAX_SHIFT, MAX_SHIFT]:
+		var edge := bar
+		edge.position.y += shift
+		if not Rect2(Vector2.ZERO, view).encloses(edge.grow(3)): continue
+		var clear := true
+		for blocker in blockers:
+			if blocker.intersects(edge):
+				clear = false
+				break
+		if clear: return edge
+	return fallback
 
 func _health_bar_rect(position_on_map: Vector3, width: float, labels: Array[Rect2], bar_cells: Dictionary, view: Vector2, inspected := false) -> Rect2:
 	var screen: Vector2 = game.camera.unproject_position(position_on_map + Vector3(0, 1.8, 0))
@@ -572,11 +587,15 @@ func _health_bar_rect(position_on_map: Vector3, width: float, labels: Array[Rect
 	if not blockers.is_empty():
 		blockers.append_array(labels)
 		var separated := _place_health_bar(bar, blockers, view.y)
-		# In a saturated crowd, keep the readout attached to its own unit.
-		if absf(separated.position.y - bar.position.y) <= MAX_SHIFT:
-			bar = separated
-		elif inspected and game.scale128:
-			bar = _side_bar(inspected_roof, bar, blockers, view)
+		var shift := separated.position.y - bar.position.y
+		var fallback := separated if absf(shift) <= MAX_SHIFT else bar
+		# Avoid snapping between opposite ends of a crowded column.
+		# Prefer a compact callout over a bar pushed toward our own roof
+		# or far above a neighbor. Use only this frame's geometry.
+		if inspected and game.scale128 and (shift > 0 or shift < -MAX_SHIFT / 2):
+			bar = _side_bar(inspected_roof, bar, blockers, view, fallback)
+		else:
+			bar = fallback
 	cell = Vector2i((bar.get_center() / CELL_SIZE).floor())
 	if not bar_cells.has(cell): bar_cells[cell] = []
 	bar_cells[cell].append(bar.grow(3))

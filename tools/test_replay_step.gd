@@ -107,6 +107,39 @@ func check_packed_inspection(game) -> void:
 	check(not game.hud._inspection_leader(owner, alternate).is_empty(), "use another free side")
 	var plain: Rect2 = game.hud._health_bar_rect(owner, 24, labels, {}, view)
 	check(is_equal_approx(plain.get_center().x, screen.x), "uninspected health remains centered")
+	# At 540–542 walker 14 stands still as 11 and 31 move behind it.
+	# Visit displayed poses out of order too. Placement cannot depend on
+	# which frame the viewer last drew or whether it skipped a frame.
+	var column := [[16352, 16352, 16490, 16293], [16351, 16321, 16492, 16262],
+		[16349, 16290, 16494, 16231]]
+	owner = Vector3(16399, 0, 16528) / 256.0
+	game.actors[1].root.position = owner
+	game.actors[4].root.position = Vector3(16552, 0, 16571) / 256.0
+	var anchor := Rect2()
+	for frame in [0, 1, 2, 1, 0, 2]:
+		var pose: Array = column[frame]
+		game.actors[2].root.position = Vector3(pose[0], 0, pose[1]) / 256.0
+		game.actors[3].root.position = Vector3(pose[2], 0, pose[3]) / 256.0
+		var placed: Rect2 = game.hud._health_bar_rect(owner, 24, labels, {}, view, true)
+		if anchor == Rect2(): anchor = placed
+		check(placed == anchor and game.hud._inspection_leader(owner, placed).size() == 2,
+			"stationary owner retains a clear side bar at %d" % (540 + frame))
+	# The full-pixel snap can overshoot by a fraction. Reproduce the
+	# narrow opening above 5 at tick 450, with both sides blocked.
+	owner = Vector3(16190, 0, 15678) / 256.0
+	game.actors[1].root.position = owner
+	game.actors[2].root.position = Vector3(16095, 0, 15427) / 256.0
+	game.actors[3].root.position = Vector3(16223, 0, 15495) / 256.0
+	game.actors[4].root.position = Vector3(16055, 0, 15614) / 256.0
+	screen = game.camera.unproject_position(owner + Vector3.UP * 1.8)
+	cell = Vector2i((screen / 48.0).floor())
+	cells = {cell: [Rect2(screen + Vector2(17, -18), Vector2(44, 40))]}
+	var edge: Rect2 = game.hud._health_bar_rect(owner, 24, labels, cells, view, true)
+	check(is_equal_approx(edge.position.y, screen.y - 18), "use exact travel limit before covering a roof")
+	for id in [1, 2, 3, 4]:
+		for height in [0.775, 1.05]:
+			var at: Vector3 = game.actors[id].root.position + Vector3.UP * height
+			check(not edge.grow(5).has_point(game.camera.unproject_position(at)), "keep the full roof gutter")
 
 func check_move_progress(live: RefCounted) -> void:
 	live.reset_scale(42, 1, false)
