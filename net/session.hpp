@@ -20,6 +20,14 @@ struct SessionOptions {
 };
 struct SessionStats {
     struct CommandTiming { uint32_t source_tick,execution_tick,sequence; double generated_ms,executed_ms; };
+    // Local measurements only. Receipt order can differ from tick order.
+    struct Watchdog {
+        double poll_gap_ms=0, max_poll_gap_ms=0;
+        uint32_t max_poll_gap_tick=0;
+        std::optional<uint32_t> last_frame_tick, last_checksum_tick;
+        std::optional<double> timeout_progress_age_ms;
+        std::optional<bool> timeout_remote_frame_buffered;
+    } watchdog;
     uint64_t sent=0, received=0, retransmits=0, stalls=0, stall_ms=0;
     uint32_t tick=0;
     uint64_t hash=0;

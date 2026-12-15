@@ -67,6 +67,24 @@ to answer retransmitted terminal packets. Finite packet loss can still cause a
 disconnect; successful local termination cannot guarantee the remote peer received
 every final ACK under an indefinite one-way partition.
 
+The CLI peer's JSON `watchdog` object records local diagnostics only.
+`poll_gap_ms` measures the final interval between active poll entries.
+The first interval begins at session construction. `max_poll_gap_ms`
+includes setup and terminal linger, with `max_poll_gap_tick` giving the
+executed tick count at the end of that interval. Each gap includes the
+preceding poll's work and time outside the adapter. A gap alone cannot
+distinguish local simulation work, caller delay or OS scheduling.
+
+On timeout, compare `timeout_progress_age_ms` to `timeout_ms` and the
+final poll gap. Progress includes execution and newly confirmed states.
+`timeout_remote_frame_buffered` reports whether the next remote turn was
+already accepted before the watchdog check, which precedes socket draining.
+This field is null when no turn remains. Both timeout observations are null
+if the watchdog never fired. `last_frame_tick` and `last_checksum_tick`
+identify the latest received valid peer frame and checksum in arrival order,
+including matching duplicate packets. They start at null, can go backwards
+and do not imply contiguous or mutually confirmed progress.
+
 The core frame buffer in `sim/lockstep.*` supports 64 future ticks and 16 commands
 per player/frame. Transport protocol 2 removes the impossible requirement for a
 future input to contain its preceding future state hash. Kinds 6/7 carry separate

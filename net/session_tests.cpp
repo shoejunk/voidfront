@@ -246,6 +246,9 @@ void successful_pair(bool custom) {
     }
     check(first.stats().confirmed_ticks == o[0].ticks && second.stats().confirmed_ticks == o[1].ticks,
         "completion preceded checksum confirmation");
+    const auto& w = first.stats().watchdog;
+    check(w.max_poll_gap_ms >= 170 && !w.timeout_progress_age_ms && !w.timeout_remote_frame_buffered &&
+        w.last_frame_tick && w.last_checksum_tick, "recovered polling gap reported as a timeout or lost receipt evidence");
     reusable(o[0]); reusable(o[1]); // Completion releases ports before destruction.
     const auto final_hash = first.sim().state_hash();
     check(!first.poll().advanced && !first.applied_frames() && first.sim().state_hash() == final_hash,
@@ -361,6 +364,30 @@ void stale_traffic_cannot_keep_session_alive() {
     check(first.sim().tick() == 0 && !first.stats().session_ready_ms &&
         first.error().find("timeout/disconnect waiting for handshake") != std::string::npos,
         "stale traffic suppressed timeout or changed readiness");
+    const auto& w = first.stats().watchdog;
+    check(w.timeout_progress_age_ms > o[0].timeout && w.timeout_remote_frame_buffered == false &&
+        !w.last_frame_tick && !w.last_checksum_tick, "handshake timeout claimed peer data");
+}
+
+void paused_polling_with_buffered_input() {
+    Ports ports;
+    auto o = options(ports);
+    o[0].timeout = 200;
+    Session first(o[0], empty), second(o[1], empty);
+    until([&] { return first.stats().tick == 1; },
+        [&] { first.poll(); second.poll(); healthy(first); healthy(second); });
+    // The readiness barrier guarantees that turn 1 is already buffered.
+    // No further polls on either peer until after the deadline.
+    std::this_thread::sleep_for(std::chrono::milliseconds(230));
+    const auto result = first.poll();
+    const auto w = first.stats().watchdog;
+    check(!result.advanced && result.status == SessionStatus::Error && first.stats().tick == 1 &&
+        w.timeout_progress_age_ms > o[0].timeout && w.poll_gap_ms > o[0].timeout &&
+        w.max_poll_gap_ms == w.poll_gap_ms && w.max_poll_gap_tick == 1 &&
+        w.timeout_remote_frame_buffered == true && w.last_frame_tick,
+        "paused peer did not expose its poll gap and buffered turn at timeout");
+    first.poll();
+    check(first.stats().watchdog.poll_gap_ms == w.poll_gap_ms, "terminal poll overwrote timeout evidence");
 }
 
 void current_identity_mismatch_is_terminal() {
@@ -415,6 +442,7 @@ int main() {
         post_advance_failure_retains_frames();
         fresh_identity_reuses_endpoints();
         stale_traffic_cannot_keep_session_alive();
+        paused_polling_with_buffered_input();
         current_identity_mismatch_is_terminal();
         early_outcome_completion();
         std::cout << "Session API: lifetime/cancel, providers/replay, overdue polling, failed applied prefix, fresh endpoint reuse, stale timeout and current-identity rejection passed\n";

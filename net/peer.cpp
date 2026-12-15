@@ -171,6 +171,18 @@ void report(const Options& o,const Stats& s,const std::string& status,const std:
        <<",\"tick_interval_max_ms\":"<<percentile(s.tick_interval_ms,100)
        <<",\"first_divergent_tick\":";
     if(s.first_divergent_tick==UINT32_MAX) out<<"null"; else out<<s.first_divergent_tick;
+    const auto& w=s.watchdog;
+    out<<",\"watchdog\":{\"timeout_ms\":"<<o.timeout
+       <<",\"poll_gap_ms\":"<<w.poll_gap_ms<<",\"max_poll_gap_ms\":"<<w.max_poll_gap_ms
+       <<",\"max_poll_gap_tick\":"<<w.max_poll_gap_tick<<",\"last_frame_tick\":";
+    if(w.last_frame_tick) out<<*w.last_frame_tick; else out<<"null";
+    out<<",\"last_checksum_tick\":";
+    if(w.last_checksum_tick) out<<*w.last_checksum_tick; else out<<"null";
+    out<<",\"timeout_progress_age_ms\":";
+    if(w.timeout_progress_age_ms) out<<*w.timeout_progress_age_ms; else out<<"null";
+    out<<",\"timeout_remote_frame_buffered\":";
+    if(w.timeout_remote_frame_buffered) out<<(*w.timeout_remote_frame_buffered?"true":"false"); else out<<"null";
+    out<<'}';
     out<<",\"session_ready_ms\":";
     if(s.session_ready_ms) out<<*s.session_ready_ms; else out<<"null";
     out<<",\"startup_duration_ms\":";

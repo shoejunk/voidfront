@@ -469,6 +469,18 @@ def run_case(case, build, out, ticks):
                         "disconnect": "timeout"}[fault]
             if expected not in diagnostic:
                 raise AssertionError(f"{name}: missing {expected} diagnostic: {diagnostic}")
+            if fault == "disconnect":
+                # Only the host waits for progress. The guest intentionally
+                # exits before polling for turn 25 or sending checksum 25.
+                host, guest = (r["watchdog"] for r in reports)
+                if not (host["timeout_ms"] == 2000 < host["timeout_progress_age_ms"] and
+                        0 <= host["poll_gap_ms"] <= host["max_poll_gap_ms"] <= reports[0]["elapsed_ms"] + 1 and
+                        0 <= host["max_poll_gap_tick"] <= reports[0]["ticks"] and
+                        0 <= host["last_frame_tick"] < 25 + input_delay and
+                        1 <= host["last_checksum_tick"] < 25 and
+                        host["timeout_remote_frame_buffered"] is False and
+                        guest["timeout_progress_age_ms"] is None and guest["timeout_remote_frame_buffered"] is None):
+                    raise AssertionError(f"{name}: invalid watchdog evidence: {host}, {guest}")
             for p in range(2):
                 executed = (folder / f"peer{p}.trace").read_text().splitlines()
                 expected_tick = reports[p]["ticks"]

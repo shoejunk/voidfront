@@ -141,6 +141,7 @@ struct Session::Impl {
     // both peers derive identically; o.ticks is then only a safety cap.
     uint32_t end_tick=o.ticks, pending_finish_tick=0;
     Clock::time_point progress=origin,last_hello=origin-kRetry,last_finish=origin-kRetry,next_due=origin;
+    Clock::time_point previous_poll=origin;
     std::optional<Clock::time_point> complete_since,stall_since;
 
     Impl(SessionOptions options, CommandProvider input_provider)
@@ -201,9 +202,21 @@ struct Session::Impl {
 
     void poll_once() {
         const auto now=Clock::now();
+        auto& watchdog=stats.watchdog;
+        watchdog.poll_gap_ms=milliseconds(now-previous_poll);
+        previous_poll=now;
+        if(watchdog.poll_gap_ms>watchdog.max_poll_gap_ms) {
+            watchdog.max_poll_gap_ms=watchdog.poll_gap_ms;
+            watchdog.max_poll_gap_tick=stats.tick;
+        }
         if(o.exit_tick==stats.tick) throw std::runtime_error("injected disconnect at tick "+std::to_string(o.exit_tick));
-        if(!complete_since && now-progress>std::chrono::milliseconds(o.timeout))
+        if(!complete_since && now-progress>std::chrono::milliseconds(o.timeout)) {
+            // Snapshot the exact pre-drain state. The next turn can already be
+            // buffered when a long gap between polls trips the watchdog.
+            watchdog.timeout_progress_age_ms=milliseconds(now-progress);
+            if(stats.tick<end_tick) watchdog.timeout_remote_frame_buffered=remote[stats.tick].has_value();
             throw std::runtime_error("timeout/disconnect waiting for "+std::string(!joined?"handshake":!stats.session_ready_ms?"initial input readiness":stats.tick==end_tick?"all checksums/terminal confirmation":"missing input/checksum")+" at tick "+std::to_string(stats.tick));
+        }
         if(!peer_ready && now-last_hello>=kRetry) { hello(hello_sent); hello_sent=true; last_hello=now; }
         if(joined && !initialized) {
             for(uint32_t tick=0;tick<std::min(o.input_delay,o.ticks);++tick) create_input(tick,0,true);
@@ -272,11 +285,13 @@ struct Session::Impl {
                 const auto hash=digest(body);
                 if(remote_digests[frame.tick]) {
                     if(*remote_digests[frame.tick]!=hash) throw std::runtime_error("conflicting duplicate frame at tick "+std::to_string(frame.tick));
+                    watchdog.last_frame_tick=frame.tick;
                     tagged(Kind::Ack,frame.tick,hash); continue;
                 }
                 if(frame.tick<stats.tick || frame.tick-stats.tick>o.input_delay+kVerificationLag)
                     throw std::runtime_error("peer frame exceeds bounded pipeline window");
                 if(lock.receive(frame)!=vf::ReceiveResult::Accepted) throw std::runtime_error("peer frame rejected at tick "+std::to_string(frame.tick));
+                watchdog.last_frame_tick=frame.tick;
                 remote_digests[frame.tick]=hash; remote[frame.tick]=std::move(frame);
                 tagged(Kind::Ack,static_cast<uint32_t>(get(body,16,4)),hash);
             } else {
@@ -297,6 +312,7 @@ struct Session::Impl {
                     } else {
                         if(tick>stats.tick && tick-stats.tick>kVerificationLag) throw std::runtime_error("peer checksum exceeds bounded verification window");
                         if(peer_hashes[tick] && *peer_hashes[tick]!=hash) throw std::runtime_error("conflicting duplicate checksum at tick "+std::to_string(tick));
+                        watchdog.last_checksum_tick=tick;
                         peer_hashes[tick]=hash;
                         if(checksums[tick].hash) {
                             if(hash!=*checksums[tick].hash) mismatch(tick,*checksums[tick].hash,hash);
