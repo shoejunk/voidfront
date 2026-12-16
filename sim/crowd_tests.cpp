@@ -215,13 +215,14 @@ void interrupt_passing_lanes() {
           sim.units()[27].z==16064,"opposing walkers did not pass in parallel");
 }
 
-void opposing_groups_at_passage(uint32_t count,uint32_t host_tick=0,uint32_t guest_tick=0) {
+void opposing_groups_at_passage(uint32_t count,uint32_t host_tick=0,uint32_t guest_tick=0,uint32_t reissue=0) {
     // Scale128's ordinary group orders leave seven of 26 walkers at the
     // wall when only single-obstacle maneuvers are available.
     // At 15 per side the same search window exceeds the rectangle cap.
     auto sim=passage_orders(count,host_tick,guest_tick);
     const auto assigned=sim.units();
     while (sim.tick()<2000) {
+        if (reissue==sim.tick()) order(sim,2,2,assigned[1].goal_x,assigned[1].goal_z);
         step(sim,"opposing_groups",nullptr);
         for (const auto& u:sim.units()) {
             const auto& slot=assigned[u.id-1];
@@ -267,6 +268,29 @@ void friendly_slot_orders() {
     }
     check(visited && u.order==vf::Order::Stop && u.x==27008 && u.z==16256 && u.queue.empty(),
           "queued Move did not finish after slot detour");
+}
+
+void slot_clearance_step() {
+    auto sim=passage_orders(20,0,1);
+    while (sim.tick()<1058) step(sim,"slot_clearance_setup",nullptr);
+    const auto& mover=sim.units()[2];
+    const auto& ally=sim.units()[16];
+    check(mover.z-ally.z==128 && mover.goal_z-ally.z==127 && ally.move_wait>=vf::kTicksPerSecond,
+          "expected one-coordinate obstruction of the final step");
+    for (auto command:{vf::Order::Stop,vf::Order::Hold,vf::Order::QueueMove}) {
+        auto blocked=sim;
+        const bool queued=command==vf::Order::QueueMove;
+        order(blocked,2,queued?3:17,27008,16256,command);
+        step(blocked,"slot_clearance_denied",nullptr);
+        const auto& other=blocked.units()[16];
+        check(other.x==ally.x && other.z==ally.z && blocked.units()[2].order==vf::Order::Move,
+              "yield displaced a fixed blocker or served an intermediate leg early");
+    }
+    order(sim,2,17,27008,16256,vf::Order::QueueMove);
+    step(sim,"slot_clearance",nullptr);
+    check(mover.order==vf::Order::Stop && mover.x==mover.goal_x && mover.z==mover.goal_z &&
+          ally.x==27508 && ally.z==16384 && ally.goal_z==16256 && ally.queue.size()==1,
+          "final step failed to preserve the yielding ally's orders");
 }
 
 void crossing_detours_at_rank_slots() {
@@ -740,6 +764,9 @@ int main(int argc,char** argv) {
     run("guest_two_ticks_late",[] { opposing_groups_at_passage(24,0,2); });
     run("friendly_slot_standoff",[] { opposing_groups_at_passage(20,0,1); });
     run("friendly_slot_orders",friendly_slot_orders);
+    run("slot_clearance_step",slot_clearance_step);
+    run("recover_formed_slot_block",[] { opposing_groups_at_passage(20,0,1,1077); });
+    run("finish_circling_slot",[] { opposing_groups_at_passage(20,0,1,1075); });
     run("interrupt_passing_lanes",interrupt_passing_lanes);
     run("crossing_detours_at_rank_slots",crossing_detours_at_rank_slots);
     run("independent_slot_approaches",independent_slot_approaches);

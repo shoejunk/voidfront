@@ -1033,7 +1033,7 @@ void Sim::step() {
         spatial.query({root.x-reach,root.z-reach,root.x+reach,root.z+reach},nearby);
         for (const auto id:nearby) {
             const auto& other=units_[id-1];
-            if (std::max(std::abs(root.x-other.x),std::abs(root.z-other.z))<=reach &&
+            if (id!=root.id && std::max(std::abs(root.x-other.x),std::abs(root.z-other.z))<=reach &&
                 (other.moving || (eligible(id-1) && other.move_wait<yield_after))) return false;
         }
         return true;
@@ -1050,9 +1050,23 @@ void Sim::step() {
         if (members.size()==1 && u.move_wait>=yield_after) {
             const auto root=members.front();
             const auto& peer=units_[root];
-            if (peer.player==u.player && peer.move_wait>=yield_after) {
+            // A walker circling an almost-clear slot never builds up a
+            // continuous wait. On its final step only, allow a stalled ally
+            // to make room early if the yield also advances its own Move.
+            const bool early=peer.move_wait<yield_after;
+            const bool finishing=peer.queue.empty() && proposed[root]==nav::Point{peer.goal_x,peer.goal_z};
+            if (peer.player==u.player && (!early || finishing)) {
                 if (!settled.has_value()) settled=settled_traffic(peer);
-                if (*settled) append_yield_steps(here,tick_start[root],proposed[root],steps);
+                if (*settled) {
+                    append_yield_steps(here,tick_start[root],proposed[root],steps);
+                    if (early) {
+                        const auto remaining=[&](nav::Point p) {
+                            return std::abs(u.goal_x-p.x)+std::abs(u.goal_z-p.z);
+                        };
+                        steps.erase(std::remove_if(steps.begin()+forward_count,steps.end(),
+                            [&](nav::Point p) { return remaining(p)>=remaining(here); }),steps.end());
+                    }
+                }
             }
         }
         std::vector<uint32_t> neighbors;

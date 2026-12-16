@@ -16,6 +16,16 @@ orders in the crowd suite. A new replay reissues walker 2's original
 slot at 1,077 and finishes by 1,245. At 1,075 only 36 arrive.
 See artifacts/slots-2026-12-15 and the two slots-retry recordings.
 
+Walker 3 was circling every 24 ticks. On its final unqueued step
+a waiting ally can now give it room before 3 has waited a full
+second, only when the yield also advances that ally's own order.
+At 1,059 walker 17 shifts north by one coordinate. All 49 reissue
+timings 1,040–1,088 now finish, up from zero on ebae62d. The
+ordinary 40 finish by 1,166. Both headless builds passed 12/12.
+Across 209 starts the exact count rose from 6,804 to 6,812 with
+ten earlier, none later or lost. Both dense armies still get zero.
+The six-tick shifted UDP pair confirmed 1,600 ticks without stalls.
+
 ## 2026-12-14 21:02 America/Los_Angeles — passing at exact contact
 
 Clean dev 786a2cb. Reproduce the 2/38 host-late crossing and test

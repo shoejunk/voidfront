@@ -108,6 +108,13 @@ members roll back together on failure; the complete transaction is revalidated
 before commit. A successful retry restores its pre-search detour rather than
 retaining a speculative diversion installed by the ordinary failed step.
 
+After a one-second wait an allied blocker may yield by just enough
+to make a normal step tangent. If the requester has waited less than
+a second, only its final unqueued Move step qualifies, and the yield
+must reduce the blocker's Manhattan distance to its own goal. The
+requester itself is excluded from the surrounding traffic wait check.
+The yield still needs a clear sweep and cannot push a third walker.
+
 This is a bounded follower fix, not cooperative opposing-stream routing or goal
 redistribution. Default crowd regressions include both six-unit tangent convoy
 directions, blocked Stop/Hold leaders and mid-convoy canonical retargeting.
