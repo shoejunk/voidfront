@@ -1,5 +1,21 @@
 # Voidfront progress
 
+## 2026-12-15 21:04 America/Los_Angeles — clearing the last formation slots
+
+Clean dev ebae62d. Reproduce the three friendly walkers blocking
+each other in slots-40 (37 arrivals). Try a collision-checked yield
+without replacing orders. Compare prior arrivals, sustained waits
+and dense cases. Address ambiguous replay picks at 720p and check
+the exported game, replays and peer agreement.
+
+The old crowd suite failed the new slots-40 test. Reusing the
+settled group search for allies within four tiles of their goals
+gets all 40 there by 1,165. Walker 17 goes east to escape before
+turning back west. Both builds reproduced the queued and interrupted
+orders in the crowd suite. A new replay reissues walker 2's original
+slot at 1,077 and finishes by 1,245. At 1,075 only 36 arrive.
+See artifacts/slots-2026-12-15 and the two slots-retry recordings.
+
 ## 2026-12-14 21:02 America/Los_Angeles — passing at exact contact
 
 Clean dev 786a2cb. Reproduce the 2/38 host-late crossing and test

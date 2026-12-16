@@ -84,6 +84,10 @@ CASES = {
     ) for label, z, restore in [('short', 16096, 801), ('near', 16065, 802), ('pulse', 16064, 802)]},
     'ranks-52': crossing('2026-12-13-ranks-52.vfr', 26),
     'slots-40': crossing('2026-12-14-slots-40-plain.vfr', 20, guest_tick=1),
+    **{f'slots-retry-{tick}': crossing(
+        f'2026-12-15-slots-retry-{tick}.vfr', 20, 1,
+        dict(tick=tick, sequence=2, player=0, order=1, x=27776, z=16256, units=[2]),
+    ) for tick in (1075, 1077)},
     **{f'slots-40-{duration}': crossing(
         f'2026-12-14-slots-40-{duration}.vfr', 20, 1,
         dict(tick=1400, sequence=2, player=0, order=1, x=27136, z=16384, units=[1]),
@@ -197,6 +201,7 @@ def audit(build, out, source, exchange, tick_lead, expect_arrivals, case_name):
             inputs = read_commands(raw, metrics)
             proof = audit_ledger(samples, metrics, inputs)
             arrivals = {}
+            departures = []
             with samples.open(newline='') as stream:
                 for row in csv.reader(stream):
                     tick, uid, x, z, hp, order, goal_x, goal_z = map(int, row)
@@ -205,9 +210,15 @@ def audit(build, out, source, exchange, tick_lead, expect_arrivals, case_name):
                         continue
                     # audit_ledger checks the active goal against every command,
                     # including pulses and reissues. Count only original slots.
-                    if (x, z) == destinations[uid]:
+                    if (goal_x, goal_z) != destinations[uid]:
+                        # A retained pulse may now arrive after the original
+                        # Move finished. audit_ledger already verified this
+                        # replacement against the actual command and tick.
+                        if uid in arrivals:
+                            departures.append(dict(unit=uid, arrived=arrivals.pop(uid), retargeted=tick))
+                    elif (x, z) == destinations[uid]:
                         arrivals.setdefault(uid, tick)
-                        require(order == 0 and (goal_x, goal_z) == destinations[uid],
+                        require(order == 0,
                                 f'{stem.name}: walker {uid} did not Stop on arrival')
                     else:
                         require(uid not in arrivals, f'{stem.name}: walker {uid} left its assigned goal')
@@ -218,7 +229,7 @@ def audit(build, out, source, exchange, tick_lead, expect_arrivals, case_name):
             require(all(unit['first_motion_tick'] == first_motion.get(unit['id'], -1)
                         for unit in metrics['units']), f'{stem.name}: unexpected motion start')
             receipt['archive_reads'].append(dict(peer=side, build=config, reader_sha256=reader_hash,
-                                                arrivals=arrivals,
+                                                arrivals=arrivals, retargeted_arrivals=departures,
                                                 content_id=f'{int(metrics["content_id"]):016x}',
                                                 trace_sha256=digest(trace), samples_sha256=digest(samples),
                                                 **proof))

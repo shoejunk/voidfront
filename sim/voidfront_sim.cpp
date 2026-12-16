@@ -939,11 +939,16 @@ void Sim::step() {
                 try_corners(occupied(obstacle,detour_padding),false);
                 // In a stalled crossing, padding can put every candidate in a
                 // neighboring footprint even when an exact corner has room.
-                const bool stalled_crossing=u.order==Order::Move && obstacle.order==Order::Move &&
-                    u.player!=obstacle.player && u.move_wait>=yield_after && obstacle.move_wait>=yield_after;
-                if (best.empty() && stalled_crossing)
+                const bool stalled=u.order==Order::Move && obstacle.order==Order::Move &&
+                    u.move_wait>=yield_after && obstacle.move_wait>=yield_after;
+                const bool opposing=u.player!=obstacle.player;
+                if (best.empty() && stalled && opposing)
                     try_corners(exact,true);
-                if (best.empty() && stalled_crossing) {
+                // Near the goal a waiting ally can seal a gap between parked
+                // ranks. Search around the whole group there, without treating
+                // an approaching convoy as a row of stationary blockers.
+                if (best.empty() && stalled && (opposing ||
+                    std::max(std::abs(goal.x-u.x),std::abs(goal.z-u.z))<=detour_lookahead)) {
                     auto cluster=stalled_group(navigation_,spatial,units_,tick_start,u,tick_);
                     if (!cluster.blockers.empty()) {
                         group_requests.push_back({u.id,goal,std::move(cluster.blockers),{},cluster.window});

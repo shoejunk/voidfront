@@ -234,6 +234,41 @@ void opposing_groups_at_passage(uint32_t count,uint32_t host_tick=0,uint32_t gue
         check(u.x==u.goal_x && u.z==u.goal_z,"opposing group failed to clear the wall");
 }
 
+void friendly_slot_orders() {
+    auto sim=passage_orders(20,0,1);
+    order(sim,2,17,27008,16256,vf::Order::QueueMove);
+    // Walker 17 is facing west, boxed between 18 and two parked allies.
+    // Its route has to start east. The two followers may move with it.
+    while (sim.tick()<1200) {
+        step(sim,"slot_approach",nullptr);
+        const auto& u=sim.units()[16];
+        if (u.x==27552 && u.z==16384 && !u.detour.empty()) break;
+    }
+    const auto& u=sim.units()[16];
+    check(sim.tick()<1200 && u.goal_x==27264 && u.goal_z==16256 && u.queue.size()==1 &&
+          u.queue.front().x==27008 && u.queue.front().z==16256,"slot detour lost queued leg");
+    for (auto command:{vf::Order::Stop,vf::Order::Hold,vf::Order::Move}) {
+        auto cancel=sim;
+        order(cancel,3,17,u.x+32,u.z,command);
+        for (int i=0;i<40;++i) {
+            step(cancel,"slot_interrupt",nullptr);
+            const auto& v=cancel.units()[16];
+            const bool redirect=command==vf::Order::Move;
+            check(v.x==u.x+(redirect?32:0) && v.z==u.z && v.queue.empty() && v.detour.empty() &&
+                  v.order==(redirect?vf::Order::Stop:command),"slot detour ignored interruption");
+        }
+    }
+    bool visited=false;
+    while (sim.tick()<1300) {
+        step(sim,"slot_queue",nullptr);
+        visited|=u.x==27264 && u.z==16256;
+        if (!visited) check(u.goal_x==27264 && u.goal_z==16256 && u.queue.size()==1,
+                            "slot detour skipped original destination");
+    }
+    check(visited && u.order==vf::Order::Stop && u.x==27008 && u.z==16256 && u.queue.empty(),
+          "queued Move did not finish after slot detour");
+}
+
 void crossing_detours_at_rank_slots() {
     // With two walkers these ordinary orders produced a 26-tick cycle.
     // With four, staggering the middle pair also disrupted a third walker.
@@ -703,6 +738,8 @@ int main(int argc,char** argv) {
     run("guest_late_contact",[] { opposing_groups_at_passage(24,0,1); });
     run("host_two_ticks_late",[] { opposing_groups_at_passage(24,2,0); });
     run("guest_two_ticks_late",[] { opposing_groups_at_passage(24,0,2); });
+    run("friendly_slot_standoff",[] { opposing_groups_at_passage(20,0,1); });
+    run("friendly_slot_orders",friendly_slot_orders);
     run("interrupt_passing_lanes",interrupt_passing_lanes);
     run("crossing_detours_at_rank_slots",crossing_detours_at_rank_slots);
     run("independent_slot_approaches",independent_slot_approaches);
