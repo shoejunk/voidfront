@@ -1,5 +1,140 @@
 # Verification ledger
 
+## 2026-12-15 — allied slot clearance and replay selection
+
+Protocol 14, content `e0fe1d1a6b4c633d`. Artifacts are under
+`artifacts/slots-2026-12-15`. See the independent slots and
+slots-visual reviews under `.voidfront-agent`.
+
+The original Release build failed friendly_slot_standoff in
+`red.log`. Nearby settled group search alone passed that test but
+left 36/40 in slots-retry-1075. Compare `slots-retry-1075` with
+`confirmed/slots-retry-1075`. The old positions of walker 3
+repeat every 24 ticks. At 1,059 the new final-step retry admits
+3 and 17 together at exactly 128 separation. This prevents the
+orbit before the reissue. A queued leg on 3 excludes that early
+retry. A queued leg on 17 survives. See slot_clearance_step in
+`sim/crowd_tests.cpp` and 24 independent interrupt trials in
+`audit/step-edge`. All six queue trials finished both legs.
+
+Run `python tools/verify_wall_crossing.py --build build/headless
+--native-only --case slots-40 --out artifacts/my-slots` in a
+fresh directory. Use `--expect-arrivals 32` on the two partial
+edge rows. Each 4,000-tick row compares full state traces, exact
+orders and slots, speeds and interpolated sweeps from both builds.
+The pulse commands at 1,400 now occur after original arrivals.
+The ledger independently verifies each goal against the command
+stream. A changed goal retires the previous arrival and the unit
+must settle again. Uncommanded departures still fail.
+
+| Case | Arrivals | Last arrival | Final state hash |
+| --- | ---: | ---: | --- |
+| slots-40 | 40/40 | 1166 | 0cfcf91868fcd03a |
+| slots-40-3 | 40/40 | 1406 | e040375181128aa9 |
+| slots-40-4 | 40/40 | 1408 | e040375181128aa9 |
+| slots-retry-1075 | 40/40 | 1166 | 52bb0e6742bc67ed |
+| slots-retry-1077 | 40/40 | 1246 | 52bb0e6742bc67ed |
+| edge-50 | 32/50 | 1268 | c8bee643b9c48524 |
+| edge-50-8 | 32/50 | 1268 | f7bbc00919eb7553 |
+| edge-50-9 | 50/50 | 1833 | bc3043845fa2a190 |
+
+The 209-start comparison in `audit/step-diff.json` has eight
+new arrivals and ten earlier, all on the host side. No previous
+arrival lost or delayed. Only four starts changed hashes. All
+209 Windows and standalone Release traces matched. Against the
+intermediate search alone the finishing change also delayed 53
+walkers by up to 81 ticks in the separate 49 reissues. Against
+ebae62d those reissues went from 1,810 to 1,960 arrivals, none
+lost or delayed. Neither dense stream passed the far wall edge.
+Sim p95/p99 under concurrent work was 2.514/2.864 and
+3.582/4.018 ms in the 200/500 headless repeat. Stalled traffic
+cannot establish the battle budget.
+
+For `udp40` replace `--native-only` with `--tick-lead 6 --ticks
+1600`. Of shifts 2–20 only six changed the last arrival time
+in this probe (1,287 to 1,206). Two separate processes received
+one owner command each. Both confirmed 1,600 with no stalls.
+Four native reads agreed with both live traces, hash
+`7fd9ac5c336f9bee`. The wider `tools/verify_network.py --build
+build/headless --ticks 120 --jobs 2` suite passed 23 cases.
+At synthetic 80 ms RTT, 20 ms jitter and 1% loss, command p95
+was 101.800/107.001 ms. Prior timeout at 1,173 remains open.
+
+Live Debug step, guard and gather scripts passed (`godot-final.log`).
+The PCK passed step and all 16 body/roof controls (`picks.log`).
+Both readers of the visual sample gave the same 4,000 hashes
+as the previous export. See `visual/final-compare.mp4` and
+`visual/cross.mp4`. At 720p walker 9 and 11 share (637,403).
+The first click selects 9 and Ctrl cycles to 11, 14 then 9.
+At 1080p the intended points differ by a pixel. All 8,400 initial
+picks were preserved. The reviewer recovered 159 misses with one
+steady Ctrl click. With a one-pixel shift 100/636 still missed.
+In paused playback the synthetic press to frame_post_draw p95
+was 16.085/15.653 ms, excluding input hardware and scanout.
+The unpaused bar flips sides at 517. Bright chassis and overlapping
+rings remain difficult to read against flat terrain. Compare the
+retained SC2 mining scene in `visual/final-sc2.png`. Zoom, activity
+and density differ. These are scripted tests on the development host.
+
+### Windows and replay evidence
+
+Pinned Godot 4.7.2, templates and godot-cpp passed. The first import
+failed on safe save, Windows Debug hit MSVC C1902, and the replay
+alias test could not make a hard link. All three passed outside the
+sandbox. See `export.log`, `win-retry.log` and `replay-final.log`.
+Both configurations in both trees passed 12/12 with the final
+slot_clearance_step test. Use `head-final.log` for the headless
+builds. The earlier `head.log` spans two versions. Both replay
+readers matched 2,000 ticks and ten Release repeats. Each rejected
+19 malformed recordings. All six files in the named export
+`artifacts/slots-windows-2026-12-15` match the default package.
+
+Offline victory and defeat appeared at 4,462 and 3,226. Both
+restarted with eleven matching native reads each. All six cases
+in the initial Windows network suite ran, but its Debug reader
+changed during the build. Discard that run. All six passed again
+with stable fingerprints in `client-repeat`. At synthetic 80 ms
+RTT the three inputs per side gave execution p95 141.887/141.930,
+display 153.650/154.567 and feedback 4.565/4.301 ms.
+
+Two rendered Windows processes on loopback with seed 7 and two
+ticks of delay reached player 0 victory at 7,208 with matching
+hash `425326362735a00a` and returned offline. See `contested`
+from `tools/run_net_match.ps1 -Contested -SuccessReturn -Ticks 8500`.
+Their peak resident bytes were 239,865,856 and 239,984,640 in
+368.61 seconds. The 44 commands all changed timing from the
+Dec 14 match. Other payload bytes agree. After updating only
+the old recording's content ID both native builds reproduced
+all 7,212 old state hashes (`prior-match.json`).
+
+Both new recordings matched byte for byte. The contested audit
+with `--require-cargo` verified all 22 full playbacks, 128 prefix
+checks, 82 phases across the two players and ten offline-return
+playbacks. It rejected 39 corruptions. See
+`contested-audit/summary.json` and `contested/p0-queued-combat.png`.
+
+The 1080p profiles measured 300 frames after 60 warmup frames,
+both continuously focused. Wall p95/p99 measured 20.499/21.807 ms
+at 200 and 78.981/90.258 ms at 500. Both fail the 16.67 ms p99
+budget. See `profile-checks.json` and the two slots-frame PNGs.
+The 500-unit view shows the opening ranks. In the contested view
+the lines of six orders cross fog and numbered markers cover unit
+bodies. The frame captures overlapped native tests. No human input,
+physical network, balance, representative battle, shipping or
+reference hardware acceptance follows.
+
+At fixed tick 40 the two 500-unit profiles produced byte-identical
+PNGs and matching poses, 4,164 draw calls and 2,437,280 primitives.
+After 60 warmup frames the next 300 had wall p95/p99 45.824/47.002
+ms when seeking the same pose every frame and 18.211/19.051 ms
+when retaining it. The scripted pose update itself was only
+1.900 ms p95 in the first run. Investigate downstream skeleton and
+render work before assuming script changes will close this gap.
+This pair measures repeated pose submission and its consequences.
+It cannot isolate GPU time or estimate normal animation cost.
+See `pose.json` from `tools/compare_presentation_profiles.py`
+with `--comparison pose` and the named package on both sides.
+
 ## 2026-12-14 — exact-contact crossings, peer diagnostics and replay inspection
 
 Protocol 14, content `3e54bab62fe133cd`. Evidence under

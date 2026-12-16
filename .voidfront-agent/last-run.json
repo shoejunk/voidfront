@@ -1,171 +1,120 @@
 {
-  "run": "2026-12-14-passage",
+  "run": "2026-12-15-slots",
   "branch": "dev",
-  "baseline_commit": "786a2cb403f4c651cf91bed9937ec3eca58b1555",
-  "simulation_commit": "c1e9009f8f4c32b6d88b3ca19dc2bd72fb147055",
-  "watchdog_commit": "63afd564a592d9393dc4480a3dfce8057c0a84e2",
-  "package_source": "918e5ab25b96c3eb0f580b3fb7fe37778c7af993",
-  "independent_review_commit": "300d4abe704ce3452d0c42ee912031fea1c523f6",
+  "baseline_commit": "ebae62d19223dcd42838e0a43949b66451122100",
+  "allied_search_commit": "22127206ae0d05cd37828b091154225593662d4d",
+  "simulation_commit": "cc8108649154460d5ce0743358546642fe8dc2c5",
+  "package_source": "870b835103c1546bb6872ee2d73fd4c4dcb3fc91",
+  "independent_review_commit": "0727f8f973f45f5389c7681a3ee2ee2ad08007dc",
   "last_verified_remote_dev": "98abc20bb7c5fda4f58dc21173a015b06d3a19c4",
-  "pending_publication": "Earlier automatic approval rejection requires explicit authorization for the outgoing ledger.",
+  "pending_publication": "Earlier automatic approval review requires explicit authorization for the outgoing ledger.",
   "protocol": 14,
-  "content_id": "3e54bab62fe133cd",
-  "package": "C:\\dev\\voidfront\\artifacts\\passage-windows-2026-12-14\\Voidfront.exe",
+  "content_id": "e0fe1d1a6b4c633d",
+  "package": "C:\\dev\\voidfront\\artifacts\\slots-windows-2026-12-15\\Voidfront.exe",
   "distribution_sha256": {
-    "glass-reach-opening.vfr": "94173776daeef4bf0b15e06cf2f915121c942f8bb122f4debe48882aa900ab98",
+    "glass-reach-opening.vfr": "8e463cb687d6f9028e3dfa29782dc3de7bb7e85d32fc7a12c524184d8469ae62",
     "GODOT_CPP_LICENSE.md": "26a5b210d90760156ce886267ce9df235787dcc6cebfd7ecd95ef5b6fdcc95bf",
-    "PLAY.md": "d895091caf7471348bab1893da900dc8ddaf626271e1026685e69e5669cccd4f",
+    "PLAY.md": "3120a72ab2f1bcc7b19d90334377b0715f2004fa8cf9b40dba3e07b87ee83bb1",
     "Voidfront.exe": "d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562",
-    "Voidfront.pck": "a2de1d5ffc77fd3b80d2c74fa080373b517a31e0907ef053ff640ed23f62d41f",
-    "voidfront_bridge.dll": "f6241d8b2ebef9d8291b08d60a846aa42c7ecc0b797e6f8f074aacfa42dbb7d8"
+    "Voidfront.pck": "24a25ebaf94581f20d1d7bed8d16713cf3e77ca79cccd22e30547812ec4771c0",
+    "voidfront_bridge.dll": "fae820735d4bdd41f9e07750da5c59d0ee66d796a428648a7113e627ea38a00a"
   },
-  "evidence": "C:\\dev\\voidfront\\artifacts\\passage-2026-12-14",
+  "evidence": "C:\\dev\\voidfront\\artifacts\\slots-2026-12-15",
   "crossings": {
-    "host-late-38": {
+    "edge-50": {
       "ticks": 4000,
-      "hash": "a508cce26d5cb657",
-      "arrived": 38,
-      "last": 1069,
+      "hash": "c8bee643b9c48524",
+      "arrived": 32,
+      "last": 1268,
+      "reads": 2
+    },
+    "edge-50-8": {
+      "ticks": 4000,
+      "hash": "f7bbc00919eb7553",
+      "arrived": 32,
+      "last": 1268,
+      "reads": 2
+    },
+    "edge-50-9": {
+      "ticks": 4000,
+      "hash": "bc3043845fa2a190",
+      "arrived": 50,
+      "last": 1833,
       "reads": 2
     },
     "slots-40": {
       "ticks": 4000,
-      "hash": "6115a564b8ec2738",
-      "arrived": 37,
-      "last": 1126,
+      "hash": "0cfcf91868fcd03a",
+      "arrived": 40,
+      "last": 1166,
       "reads": 2
     },
     "slots-40-3": {
       "ticks": 4000,
-      "hash": "274c57e70c2e934d",
-      "arrived": 37,
-      "last": 1126,
+      "hash": "e040375181128aa9",
+      "arrived": 40,
+      "last": 1406,
       "reads": 2
     },
     "slots-40-4": {
       "ticks": 4000,
-      "hash": "6147a78bf222be14",
+      "hash": "e040375181128aa9",
       "arrived": 40,
-      "last": 1460,
+      "last": 1408,
       "reads": 2
     },
-    "udp38": {
-      "ticks": 1600,
-      "hash": "eebd83e276e298d1",
-      "arrived": 38,
-      "last": 1230,
-      "reads": 4,
-      "transport": [
-        {
-          "retransmits": 102,
-          "stall_count": 0,
-          "stall_ms": 0,
-          "confirmed_ticks": 1600,
-          "tick_interval_max_ms": 156.0596,
-          "watchdog": {
-            "timeout_ms": 2000,
-            "poll_gap_ms": 15.364,
-            "max_poll_gap_ms": 182.3462,
-            "max_poll_gap_tick": 495,
-            "last_frame_tick": 1599,
-            "last_checksum_tick": 1600,
-            "timeout_progress_age_ms": null,
-            "timeout_remote_frame_buffered": null
-          }
-        },
-        {
-          "retransmits": 2398,
-          "stall_count": 37,
-          "stall_ms": 1311,
-          "confirmed_ticks": 1600,
-          "tick_interval_max_ms": 180.8812,
-          "watchdog": {
-            "timeout_ms": 2000,
-            "poll_gap_ms": 8.3101,
-            "max_poll_gap_ms": 54.2289,
-            "max_poll_gap_tick": 126,
-            "last_frame_tick": 1599,
-            "last_checksum_tick": 1600,
-            "timeout_progress_age_ms": null,
-            "timeout_remote_frame_buffered": null
-          }
-        }
-      ]
+    "slots-retry-1075": {
+      "ticks": 4000,
+      "hash": "52bb0e6742bc67ed",
+      "arrived": 40,
+      "last": 1166,
+      "reads": 2
     },
-    "isolated-48": {
+    "slots-retry-1077": {
+      "ticks": 4000,
+      "hash": "52bb0e6742bc67ed",
+      "arrived": 40,
+      "last": 1246,
+      "reads": 2
+    },
+    "udp40": {
       "ticks": 1600,
-      "hash": "b18d7473f858d724",
-      "arrived": 48,
-      "last": 1395,
-      "reads": 4,
-      "transport": [
-        {
-          "retransmits": 48,
-          "stall_count": 0,
-          "stall_ms": 0,
-          "confirmed_ticks": 1600,
-          "tick_interval_max_ms": 56.2426,
-          "watchdog": {
-            "timeout_ms": 2000,
-            "poll_gap_ms": 2.4472,
-            "max_poll_gap_ms": 14.2031,
-            "max_poll_gap_tick": 674,
-            "last_frame_tick": 1599,
-            "last_checksum_tick": 1600,
-            "timeout_progress_age_ms": null,
-            "timeout_remote_frame_buffered": null
-          }
-        },
-        {
-          "retransmits": 48,
-          "stall_count": 0,
-          "stall_ms": 0,
-          "confirmed_ticks": 1600,
-          "tick_interval_max_ms": 52.3215,
-          "watchdog": {
-            "timeout_ms": 2000,
-            "poll_gap_ms": 2.4868,
-            "max_poll_gap_ms": 4.6476,
-            "max_poll_gap_tick": 554,
-            "last_frame_tick": 1599,
-            "last_checksum_tick": 1600,
-            "timeout_progress_age_ms": null,
-            "timeout_remote_frame_buffered": null
-          }
-        }
-      ]
+      "hash": "7fd9ac5c336f9bee",
+      "arrived": 40,
+      "last": 1206,
+      "reads": 4
     }
   },
-  "dense": {
-    "phase-100": {
-      "p95": 2.5667,
-      "p99": 2.9659,
-      "max_ms": 6.8892,
-      "over4": 8,
-      "over8": 0,
-      "peak": 5652480
+  "dense": [
+    {
+      "units": 200,
+      "p95_ms": 2.5144,
+      "p99_ms": 2.8638,
+      "peak_resident_bytes": 5619712,
+      "arrivals": 0
     },
-    "phase-250": {
-      "p95": 3.8868,
-      "p99": 4.6326,
-      "max_ms": 12.9413,
-      "over4": 153,
-      "over8": 1,
-      "peak": 5959680
+    {
+      "units": 500,
+      "p95_ms": 3.5815,
+      "p99_ms": 4.0175,
+      "peak_resident_bytes": 5926912,
+      "arrivals": 0
     }
-  },
+  ],
   "match": {
-    "ticks": 7212,
+    "ticks": 7208,
     "winner": 0,
     "runs": 22,
-    "prefixes": 154,
-    "archive_sha256": "6b0d0e15210a3942a8270fa12060d7251257da73684192042dac6047897a1bd8",
-    "final_hash": "4f73642f857babef"
+    "prefixes": 128,
+    "offline": 10,
+    "rejections": 39,
+    "archive_sha256": "a0638fc4d6012dc5a79a4918663042108593916936792673f88f2f7dbb12697f",
+    "final_hash": "425326362735a00a"
   },
-  "checkpoint_utc": "2026-12-15T05:27:44.127715+00:00",
+  "checkpoint_utc": "2026-12-16T05:25:43.731883+00:00",
   "profile_wall_p99_ms": [
-    27.965,
-    93.573
+    21.807,
+    90.258
   ],
-  "next": "Three friendly walkers near formation slots. Compare slots-40-3 and slots-40-4 against plain."
+  "next": "Compare edge-50, edge-50-8 and edge-50-9. Check the bar flip in moving replay at 517."
 }

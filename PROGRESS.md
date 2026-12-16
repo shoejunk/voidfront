@@ -34,6 +34,27 @@ Debug step, guard and gather checks and the PCK step test passed.
 An unpaused capture shows a 49.82-pixel bar flip at tick 517.
 See the independent visual review and visual/cross.mp4.
 
+MSVC Debug and Release passed 12/12 in both trees, the 2,000-tick
+replay and all ten repeats matched, and 23 native and six Windows
+transport cases passed. The first Windows suite's reader changed
+mid-run. Use client-repeat. Both offline results restarted.
+The six packaged files match artifacts/slots-windows-2026-12-15.
+On this host p99 at 1080p was 21.807/90.258 ms for 200/500 units.
+With 500 poses held at tick 40, repeatedly seeking the same frame
+cost 47.002 ms p99 versus 19.051 when left alone. See pose.json.
+
+The contested Windows peers agreed on player 0 victory at 7,208
+with hash 425326362735a00a and both returned offline. The two
+recordings matched, with 22 full and 128 partial replays checked.
+Both native builds reproduced all 7,212 hashes on Dec 14 inputs.
+
+Next use edge-50 to find clearance past walker 31. Moving 23 south
+eight coordinates still leaves 18 stuck. Nine lets all 50 finish.
+Keep the two controls and check unpaused replay ownership at 517.
+The current build remains a prototype. Remote dev was 98abc20.
+Prior automatic approval review requires explicit authorization
+before publishing the outgoing verification ledger.
+
 ## 2026-12-14 21:02 America/Los_Angeles — passing at exact contact
 
 Clean dev 786a2cb. Reproduce the 2/38 host-late crossing and test
