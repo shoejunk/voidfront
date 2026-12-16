@@ -1,5 +1,31 @@
 # Continuing roadmap
 
+## 2026-12-15 — clearance beside an opposing walker
+
+Use the three `.voidfront-agent/replays/2026-12-15-edge-50-*.vfr`
+recordings and both slots reviews. On Scale128 with the host two
+ticks late, 32/50 arrive. Walker 23 at (16260,15739) cannot step
+east past 31 at (16388,15620). A Move south eight coordinates
+at 1,200 plus restoration at 1,201 still gives 32. Nine gives
+exact clearance and all 50 by 1,833. The commands reset routes
+and wait counters. Test an ordinary lateral step to the opposing
+face's edge only when the next step is feasible. Verify both live
+sweeps and fixed blockers. Also test 25 per side with guest eight
+ticks late, where the one-step probe still leaves 18 waiting.
+
+Keep the 209 starts, 49 slot reissues and interruption checks.
+The two blocked dense streams need a group-level solution. Report
+how many units cross the far edge, not just a drop in idle time.
+Do not lose the old 41.2-second wait and the 22_8_0 delay evidence.
+
+For the replay bar use the unpaused 60 fps frames 60–63 in
+`artifacts/slots-2026-12-15/visual/cross.mp4`. At tick 517 the
+leader switches sides between frames within one tick. Test the
+22-pixel reach in the visual review and preserve safe gaps to
+panels and shoulders. Compare against paused, reverse and skipped
+poses. Recheck one-pixel drift when cycling targets. Keep the
+1,173 timeout, extra guest Stop and all original budgets open.
+
 ## 2026-12-14 — three friendly walkers at their destination slots
 
 Start with `.voidfront-agent/replays/2026-12-14-slots-40-*.vfr`

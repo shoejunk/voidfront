@@ -84,6 +84,13 @@ CASES = {
     ) for label, z, restore in [('short', 16096, 801), ('near', 16065, 802), ('pulse', 16064, 802)]},
     'ranks-52': crossing('2026-12-13-ranks-52.vfr', 26),
     'slots-40': crossing('2026-12-14-slots-40-plain.vfr', 20, guest_tick=1),
+    'edge-50': crossing('2026-12-15-edge-50-plain.vfr', 25, host_tick=2),
+    **{f'edge-50-{offset}': crossing(
+        f'2026-12-15-edge-50-{offset}.vfr', 25, 0,
+        dict(tick=1200, sequence=2, player=0, order=1, x=16260, z=15739+offset, units=[23]),
+        dict(tick=1201, sequence=3, player=0, order=1, x=27520, z=17024, units=[23]),
+        host_tick=2,
+    ) for offset in (8, 9)},
     **{f'slots-retry-{tick}': crossing(
         f'2026-12-15-slots-retry-{tick}.vfr', 20, 1,
         dict(tick=tick, sequence=2, player=0, order=1, x=27776, z=16256, units=[2]),
