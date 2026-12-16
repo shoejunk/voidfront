@@ -1395,7 +1395,7 @@ func _input(event: InputEvent) -> void:
 	# A drag can start on the map and end over a Control, which consumes its release.
 	if event is InputEventMouseButton and not event.pressed and hud and hud.command_card.is_visible_in_tree() and hud.command_card.get_global_rect().has_point(event.position):
 		if event.button_index == MOUSE_BUTTON_LEFT and (hud.dragging or minimap_dragging):
-			if hud.dragging: _select(drag_start, event.position, event.shift_pressed)
+			if hud.dragging: _select(drag_start, event.position, event.shift_pressed, event.ctrl_pressed)
 			hud.dragging = false
 			minimap_dragging = false
 			get_viewport().set_input_as_handled()
@@ -1539,7 +1539,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				hud.dragging = true
 			elif hud.dragging:
 				hud.dragging = false
-				_select(drag_start, event.position, event.shift_pressed)
+				_select(drag_start, event.position, event.shift_pressed, event.ctrl_pressed)
 	if event is InputEventMouseMotion and hud.dragging: hud.drag_to = event.position
 
 func _setup_input(event: InputEvent) -> void:
@@ -1648,7 +1648,10 @@ func _control_group(number: int, store_group: bool, additive: bool) -> void:
 	selected_structures.clear()
 	target_order = -1
 
-func _select(from: Vector2, to: Vector2, additive: bool) -> void:
+func _select(from: Vector2, to: Vector2, additive: bool, ctrl := false) -> void:
+	var cycle_from := 0
+	if replay_playback and ctrl and not additive and selected.size() == 1:
+		cycle_from = selected[0]
 	inspected_entity.clear()
 	if not additive:
 		selected.clear()
@@ -1657,7 +1660,9 @@ func _select(from: Vector2, to: Vector2, additive: bool) -> void:
 	var box_select := from.distance_to(to) > 7
 	var hit_unit := false
 	var nearest := -1
-	var distance := 32.0
+	const PICK_RADIUS := 32.0
+	var distance := PICK_RADIUS
+	var cycle_hits: Dictionary[int, float] = {}
 	for unit in current.units:
 		if unit.player != local_player or unit.hp <= 0: continue
 		# In a tight column the rear walker's center projects over the front
@@ -1668,9 +1673,20 @@ func _select(from: Vector2, to: Vector2, additive: bool) -> void:
 			if bounds.has_point(at):
 				hit_unit = true
 				if unit.id not in selected: selected.append(unit.id)
-		elif at.distance_to(to) < distance:
-			distance = at.distance_to(to)
-			nearest = unit.id
+		else:
+			var offset := at.distance_to(to)
+			if offset < distance:
+				distance = offset
+				nearest = unit.id
+			if cycle_from and offset < PICK_RADIUS: cycle_hits[unit.id] = offset
+	# Recompute from the displayed poses on each click. A step, camera
+	# move or death can change both the membership and the order.
+	if cycle_hits.has(cycle_from):
+		var ids := cycle_hits.keys()
+		ids.sort_custom(func(a, b):
+			if cycle_hits[a] == cycle_hits[b]: return a < b
+			return cycle_hits[a] < cycle_hits[b])
+		nearest = ids[(ids.find(cycle_from) + 1) % ids.size()]
 	if nearest != -1:
 		hit_unit = true
 		if additive and nearest in selected: selected.erase(nearest)

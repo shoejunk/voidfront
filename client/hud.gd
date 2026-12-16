@@ -236,6 +236,7 @@ func _process(_delta: float) -> void:
 	var inspected_unit: bool = game.replay_playback and game.selected.size() == 1
 	if inspected_unit:
 		var unit: Dictionary = game.current.units[game.selected[0] - 1]
+		if unit.kind != 1: selection.text += " %d" % unit.id
 		selection.text += "   ·   " + REPLAY_ORDERS[unit.order]
 		if unit.order == UnitAction.GATHER and game.replay_view.mining_workers.has(unit.id):
 			selection.text += " (load collected)" if unit.returning else " (mining)"
@@ -331,6 +332,7 @@ func _show_replay_status() -> void:
 	if not ended and game.option_error.is_empty():
 		playback.append("Space  resume    N  next tick" if game.replay_paused else "Space  pause")
 	if not game.replay_view.trace: playback.append("R  restart")
+	if game.selected.size() == 1: playback.append("Ctrl+click  cycle units")
 	var navigation := "Arrows  pan    Wheel  zoom"
 	if game.selected.size() == 1 and game.current.units[game.selected[0] - 1].hp > 0:
 		navigation += "    F  unfollow" if game.replay_follow_id == game.selected[0] else "    F  follow"

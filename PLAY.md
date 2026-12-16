@@ -44,7 +44,10 @@ when starting outside the folder that contains it.
 Player 0 is the default viewpoint. Economy replays show that player's
 fog of war. Space pauses or resumes. While paused, press N to advance
 one simulation tick (50 ms) and inspect the walkers at their recorded
-positions. Select one unit to read its order. For Move and Attack Move,
+positions. Select one unit to read its number and order. When units
+overlap, hold **Ctrl** and click the same spot again to cycle through
+nearby units on your side, nearest first. A plain click returns to
+the closest unit. For Move and Attack Move,
 the readout shows whether the unit moved on the displayed tick. A white
 border marks the selected unit's health bar. While paused, its single
 destination appears as a ring. Numbered markers show queued destinations

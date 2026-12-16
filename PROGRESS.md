@@ -26,6 +26,14 @@ Across 209 starts the exact count rose from 6,804 to 6,812 with
 ten earlier, none later or lost. Both dense armies still get zero.
 The six-tick shifted UDP pair confirmed 1,600 ticks without stalls.
 
+Replay Ctrl+click cycles friendly units in distance order and
+the HUD identifies the selection by number. The final PCK kept
+all 8,400 first picks. One steady Ctrl+click recovered 159/159
+misses. With a one-pixel drift it missed 100/636 first retries.
+Debug step, guard and gather checks and the PCK step test passed.
+An unpaused capture shows a 49.82-pixel bar flip at tick 517.
+See the independent visual review and visual/cross.mp4.
+
 ## 2026-12-14 21:02 America/Los_Angeles — passing at exact contact
 
 Clean dev 786a2cb. Reproduce the 2/38 host-late crossing and test

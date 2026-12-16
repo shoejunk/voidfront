@@ -25,10 +25,15 @@ func positions_match(game) -> bool:
 
 func click_actor(game, id: int, height := 0.5) -> void:
 	var at: Vector3 = game.actors[id].root.position + Vector3.UP * height
+	click_point(game.camera.unproject_position(at))
+
+func click_point(point: Vector2, ctrl := false, shift := false) -> void:
 	for pressed in [true, false]:
 		var event := InputEventMouseButton.new()
 		event.button_index = MOUSE_BUTTON_LEFT
-		event.position = game.camera.unproject_position(at)
+		event.position = point
+		event.ctrl_pressed = ctrl
+		event.shift_pressed = shift
 		event.pressed = pressed
 		root.push_input(event, true)
 
@@ -68,7 +73,42 @@ func check_packed_selection(live: RefCounted) -> void:
 	var center: Vector2 = game.camera.unproject_position(left + Vector3.UP * 0.5)
 	game._select(center - Vector2(6, 2), center + Vector2(6, 2), false)
 	check(game.selected == [1], "drag selection keeps its original center")
+	check_replay_cycle(game)
 	check_packed_inspection(game)
+
+func check_replay_cycle(game) -> void:
+	# Tick 520, walkers 9 and 11. At 720p the rear chassis and front roof
+	# land on the same pixel. Keep an enemy in that column throughout.
+	game.camera_target = Vector3(63.999897, 0, 60.862694)
+	game._update_camera()
+	var rear := Vector3(16352, 0, 16224) / 256.0
+	var front := Vector3(16352, 0, 16352) / 256.0
+	game.actors[1].root.position = rear
+	game.actors[2].root.position = front
+	game.actors[3].root.position = rear.lerp(front, 0.5)
+	var body: Vector2 = game.camera.unproject_position(rear + Vector3.UP * 0.5)
+	var roof: Vector2 = game.camera.unproject_position(front + Vector3.UP * 1.05)
+	var pixel := (body * 0.8).round()
+	check(pixel == Vector2(637, 403) and pixel == (roof * 0.8).round(), "720p shared chassis and roof pixel")
+	var point := pixel / 0.8
+	var before: String = game.current.hash
+	click_point(point)
+	check(game.selected == [1], "ordinary click keeps closest chassis")
+	click_point(point, true)
+	check(game.selected == [2], "Ctrl-click reaches overlapping roof")
+	click_point(point, true)
+	check(game.selected == [1], "cycle wraps past enemy")
+	click_point(point, true, true)
+	check(game.selected.is_empty(), "Shift still toggles nearest unit")
+	click_point(point, true)
+	check(game.selected == [1], "cycle starts at nearest with empty selection")
+	click_point((roof * 1.2).round() / 1.2)
+	check(game.selected == [2], "1080p roof remains a direct hit")
+	click_point((body * 1.2).round() / 1.2)
+	check(game.selected == [1], "1080p chassis remains a direct hit")
+	game.actors[2].root.position += Vector3.RIGHT * 8
+	click_point(point, true)
+	check(game.selected == [1] and game.current.hash == before, "cycle rechecks range without advancing")
 
 func check_packed_inspection(game) -> void:
 	# Freeze the projected column from tick 520 of the 20 vs 20 crossing
@@ -310,6 +350,8 @@ func run() -> void:
 	for frame in 6: await process_frame
 	check(game.current.tick == tick and animation.current_animation_position == phase, "pose frozen")
 	check("Move (moving)" in game.hud.selection.text, "paused inspector keeps the recorded movement")
+	check("Strider %d" % unit.id in game.hud.selection.text and "Ctrl+click" in game.hud.connection.text,
+		"replay shows the inspected unit number and cycling hint")
 	key(KEY_N, true)
 	check(game.current.tick == tick, "key repeat ignored")
 	key(KEY_N)
