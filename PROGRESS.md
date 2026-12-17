@@ -57,6 +57,10 @@ the full verification paths. No human play or shipping claim.
 Remote dev is 98abc20. Prior automatic approval review requires
 explicit authorization to publish the outgoing verification ledger.
 
+The contested audit passed 22 full playbacks and 123 prefix
+checks. It rejected 39 corruptions. See contested-audit/summary.json.
+Next tackle the ordinary dense crossing using the group experiments.
+
 ## 2026-12-15 21:04 America/Los_Angeles — clearing the last formation slots
 
 Clean dev ebae62d. Reproduce the three friendly walkers blocking
