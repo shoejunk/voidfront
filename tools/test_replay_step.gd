@@ -38,7 +38,7 @@ func click_point(point: Vector2, ctrl := false, shift := false) -> void:
 		root.push_input(event, true)
 
 func check_packed_selection(live: RefCounted) -> void:
-	live.reset_scale(42, 2, false)
+	live.reset_scale(42, 3, false)
 	var first: Dictionary = live.snapshot().units[0]
 	check(live.issue(1, [2], first.x, first.z + 128), "move two Striders into contact")
 	for tick in 8: live.advance()
@@ -75,6 +75,7 @@ func check_packed_selection(live: RefCounted) -> void:
 	check(game.selected == [1], "drag selection keeps its original center")
 	check_replay_cycle(game)
 	check_packed_inspection(game)
+	check_interpolated_inspection(game)
 
 func check_replay_cycle(game) -> void:
 	# Tick 520, walkers 9 and 11. At 720p the rear chassis and front roof
@@ -85,7 +86,7 @@ func check_replay_cycle(game) -> void:
 	var front := Vector3(16352, 0, 16352) / 256.0
 	game.actors[1].root.position = rear
 	game.actors[2].root.position = front
-	game.actors[3].root.position = rear.lerp(front, 0.5)
+	game.actors[4].root.position = rear.lerp(front, 0.5)
 	var body: Vector2 = game.camera.unproject_position(rear + Vector3.UP * 0.5)
 	var roof: Vector2 = game.camera.unproject_position(front + Vector3.UP * 1.05)
 	var pixel := (body * 0.8).round()
@@ -106,9 +107,95 @@ func check_replay_cycle(game) -> void:
 	check(game.selected == [2], "1080p roof remains a direct hit")
 	click_point((body * 1.2).round() / 1.2)
 	check(game.selected == [1], "1080p chassis remains a direct hit")
+	# Add 14 to the cycle. Moving down one window pixel now swaps 9 and
+	# 11's ranks, so a fresh sort would skip the intended second walker.
+	game.actors[3].root.position = Vector3(16337, 0, 16532) / 256.0
+	var below := point + Vector2.DOWN / 0.8
+	click_point(point)
+	click_point(below, true)
+	check(game.selected == [2], "one pixel of drift keeps paused cycle order")
+	click_point(point, true)
+	check(game.selected == [3], "drifting back reaches the third walker")
+	click_point(below, true)
+	check(game.selected == [1], "paused cycle wraps at its original anchor")
+	click_point(below)
+	check(game.selected == [2], "plain click rechecks nearest even inside drift margin")
+	click_point(point)
+	click_point(below, true)
+	click_point(point + Vector2.DOWN * 2.5, true)
+	check(game.selected == [1], "successive nudges do not move the original anchor")
+	click_point(point)
+	click_point(point + Vector2.DOWN * 4, true)
+	check(game.selected == [3], "deliberate retarget reorders the cycle")
+	click_point(point)
+	game._control_group(1, true, false)
+	key(KEY_F2)
+	key(KEY_1)
+	click_point(below, true)
+	check(game.selected == [3], "selection recall resets a paused cycle")
+	click_point(point)
+	game.actors[3].root.position += Vector3.LEFT * 0.1
+	click_point(below, true)
+	check(game.selected == [3], "changed projections invalidate paused order")
+	game.actors[3].root.position += Vector3.RIGHT * 8
+	click_point(point)
 	game.actors[2].root.position += Vector3.RIGHT * 8
 	click_point(point, true)
 	check(game.selected == [1] and game.current.hash == before, "cycle rechecks range without advancing")
+	# Keep the projected poses identical across a step to isolate the tick
+	# guard. Running playback must always use the current cursor.
+	var third := Vector3(16337, 0, 16532) / 256.0
+	game.actors[2].root.position = front
+	game.actors[3].root.position = third
+	click_point(point)
+	key(KEY_N)
+	game.actors[1].root.position = rear
+	game.actors[2].root.position = front
+	game.actors[3].root.position = third
+	click_point(below, true)
+	check(game.selected == [3], "stepping resets anchor even for stationary walkers")
+	key(KEY_SPACE)
+	click_point(point)
+	click_point(below, true)
+	check(not game.replay_paused and game.selected == [3], "running playback uses current cursor")
+	key(KEY_SPACE)
+
+func check_interpolated_inspection(game) -> void:
+	# Frames 60–63 of the 60 fps replay at tick 517. Offsets are the
+	# projected centers of 10, 11, 30, 31 and 9 relative to walker 14.
+	var frames := [
+		[Vector2(-18.01, 1.13), Vector2(16.75, -16.55), Vector2(0.09, -21.87), Vector2(33.42, -9.11), Vector2(16.75, -33.57)],
+		[Vector2(-19.36, 2.26), Vector2(15.41, -17.55), Vector2(-1.26, -21.80), Vector2(32.08, -9.04), Vector2(15.41, -32.44)],
+		[Vector2(-20.70, 3.39), Vector2(14.06, -18.54), Vector2(-2.60, -21.74), Vector2(30.73, -8.97), Vector2(14.06, -31.31)],
+		[Vector2(-22.05, 4.52), Vector2(12.72, -18.48), Vector2(-3.95, -21.67), Vector2(29.38, -8.91), Vector2(12.72, -31.24)],
+	]
+	var owner := Vector3(64, 0, 64)
+	game.actors[1].root.position = owner
+	var ground: Vector2 = game.camera.unproject_position(owner)
+	var roof: Vector2 = game.camera.unproject_position(owner + Vector3.UP * 0.93)
+	var labels: Array[Rect2] = []
+	var view: Vector2 = game.hud.get_viewport_rect().size
+	var seen := {}
+	for frame in [0, 1, 2, 3, 1, 3, 0]:
+		for i in frames[frame].size():
+			game.actors[i + 2].root.position = game._world_at(ground + frames[frame][i])
+		var bar: Rect2 = game.hud._health_bar_rect(owner, 24, labels, {}, view, true)
+		check(bar.end.x < roof.x, "avoid the right shoulder at frame %d" % (60 + frame))
+		if frame > 0:
+			check(bar.get_center().distance_to(seen[frame - 1].get_center()) < 10, "no bar flip at %d" % (60 + frame))
+		if seen.has(frame): check(seen[frame] == bar, "history independent replay layout")
+		seen[frame] = bar
+	# Block both horizontal lanes. The left diagonal would leave the bar
+	# itself clear but project its outline into the panel or off screen.
+	var panel: Rect2 = game.hud._status_panel_rect()
+	for pivot in [Vector2(35, 450), Vector2(panel.end.x + 35, panel.get_center().y)]:
+		var blockers: Array[Rect2] = [
+			Rect2(pivot + Vector2(-24, -1), Vector2(4, 2)),
+			Rect2(pivot + Vector2(20, -1), Vector2(4, 2))]
+		var desired := Rect2(pivot - Vector2(12, 18), Vector2(24, 4))
+		var placed: Rect2 = game.hud._side_bar(pivot, desired, blockers, view, desired)
+		check(placed.position.x > pivot.x and Rect2(Vector2.ZERO, view).encloses(placed.grow(3))
+			and not panel.intersects(placed.grow(3)), "diagonal clears panel and viewport")
 
 func check_packed_inspection(game) -> void:
 	# Freeze the projected column from tick 520 of the 20 vs 20 crossing

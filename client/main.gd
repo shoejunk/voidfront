@@ -18,6 +18,7 @@ var replay_from_setup := false
 var replay_paused := false
 var replay_ticks := 0
 var replay_follow_id := 0
+var replay_cycle := {}
 var replay_view: RefCounted
 var bridge: RefCounted
 var camera: Camera3D
@@ -698,6 +699,7 @@ func _refresh_match() -> void:
 	economy_notice = ""
 	economy_result_sequence = -1
 	selected.clear()
+	replay_cycle.clear()
 	control_groups.clear()
 	hud.dragging = false
 	current = bridge.snapshot()
@@ -1430,6 +1432,7 @@ func _activate_command(action: int) -> void:
 			_issue(action, Vector3.ZERO)
 
 func _select_role(workers: bool) -> void:
+	replay_cycle.clear()
 	target_order = -1
 	inspected_entity.clear()
 	selected_structures.clear()
@@ -1472,6 +1475,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event is InputEventKey and event.pressed and not event.echo and current.tick < replay_ticks and option_error.is_empty():
 			match event.physical_keycode:
 				KEY_SPACE:
+					replay_cycle.clear()
 					replay_paused = not replay_paused
 					if replay_paused: replay_view.settle_positions(self)
 					replay_view.pause_animations(self, replay_paused)
@@ -1642,11 +1646,32 @@ func _control_group(number: int, store_group: bool, additive: bool) -> void:
 		control_groups.erase(number)
 		return
 	control_groups[number] = members.duplicate()
+	replay_cycle.clear()
 	if additive: members.append_array(selected)
 	selected = _live_own_ids(members)
 	inspected_entity.clear()
 	selected_structures.clear()
 	target_order = -1
+
+func _replay_pick(point: Vector2, nearest: int, cycle_from: int, hits: Dictionary[int, Vector2]) -> int:
+	# Keep the original aim through small hand movements, only while the
+	# same units are under the cursor at exactly the same paused poses.
+	# Compare to the first click so repeated nudges cannot move the anchor.
+	var anchor := point
+	if replay_paused and cycle_from and not replay_cycle.is_empty() \
+			and replay_cycle.selected == cycle_from and replay_cycle.tick == current.tick \
+			and replay_cycle.hits == hits and point.distance_to(replay_cycle.anchor) <= 2:
+		anchor = replay_cycle.anchor
+	if hits.has(cycle_from):
+		var ids := hits.keys()
+		ids.sort_custom(func(a, b):
+			var da := anchor.distance_to(hits[a])
+			var db := anchor.distance_to(hits[b])
+			return a < b if da == db else da < db)
+		nearest = ids[(ids.find(cycle_from) + 1) % ids.size()]
+	if replay_paused:
+		replay_cycle = {"anchor": anchor, "tick": current.tick, "selected": nearest, "hits": hits}
+	return nearest
 
 func _select(from: Vector2, to: Vector2, additive: bool, ctrl := false) -> void:
 	var cycle_from := 0
@@ -1662,7 +1687,8 @@ func _select(from: Vector2, to: Vector2, additive: bool, ctrl := false) -> void:
 	var nearest := -1
 	const PICK_RADIUS := 32.0
 	var distance := PICK_RADIUS
-	var cycle_hits: Dictionary[int, float] = {}
+	var cycle_hits: Dictionary[int, Vector2] = {}
+	var inspect := replay_playback and not additive and not box_select
 	for unit in current.units:
 		if unit.player != local_player or unit.hp <= 0: continue
 		# In a tight column the rear walker's center projects over the front
@@ -1678,15 +1704,11 @@ func _select(from: Vector2, to: Vector2, additive: bool, ctrl := false) -> void:
 			if offset < distance:
 				distance = offset
 				nearest = unit.id
-			if cycle_from and offset < PICK_RADIUS: cycle_hits[unit.id] = offset
-	# Recompute from the displayed poses on each click. A step, camera
-	# move or death can change both the membership and the order.
-	if cycle_hits.has(cycle_from):
-		var ids := cycle_hits.keys()
-		ids.sort_custom(func(a, b):
-			if cycle_hits[a] == cycle_hits[b]: return a < b
-			return cycle_hits[a] < cycle_hits[b])
-		nearest = ids[(ids.find(cycle_from) + 1) % ids.size()]
+			if inspect and offset < PICK_RADIUS: cycle_hits[unit.id] = at
+	if cycle_hits.size() > 1:
+		nearest = _replay_pick(to, nearest, cycle_from, cycle_hits)
+	else:
+		replay_cycle.clear()
 	if nearest != -1:
 		hit_unit = true
 		if additive and nearest in selected: selected.erase(nearest)
@@ -2153,6 +2175,7 @@ func _camera_input(event: InputEvent) -> bool:
 			var id: int = replay_view.next_waiting_worker(current.tick, after_id)
 			if id:
 				replay_follow_id = id
+				replay_cycle.clear()
 				inspected_entity.clear()
 				selected_structures.clear()
 				selected.assign([id])

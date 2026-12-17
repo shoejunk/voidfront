@@ -512,30 +512,38 @@ func _inspection_leader(position_on_map: Vector3, bar: Rect2) -> PackedVector2Ar
 	if absf(shift) < 0.5: return PackedVector2Array()
 	return _side_leader(roof, bar, signf(shift))
 
+func _try_side_bar(roof: Vector2, bar: Rect2, blockers: Array[Rect2], view: Vector2, dx: int, dy: int) -> Rect2:
+	var candidate := bar
+	candidate.position.x += dx
+	candidate.position.y = clampf(roof.y + dy - bar.size.y / 2,
+		bar.position.y - MAX_SHIFT, bar.position.y + MAX_SHIFT)
+	var line := _side_leader(roof, candidate, signi(dx))
+	var span := Rect2(line[0], line[1] - line[0]).abs()
+	# Include the outline and connector tip at the viewport edge.
+	if not Rect2(Vector2.ZERO, view).encloses(candidate.grow(3).merge(span.grow(3.25))): return Rect2()
+	for blocker in blockers:
+		if blocker.intersects(candidate) or blocker.intersects(span, true): return Rect2()
+	return candidate
+
 func _side_bar(roof: Vector2, bar: Rect2, blockers: Array[Rect2], view: Vector2, fallback: Rect2) -> Rect2:
 	for panel in world_label_panels(): blockers.append(panel.grow(3))
 	if selection.visible: blockers.append(_replay_selection_panel(view).grow(3))
-	# Try the shortest leaders first. Require clearance across the whole
-	# connector's bounding box, even when the stroke is horizontal.
+	# Keep a clear horizontal connection. If neither fits, try a compact
+	# diagonal above the shoulder before reaching across the column.
+	for dx in [-24, 24]:
+		var candidate := _try_side_bar(roof, bar, blockers, view, dx, 0)
+		if candidate.has_area(): return candidate
+	for dx in [-22, 22]:
+		for dy in [-8, -12, -16, -20, -24]:
+			var candidate := _try_side_bar(roof, bar, blockers, view, dx, dy)
+			if candidate.has_area(): return candidate
+	if fallback != bar: return fallback
 	for distance in [24, 30, 39, SIDE_REACH]:
 		for offset in [0, -6, 6, -12, 12, -18]:
-			# If vertical placement is viable, only prefer a short,
-			# horizontal connector. Never trade it for a long detour.
-			if fallback != bar and (distance != 24 or offset != 0): return fallback
+			if distance == 24 and offset == 0: continue
 			for side in [-1, 1]:
-				var candidate := bar
-				candidate.position.x += side * distance
-				candidate.position.y = clampf(roof.y + offset - bar.size.y / 2,
-					bar.position.y - MAX_SHIFT, bar.position.y + MAX_SHIFT)
-				var line := _side_leader(roof, candidate, side)
-				var span := Rect2(line[0], line[1] - line[0]).abs()
-				if not Rect2(Vector2.ZERO, view).encloses(candidate.grow(3).merge(span)): continue
-				var clear := true
-				for blocker in blockers:
-					if blocker.intersects(candidate) or blocker.intersects(span, true):
-						clear = false
-						break
-				if clear: return candidate
+				var candidate := _try_side_bar(roof, bar, blockers, view, side * distance, offset)
+				if candidate.has_area(): return candidate
 	# Rounding away from a roof can put a legal gap just beyond the
 	# travel limit. Recheck the exact ends against every original gutter.
 	for shift in [-MAX_SHIFT, MAX_SHIFT]:

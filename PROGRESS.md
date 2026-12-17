@@ -22,6 +22,18 @@ reissues kept their traces. Both ordinary dense streams still jam.
 Two native UDP peers confirmed 1,800 ticks, all 50 arrived at
 1,542 and the guest stalled 25 times during concurrent testing.
 
+Paused replay Ctrl-click keeps the original aim through two
+logical pixels of drift while the tick and projected hits match.
+A shorter diagonal keeps the selected bar on the left at 517.
+The exported PCK preserved 8,400 first picks and 159 steady retries.
+One-pixel drift recovered 634/636, up from 536. The 720p camera
+challenge still clips 114/720 placements. See visual/cross.mp4,
+visual/final-sc2.png and the edge-visual review. Debug step, guard
+and gather plus PCK step passed. Both offline outcomes restarted
+and six packaged loopback cases passed on the named Windows export.
+The six files in artifacts/edge-windows-2026-12-16 match the
+default package. Prior export retained.
+
 ## 2026-12-15 21:04 America/Los_Angeles — clearing the last formation slots
 
 Clean dev ebae62d. Reproduce the three friendly walkers blocking
