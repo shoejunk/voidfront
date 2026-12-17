@@ -1,5 +1,99 @@
 # Verification ledger
 
+## 2026-12-16 — clearance along an opposing column
+
+Protocol 14, content `ae326c41acbf053d`. See
+`artifacts/edge-2026-12-16` and both edge reviews. The original
+crowd runner failed the two new 50-walker cases in red.log.
+The first slide variant checked a single stride and let 23
+enter a pocket at tick 529, leaving only 16 successful walkers.
+Requiring a full diameter avoids the pocket. Checking six tiles
+for moving columns reduced the exact-contact variant's delayed
+arrivals from 28 to five. Including offset gaps smaller than a
+stride adds another 399 arrivals over that version but also delays
+more walkers. Keep tracking both measures.
+
+For the final 209 starts, audit/near-diff.json compares against
+90d3f4c. Inputs except for identity, slots and whole health agree.
+159 to 178 complete starts, 6,812 to 7,286 arrivals, zero lost,
+116 earlier and 74 later. In 30_0_8 walker 3 arrives 340 ticks
+later. In 28_0_0 the longest wait drops from 824 to 626 ticks.
+The old 22_8_0 delay remains. Neither dense stream crosses.
+49 reissues retain all 1,960 arrivals. The 64 interruption cases
+include 16 queues. In offset_face_orders, holding 48 lets 23 cross
+at the planned tangent. If 48 moves, 23 waits and keeps its queue.
+
+Run `python tools/verify_wall_crossing.py --build build/headless
+--native-only --case edge-50 --out artifacts/recheck-edge` with
+a fresh directory per case. Both builds compare every tick, goal,
+speed, terrain sweep and relative sweep. The extra orders at 1,200
+now interrupt different routes. Their matching final hashes do
+not mean they have identical histories.
+
+| Case | Ticks | Exact arrivals | Last | Final state hash |
+| --- | ---: | ---: | ---: | --- |
+| edge-50 | 4000 | 50 | 1593 | df0944ff6782fcf0 |
+| edge-50-8 and edge-50-9 | 4000 | 50 | 1593 | e1032203b0613bae |
+| offset-50 | 4000 | 50 | 1660 | e0ace596872a5ff2 |
+| offset-50-54 and offset-50-55 | 4000 | 50 | 1660 | bc3043845fa2a190 |
+| edge-50 UDP with tick lead 2 | 1800 | 50 | 1542 | c7e9ee7fe27ccbe2 |
+
+For UDP replace `--native-only` with `--tick-lead 2 --ticks 1800`.
+Two processes applied one local input each and both traces matched
+four archive reads. Under load the guest stalled 25 times for 889
+ms in total. The prior 1,173 timeout remains open. Separately,
+`python tools/verify_network.py --build build/headless --ticks 120
+--jobs 2` passed 23 cases. Mixed 80 ms RTT, 20 ms jitter and 1%
+loss gave command p95 of 101.965/101.463 ms.
+
+### Approach experiments
+
+These change the command stream and reset movement history.
+In group-52-early, shifting formations one tile apart per side at
+350 then restoring at 430 gets 52 through by 1,558. Use
+`--ticks 1900`. Add `--expect-arrivals 0` on group-52,
+group-52-control (reissue) and group-52-late (shift at 700).
+Use `--ticks 1300` for group-200 with zero expected and
+group-200-split with all expected. Only 21 walkers have passed the
+far edge when the bias ends at 420. All finish by 1,141. These
+are deterministic reproduction cases for future automatic routing.
+Large Debug motion ledgers get 240 seconds of process time. Small
+ledgers and setup still have 60. Simulation budgets are unchanged.
+
+For group-500-split use `--expect-arrivals 423` and 4,000 ticks.
+Both readers agree at 559971c7c4fb98d9. The last arrival is tick
+3,170. From audit/entry.log, 216 host and 228 guest walkers pass
+the far edge at least once. Only 423 reach their exact slots.
+At 200 and 500 the ordinary commands produce zero far crossings.
+In a concurrent Release repeat of those stalls, p95/p99 step time
+was 2.267/2.571 and 3.561/4.035 ms respectively. This is a
+choke diagnostic on the development PC.
+
+### Replay and client
+
+See visual/cross.mp4, visual/final-compare.mp4, final-check.log
+and final-gaps.log under visual. At frame 62 the side swap of
+49.82 pixels is gone. Jumps of 29.21 remain. The 720p pan sweep
+still clips 114/720. The 1080p one-pixel misses at 544 and 546
+lose one candidate. The original Ctrl-click order is intentionally
+discarded when the eligible set changes. Paused press to draw p95
+15.808/9.945 ms at 720p/1080p excludes hardware and scanout.
+Bright shared shells, hard-to-follow rings and flat terrain still
+read poorly next to the retained SC2 mining image. Scene, activity
+and scale differ.
+
+The pinned Windows export is artifacts/edge-windows-2026-12-16.
+The live Debug step, guards and gather scripts and the exported
+PCK step check passed. Victory at 4,462 and defeat at 3,226 both
+restarted and passed eleven native replays apiece. The optional
+AI worker recovery check failed on both ordinary matches, which
+provided no paid recruit and delivery witness. See Victory-restart
+and Defeat-restart for the ordinary audits. All six cases passed in
+`tools/verify_client_network.py --ticks 120`. At simulated 80 ms
+RTT execution p95 was 141.85/142.01 ms, display 154.15/153.37 ms
+and feedback 4.19/3.64 ms. Synthetic input and concurrent work
+limit interpretation.
+
 ## 2026-12-15 — allied slot clearance and replay selection
 
 Protocol 14, content `e0fe1d1a6b4c633d`. Artifacts are under

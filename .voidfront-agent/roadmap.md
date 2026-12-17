@@ -1,5 +1,33 @@
 # Continuing roadmap
 
+## 2026-12-16 — separate the columns before they enter
+
+Use the new group cases in tools/verify_wall_crossing.py and the
+two edge reviews. The ordinary 200 and 500 crossings still have
+zero beyond the far edge. In group-200-split the eastbound group
+first aims 20 tiles south of its final destination, the westbound
+group 20 north. Median entry z is 17087.5 versus 15639.5. Only 21
+walkers have exited at 420 when both groups receive their final
+orders. All arrive by 1,141. At 500 the same approach gives 444
+crossings and 423 arrivals. Restoring at 400 or 440 produces 146
+or 301 arrivals. Timing and command resets matter.
+
+Test temporary, mirrored entry waypoints derived from a narrow
+opening and direction of travel. Keep canonical orders and slots,
+check every sweep, and release the approach as leaders enter.
+Compare the normal openings with group-52-early, its late and
+zero-offset controls, group-200-split and group-500-split.
+Avoid special unit IDs, tick numbers and map-specific routing.
+Track the 209 starts, 49 reissues, 25_7_5 and 25_8_6 failures,
+and the new 340-tick delay for walker 3 in 30_0_8. See audit/lag.log.
+Keep the 22_8_0 penalty and the previous 1,173 timeout open.
+
+For the HUD try the 720p status panel at 512. The fallback at
+(388,149) hides behind the panel. The edge visual review found
+a clear left placement near (364,182). Preserve frame 62 and the
+drift and camera sweeps. Recheck mesh coverage and two physical
+pixels of drift at both resolutions. All SPEC gates remain.
+
 ## 2026-12-15 — clearance beside an opposing walker
 
 Use the three `.voidfront-agent/replays/2026-12-15-edge-50-*.vfr`

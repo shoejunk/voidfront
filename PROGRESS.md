@@ -34,6 +34,15 @@ and six packaged loopback cases passed on the named Windows export.
 The six files in artifacts/edge-windows-2026-12-16 match the
 default package. Prior export retained.
 
+Group approach experiments isolate the remaining entry jam.
+The ordinary 200 and 500 get zero across the far edge. A pair of
+temporary Move targets offset by 20 tiles then restored at 420
+gets 200/200 to their exact slots and 444/500 across with 423
+at their slots. These are diagnostic commands only. Both readers
+passed group-500-split at 4,000 ticks. Next derive temporary lanes
+from passage geometry before contact and preserve canonical goals.
+See the roadmap, edge review and tools/verify_wall_crossing.py.
+
 ## 2026-12-15 21:04 America/Los_Angeles — clearing the last formation slots
 
 Clean dev ebae62d. Reproduce the three friendly walkers blocking

@@ -26,7 +26,29 @@ def crossing(fixture, count, guest_tick=0, *followups, host_tick=0):
                 destinations=destinations, ticks=4000)
 
 
+def split_approach(count, guest_tick, start, offset, restore):
+    """Diagnostic group commands. Only the final unbiased slots count."""
+    name = f'2026-12-16-group-{count}_0_{guest_tick}_{start}_{offset}_{restore}.vfr'
+    case = crossing(name, count, guest_tick)
+    orders = case['commands']
+    # At zero the biased orders replace the opening pair. Otherwise both
+    # armies change approach together after the staggered start.
+    sequence = 2 if start else 1
+    approach = [dict(c, tick=start, sequence=sequence, z=c['z'] + (1-2*c['player'])*offset)
+                for c in orders]
+    resume = [dict(c, tick=restore, sequence=sequence+1) for c in orders]
+    case['commands'] = (orders if start else []) + approach + resume
+    return case
+
+
 CASES = {
+    'group-52': crossing('2026-12-16-group-26_0_1.vfr', 26, guest_tick=1),
+    'group-52-control': split_approach(26, 1, 350, 0, 430),
+    'group-52-early': split_approach(26, 1, 350, 256, 430),
+    'group-52-late': split_approach(26, 1, 700, 256, 780),
+    'group-200': crossing('2026-12-16-group-100_0_0.vfr', 100),
+    'group-200-split': split_approach(100, 0, 0, 5120, 420),
+    'group-500-split': split_approach(250, 0, 0, 5120, 420),
     'wall': {
         'count': 2,
         'fixture': '2026-12-08-three-walkers-plain.vfr',
@@ -91,6 +113,12 @@ CASES = {
         dict(tick=1201, sequence=3, player=0, order=1, x=27520, z=17024, units=[23]),
         host_tick=2,
     ) for offset in (8, 9)},
+    'offset-50': crossing('2026-12-16-offset-50-plain.vfr', 25, guest_tick=8),
+    **{f'offset-50-{offset}': crossing(
+        f'2026-12-16-offset-50-{offset}.vfr', 25, 8,
+        dict(tick=1200, sequence=2, player=0, order=1, x=16446, z=15785+offset, units=[23]),
+        dict(tick=1202, sequence=3, player=0, order=1, x=27520, z=17024, units=[23]),
+    ) for offset in (54, 55)},
     **{f'slots-retry-{tick}': crossing(
         f'2026-12-15-slots-retry-{tick}.vfr', 20, 1,
         dict(tick=tick, sequence=2, player=0, order=1, x=27776, z=16256, units=[2]),
@@ -105,11 +133,11 @@ CASES = {
 }
 
 
-def reader_run(build, config, log, *args):
+def reader_run(build, config, log, *args, timeout=60):
     allowed()
     binary = build / 'sim' / config / 'voidfront_headless.exe'
     result = subprocess.run([binary, *map(str, args)], capture_output=True, text=True,
-                            timeout=60, creationflags=HIDDEN)
+                            timeout=timeout, creationflags=HIDDEN)
     log.write_text(result.stdout + result.stderr)
     require(result.returncode == 0, f'{config} reader failed. See {log}')
 
@@ -198,7 +226,8 @@ def audit(build, out, source, exchange, tick_lead, expect_arrivals, case_name):
             reader_hash = digest(binary)
             reader_run(build, config, stem.with_suffix('.log'), '--replay', archive,
                        '--hash-mode', 'state', '--trace', trace, '--samples', samples,
-                       '--metrics', metrics_file)
+                       '--metrics', metrics_file,
+                       timeout=240 if config == 'Debug' and case['count'] >= 100 else 60)
             require(reader_hash == digest(binary), f'{stem.name}: reader changed during verification')
             states = read_trace(trace, tick_limit)
             if reference is None:
@@ -216,7 +245,7 @@ def audit(build, out, source, exchange, tick_lead, expect_arrivals, case_name):
                     if tick < first_motion.get(uid, tick + 1):
                         continue
                     # audit_ledger checks the active goal against every command,
-                    # including pulses and reissues. Count only original slots.
+                    # including pulses and reissues. Count only unbiased slots.
                     if (goal_x, goal_z) != destinations[uid]:
                         # A retained pulse may now arrive after the original
                         # Move finished. audit_ledger already verified this
@@ -230,7 +259,7 @@ def audit(build, out, source, exchange, tick_lead, expect_arrivals, case_name):
                     else:
                         require(uid not in arrivals, f'{stem.name}: walker {uid} left its assigned goal')
             require(all(tuple(metrics['units'][uid-1]['goal']) == slot for uid, slot in destinations.items()),
-                    f'{stem.name}: final slots differ from opening Move')
+                    f'{stem.name}: final slots differ from intended formation')
             require(len(arrivals) == expect_arrivals,
                     f'{stem.name}: expected {expect_arrivals} of {len(destinations)} arrivals, observed {arrivals}')
             require(all(unit['first_motion_tick'] == first_motion.get(unit['id'], -1)
