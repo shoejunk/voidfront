@@ -235,6 +235,53 @@ void opposing_groups_at_passage(uint32_t count,uint32_t host_tick=0,uint32_t gue
         check(u.x==u.goal_x && u.z==u.goal_z,"opposing group failed to clear the wall");
 }
 
+void offset_face_orders() {
+    auto sim=passage_orders(25,0,8);
+    while (sim.tick()<911) step(sim,"offset_approach",nullptr);
+    const auto& u=sim.units()[22];
+    const auto& v=sim.units()[47];
+    check(v.x-u.x==128 && u.z-v.z==73 && u.detour.empty(),"expected offset contact");
+    for (auto command:{vf::Order::Stop,vf::Order::Hold}) {
+        auto fixed=sim;
+        order(fixed,2,v.id,v.x,v.z,command);
+        for (int i=0;i<8;++i) {
+            step(fixed,"fixed_face",nullptr);
+            const auto& blocker=fixed.units()[47];
+            check(blocker.x==v.x && blocker.z==v.z && blocker.order==command,"fixed blocker was moved");
+        }
+    }
+    order(sim,2,u.id,28000,17000,vf::Order::QueueMove);
+    step(sim,"offset_plan",nullptr);
+    check(u.detour.size()==2 && u.detour.front()==vf::nav::Point{u.x,v.z+128} &&
+          u.detour.back()==vf::nav::Point{v.x,v.z+128},"missing tangent turn and forward clearance");
+    step(sim,"offset_first_step",nullptr);
+    check(u.z-v.z==105,"lateral move did not take a normal step");
+    for (auto command:{vf::Order::Stop,vf::Order::Hold,vf::Order::Move}) {
+        auto cancel=sim;
+        order(cancel,3,u.id,u.x,u.z+8,command);
+        for (int i=0;i<4;++i) {
+            step(cancel,"offset_cancel",nullptr);
+            const auto& walker=cancel.units()[22];
+            check(walker.detour.empty() && walker.queue.empty() && walker.x==u.x &&
+                  walker.z==u.z+(command==vf::Order::Move?8:0) &&
+                  walker.order==(command==vf::Order::Move?vf::Order::Stop:command),
+                  "cancelled slide or queue continued");
+        }
+    }
+    auto held=sim;
+    order(held,2,v.id,v.x,v.z,vf::Order::Hold);
+    while (held.tick()<918) step(held,"offset_forward",nullptr);
+    check(held.units()[22].x==16574 && held.units()[22].z==15840 &&
+          held.units()[47].x==v.x && held.units()[47].z==v.z,
+          "clear tangent lane was not followed around a fixed opponent");
+    // Without Hold the opponent moves into the forward leg during
+    // the turn. The previous clearance check must not reserve that lane.
+    while (sim.tick()<918) step(sim,"offset_recheck",nullptr);
+    check(v.z==15872 && u.x==16446 && u.z==15840 && u.goal_x==27520 && u.goal_z==17024 &&
+          u.queue.size()==1 && u.queue.front().x==28000 && u.queue.front().z==17000,
+          "slide ignored new traffic or changed the Move queue");
+}
+
 void friendly_slot_orders() {
     auto sim=passage_orders(20,0,1);
     order(sim,2,17,27008,16256,vf::Order::QueueMove);
@@ -757,6 +804,10 @@ int main(int argc,char** argv) {
     run("compact_window_at_passage",[] { opposing_groups_at_passage(18,0,1); });
     run("return_through_settled_ranks",[] { opposing_groups_at_passage(24,8,0); });
     run("forward_window_at_passage",[] { opposing_groups_at_passage(25); });
+    run("opposing_face_at_passage",[] { opposing_groups_at_passage(25,2,0); });
+    run("offset_face_at_passage",[] { opposing_groups_at_passage(25,0,8); });
+    run("offset_face_orders",offset_face_orders);
+    run("approaching_face_at_passage",[] { opposing_groups_at_passage(28,1,0); });
     run("shifted_stagger_at_passage",[] { opposing_groups_at_passage(20,20,22); });
     run("host_late_contact",[] { opposing_groups_at_passage(19,1,0); });
     run("guest_late_contact",[] { opposing_groups_at_passage(24,0,1); });

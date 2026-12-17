@@ -125,8 +125,7 @@ struct StalledGroup {
 // Avoid changing lanes while a column is still filing through the choke.
 // move_wait is from the last completed tick, including cooperative steps.
 bool waiting_column(const SpatialIndex& spatial,const std::vector<Unit>& units,
-                    const std::vector<nav::Point>& tick_start,const Unit& u) {
-    constexpr int reach=detour_lookahead;
+                    const std::vector<nav::Point>& tick_start,const Unit& u,int reach=detour_lookahead) {
     std::vector<uint32_t> nearby;
     spatial.query({u.x-reach,u.z-reach,u.x+reach,u.z+reach},nearby);
     for (const auto id:nearby) {
@@ -431,6 +430,55 @@ void install_detour(Unit& mover,std::vector<nav::Point> route) {
     if (route.empty() && !mover.detour.empty()) mover.route_goal={-1,-1};
     mover.detour=std::move(route);
     mover.blocked_ticks=0;
+}
+
+// An offset contact can have a free flank even when neither entire
+// passing lane fits. Slide to the near corner, extending along the face
+// for adjacent blockers until a full diameter fits ahead. Both legs must
+// advance the original order. No neighbor is asked to move.
+bool slide_past(Unit& a,const Unit& b,const nav::World& terrain,const SpatialIndex& spatial,
+                const std::vector<Unit>& units,const std::vector<nav::Point>& tick_start) {
+    constexpr int gap=2*unit_radius;
+    const int dx=b.x-a.x,dz=b.z-a.z;
+    const int offset=std::min(std::abs(dx),std::abs(dz));
+    const int separation=std::max(std::abs(dx),std::abs(dz));
+    if (separation<gap || separation>=gap+movement_speed || !offset || offset>=gap) return false;
+    // The contact normal points forward. The tangent points away from b.
+    const int x=dx/separation,z=dz/separation;
+    const int sx=x?0:-dx/offset,sz=z?0:-dz/offset;
+    const int side=(a.goal_x-a.x)*sx+(a.goal_z-a.z)*sz;
+    constexpr int limit=2*gap;
+    // Check for approaching traffic two tiles beyond the normal search
+    // before committing to the longer flank maneuver.
+    if (side<=0 || (a.goal_x-a.x)*x+(a.goal_z-a.z)*z<gap ||
+        !waiting_column(spatial,units,tick_start,a,detour_lookahead+2*limit)) return false;
+
+    const nav::Point start{a.x,a.z};
+    constexpr int reach=limit+gap+movement_speed;
+    std::vector<uint32_t> neighbors;
+    spatial.query({a.x-reach,a.z-reach,a.x+reach,a.z+reach},neighbors);
+    int distance=gap-offset;
+    for (int attempt=0;attempt<3 && distance<=std::min(limit,side);++attempt) {
+        const nav::Point turn{a.x+sx*distance,a.z+sz*distance};
+        const nav::Point end{turn.x+x*gap,turn.z+z*gap};
+        if (!terrain.clear(start,turn) || !terrain.clear(turn,end)) return false;
+        int next=distance;
+        for (const auto id:neighbors) {
+            if (id==a.id) continue;
+            const auto box=occupied_sweep(units[id-1],tick_start[id-1]);
+            if (!nav::segment_clear(start,turn,box)) return false;
+            if (!nav::segment_clear(turn,end,box)) {
+                const int edge=sx>0?box.max_x-a.x:sx<0?a.x-box.min_x:sz>0?box.max_z-a.z:a.z-box.min_z;
+                next=std::max(next,edge);
+            }
+        }
+        if (next==distance) {
+            install_detour(a,{turn,end});
+            return true;
+        }
+        distance=next;
+    }
+    return false;
 }
 
 // At face-to-face contact neither walker can cross the other's footprint
@@ -1149,13 +1197,14 @@ void Sim::step() {
         if (!reconsidered_detour[index] || u.move_wait<yield_after || !u.detour.empty() ||
             u.blocked_ticks || (tick_/2)%detour_retry_ticks!=u.id%detour_retry_ticks || !eligible(index)) continue;
         ++retries;
-        constexpr int d=2*unit_radius;
+        constexpr int d=2*unit_radius+movement_speed;
         spatial.query({u.x-d,u.z-d,u.x+d,u.z+d},nearby);
         bool granted=false;
         for (const auto id:nearby) {
             auto& v=units_[id-1];
             if (u.player!=v.player && v.move_wait>=yield_after && v.detour.empty() && eligible(id-1) &&
-                passing_lanes(u,v,navigation_,spatial,units_,tick_start)) {
+                (passing_lanes(u,v,navigation_,spatial,units_,tick_start) ||
+                 slide_past(u,v,navigation_,spatial,units_,tick_start))) {
                 granted=true;
                 break;
             }

@@ -115,8 +115,19 @@ must reduce the blocker's Manhattan distance to its own goal. The
 requester itself is excluded from the surrounding traffic wait check.
 The yield still needs a clear sweep and cannot push a third walker.
 
-This is a bounded follower fix, not cooperative opposing-stream routing or goal
-redistribution. Default crowd regressions include both six-unit tangent convoy
+After a failed scheduled detour retry, offset opponents less than
+one stride from contact can trigger a slide. Both must be waiting
+on Move orders. The requester checks for flowing Move traffic within
+six tiles, then tests up to three tangent turns within one tile.
+Each turn must leave a full diameter clear ahead. Another footprint
+on that leg extends the turn to its outside edge. Both legs must
+advance toward the assigned slot without overshooting either axis.
+The route uses the ordinary detour queue. Live movement can still
+close the lane and stop the walker. See offset_face_orders for
+interruption, queue preservation and a Hold versus moving opponent.
+
+These are bounded local maneuvers. Full opposing-stream routing and goal
+redistribution remain open. Default crowd regressions include both six-unit tangent convoy
 directions, blocked Stop/Hold leaders and mid-convoy canonical retargeting.
 `voidfront_crowd_tests <ledger.csv> --redistribution` is a deliberately separate
 acceptance probe for six reversed goals; failure keeps that requirement open.

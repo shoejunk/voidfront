@@ -1,5 +1,27 @@
 # Voidfront progress
 
+## 2026-12-16 21:00 America/Los_Angeles — opposing walker clearance
+
+Clean dev 90d3f4c, remote 98abc20. Reproduce edge-50 at 32/50
+and the eight versus nine coordinate boundary. Test swept lateral
+clearance, the guest-late start and prior arrivals. Check replay
+selection under small cursor drift and the moving bar at tick 517.
+Verify both MSVC builds, packaged play, replays and lockstep.
+
+The original Release crowd tests failed both new 50-unit cases.
+Checking just one stride past the flank lost 16 more walkers.
+Checking a full diameter and allowing offset opponents within one
+stride of contact gets both groups through by ticks 1,593 and 1,660.
+The detour preserves each order and rechecks the lane after turning.
+MSVC headless Debug and Release passed 12/12, as did Windows Release
+and the Windows Debug crowd test. See artifacts/edge-2026-12-16.
+
+Across 209 starts 7,286 of 9,366 arrived, up 474. No arrivals lost.
+116 earlier, 74 delayed up to 340 ticks in 30_0_8. All 49 slot
+reissues kept their traces. Both ordinary dense streams still jam.
+Two native UDP peers confirmed 1,800 ticks, all 50 arrived at
+1,542 and the guest stalled 25 times during concurrent testing.
+
 ## 2026-12-15 21:04 America/Los_Angeles — clearing the last formation slots
 
 Clean dev ebae62d. Reproduce the three friendly walkers blocking
