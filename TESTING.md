@@ -94,6 +94,34 @@ RTT execution p95 was 141.85/142.01 ms, display 154.15/153.37 ms
 and feedback 4.19/3.64 ms. Synthetic input and concurrent work
 limit interpretation.
 
+### Package and match evidence
+
+All four MSVC configurations passed 12/12. See head-Release.log,
+head-Debug.log, edge-windows-2026-12-16.log and win-Debug.log.
+The headless scripts verified 2,000 tick traces across configs,
+ten Release repeats and malformed recording and alias checks.
+The pinned engine, template and godot-cpp checks passed.
+
+The two Windows clients on loopback ran the contested scenario
+with seed 7, delay two, tick cap 8,500 and successful offline
+return. Both recorded player 0 victory at 7,207 with state hash
+ed8a604a442c9079. Peak resident bytes 243,748,864 and 247,570,432
+over 369.58 seconds under concurrent work. See contested/host.json
+and p0-queued-combat.png. The two VFRs are byte-identical.
+Compared with Dec 15, 22 of 44 commands changed execution tick.
+All other payload bytes match. After changing only the content ID,
+both native readers reproduced the 7,208 old states on the old
+inputs. See prior-match.json.
+
+After both clients exited, tools/profile.ps1 ran 60 warmup and
+300 focused frames at 1080p per case. Wall p95/p99 was
+19.978/20.846 ms for 200 and 68.502/73.840 ms for 500.
+Both miss 16.67 ms p99. See profiles.json and the two
+artifacts/edge-frame*-2026-12-16.png captures. The visible
+friendly ranks reuse one rig over flat terrain. These are scale
+diagnostics on development hardware with CPU audits running.
+No human play, reference hardware, physical-network or soak claim.
+
 ## 2026-12-15 — allied slot clearance and replay selection
 
 Protocol 14, content `e0fe1d1a6b4c633d`. Artifacts are under

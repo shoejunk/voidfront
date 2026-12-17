@@ -43,6 +43,20 @@ passed group-500-split at 4,000 ticks. Next derive temporary lanes
 from passage geometry before contact and preserve canonical goals.
 See the roadmap, edge review and tools/verify_wall_crossing.py.
 
+Both builds in both trees passed 12/12. The 2,000-tick replay
+and ten repeats matched. All 23 native transport cases passed.
+The Windows pair won for player 0 at 7,207 with hash
+ed8a604a442c9079. Both returned offline. Their VFRs match.
+Both builds also reproduced all 7,208 states on Dec 15 inputs
+after the identity change. The optional recruit audit found no
+paid recovery witness in either ordinary offline match.
+
+At 1080p the 200/500 profiles missed budget at 20.846/73.840 ms
+p99. See profiles.json and the edge-frame PNGs. See TESTING for
+the full verification paths. No human play or shipping claim.
+Remote dev is 98abc20. Prior automatic approval review requires
+explicit authorization to publish the outgoing verification ledger.
+
 ## 2026-12-15 21:04 America/Los_Angeles — clearing the last formation slots
 
 Clean dev ebae62d. Reproduce the three friendly walkers blocking
